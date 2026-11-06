@@ -1,0 +1,161 @@
+id: b09-club-invert-009
+title: 동아리별 회원 명단 뒤집기
+unit: b09
+difficulty: 3
+tags: [func.dict-return, dict.invert, loop.while-sentinel]
+statement: |
+  학생 이름과 동아리를 받아 정리하는 함수 두 개를 만드시오.
+
+  - `make_members(pairs)`: `(이름, 동아리)` 튜플 리스트를 받아 `{이름: 동아리}` 딕셔너리를 **반환**한다.
+    같은 학생이 다시 나오면 **나중 동아리로 바꾼다**(옮긴 것).
+  - `by_club(members)`: `{이름: 동아리}`를 받아 `{동아리: [이름, ...]}` 딕셔너리를 **반환**한다.
+    이름은 `members`에 들어 있는 순서대로 넣는다.
+
+  `이름 동아리`를 `끝`이 입력될 때까지 받아(프롬프트 `입력: `) 두 함수를 차례로 호출하고,
+  동아리 이름 **가나다(사전)순**으로 `밴드(2명): 하윤, 서준`처럼 출력하시오. 입력이 하나도 없으면 `등록된 학생이 없습니다.`를 출력한다.
+starter: |
+  def make_members(pairs):
+      pass
+
+
+  def by_club(members):
+      pass
+solution: |
+  def make_members(pairs):
+      members = {}
+      for name, club in pairs:
+          members[name] = club
+      return members
+
+
+  def by_club(members):
+      clubs = {}
+      for name, club in members.items():
+          if club not in clubs:
+              clubs[club] = []
+          clubs[club].append(name)
+      return clubs
+
+
+  pairs = []
+  while True:
+      line = input("입력: ")
+      if line == "끝":
+          break
+      name, club = line.split()
+      pairs.append((name, club))
+
+  clubs = by_club(make_members(pairs))
+  if len(clubs) == 0:
+      print("등록된 학생이 없습니다.")
+  for club in sorted(clubs):
+      print(f"{club}({len(clubs[club])}명): {', '.join(clubs[club])}")
+alt_solutions:
+  - |
+    def make_members(pairs):
+        return dict(pairs)
+
+
+    def by_club(members):
+        clubs = {}
+        for name in members:
+            clubs.setdefault(members[name], []).append(name)
+        return clubs
+
+
+    pairs = []
+    line = input("입력: ")
+    while line != "끝":
+        pairs.append(tuple(line.split()))
+        line = input("입력: ")
+    clubs = by_club(make_members(pairs))
+    if not clubs:
+        print("등록된 학생이 없습니다.")
+    else:
+        for club, names in sorted(clubs.items()):
+            print(club + "(" + str(len(names)) + "명): " + ", ".join(names))
+mutants:
+  - name: 동아리를 옮긴 학생이 두 동아리에 모두 남음
+    code: |
+      def by_pairs(pairs):
+          clubs = {}
+          for name, club in pairs:
+              clubs.setdefault(club, []).append(name)
+          return clubs
+
+
+      pairs = []
+      while True:
+          line = input("입력: ")
+          if line == "끝":
+              break
+          pairs.append(tuple(line.split()))
+      clubs = by_pairs(pairs)
+      if len(clubs) == 0:
+          print("등록된 학생이 없습니다.")
+      for club in sorted(clubs):
+          print(f"{club}({len(clubs[club])}명): {', '.join(clubs[club])}")
+  - name: 이름까지 정렬함
+    code: |
+      def make_members(pairs):
+          return dict(pairs)
+
+
+      def by_club(members):
+          clubs = {}
+          for name in members:
+              clubs.setdefault(members[name], []).append(name)
+          return clubs
+
+
+      pairs = []
+      while True:
+          line = input("입력: ")
+          if line == "끝":
+              break
+          pairs.append(tuple(line.split()))
+      clubs = by_club(make_members(pairs))
+      if len(clubs) == 0:
+          print("등록된 학생이 없습니다.")
+      for club in sorted(clubs):
+          print(f"{club}({len(clubs[club])}명): {', '.join(sorted(clubs[club]))}")
+  - name: 동아리를 입력 순서대로 출력
+    code: |
+      def make_members(pairs):
+          return dict(pairs)
+
+
+      def by_club(members):
+          clubs = {}
+          for name in members:
+              clubs.setdefault(members[name], []).append(name)
+          return clubs
+
+
+      pairs = []
+      while True:
+          line = input("입력: ")
+          if line == "끝":
+              break
+          pairs.append(tuple(line.split()))
+      clubs = by_club(make_members(pairs))
+      if len(clubs) == 0:
+          print("등록된 학생이 없습니다.")
+      for club in clubs:
+          print(f"{club}({len(clubs[club])}명): {', '.join(clubs[club])}")
+tests:
+  - stdin: "하윤 밴드\n민준 축구\n서준 밴드\n끝\n"
+    public: true
+  - stdin: "끝\n"
+    note: 입력이 없음
+  - stdin: "지아 독서\n도현 바둑\n지아 바둑\n수아 독서\n끝\n"
+    note: 동아리를 옮긴 학생
+  - stdin: "Zoe 영화\nAmy 영화\nBen 사진\n끝\n"
+    note: 이름은 입력 순서 그대로
+  - stdin: "가람 합창\n끝\n"
+hints:
+  - "`make_members`는 key가 이름이라 같은 이름이 다시 들어오면 값이 자연스럽게 바뀝니다."
+  - "뒤집을 때는 '처음 보는 동아리면 빈 리스트를 만들고 append' 패턴을 씁니다."
+explanation: |
+  `{이름: 동아리}`를 먼저 만들면 동아리를 옮긴 학생은 마지막 동아리만 남습니다. 이 딕셔너리를 뒤집어 `{동아리: [이름들]}`을 만듭니다.
+  딕셔너리는 넣은 순서를 기억하므로 이름은 `members`에 들어간 순서(처음 등록된 순서)로 나옵니다.

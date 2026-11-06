@@ -1,0 +1,136 @@
+id: b10-subarray-015
+title: "[빈칸] 2차원 배열 인덱싱 8가지"
+unit: b10
+difficulty: 2
+tags: [numpy.slicing, numpy.indexing]
+format: fill
+statement: |
+  정수 `n`(4 이상)을 입력받아 `1 ~ n*n`이 든 `n × n` 배열 `arr`을 만들었다. 빈칸을 **넘파이 스타일(`arr[행, 열]`)** 로 채워 다음을 출력하시오.
+
+  1. 두 번째 행, 세 번째 열의 원소
+  2. 두 번째 행 전체
+  3. 세 번째 열 전체
+  4. 첫 두 행
+  5. 가운데 2 × 2 영역 — 행·열 모두 인덱스 1, 2
+  6. 한 칸씩 건너뛴 행과 열 (0, 2, …번)
+  7. 행과 열을 모두 뒤집은 배열
+  8. 마지막 행의 마지막 원소
+starter: |
+  import numpy as np
+
+  n = int(input())
+  arr = np.arange(1, n * n + 1).reshape(n, n)
+  print("1.", arr[_____])
+  print("2.", arr[_____])
+  print("3.", arr[_____])
+  print("4.")
+  print(arr[_____])
+  print("5.")
+  print(arr[_____])
+  print("6.")
+  print(arr[_____])
+  print("7.")
+  print(arr[_____])
+  print("8.", arr[_____])
+solution: |
+  import numpy as np
+
+  n = int(input())
+  arr = np.arange(1, n * n + 1).reshape(n, n)
+  print("1.", arr[1, 2])
+  print("2.", arr[1, :])
+  print("3.", arr[:, 2])
+  print("4.")
+  print(arr[:2, :])
+  print("5.")
+  print(arr[1:3, 1:3])
+  print("6.")
+  print(arr[::2, ::2])
+  print("7.")
+  print(arr[::-1, ::-1])
+  print("8.", arr[-1, -1])
+alt_solutions:
+  - |
+    import numpy as np
+
+    n = int(input())
+    arr = np.arange(1, n * n + 1).reshape(n, n)
+    print("1.", arr[1][2])
+    print("2.", arr[1])
+    print("3.", arr[0:n, 2])
+    print("4.")
+    print(arr[0:2])
+    print("5.")
+    print(arr[1:3, 1:3])
+    print("6.")
+    print(arr[0:n:2, 0:n:2])
+    print("7.")
+    print(arr[::-1][:, ::-1])
+    print("8.", arr[n - 1, n - 1])
+mutants:
+  - name: 세 번째 열을 리스트 방식 arr[:][2]로
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = np.arange(1, n * n + 1).reshape(n, n)
+      print("1.", arr[1, 2])
+      print("2.", arr[1, :])
+      print("3.", arr[:][2])
+      print("4.")
+      print(arr[:2, :])
+      print("5.")
+      print(arr[1:3, 1:3])
+      print("6.")
+      print(arr[::2, ::2])
+      print("7.")
+      print(arr[::-1, ::-1])
+      print("8.", arr[-1, -1])
+  - name: 가운데 영역을 arr[1:2, 1:2]로 (끝 미포함 착각)
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = np.arange(1, n * n + 1).reshape(n, n)
+      print("1.", arr[1, 2])
+      print("2.", arr[1, :])
+      print("3.", arr[:, 2])
+      print("4.")
+      print(arr[:2, :])
+      print("5.")
+      print(arr[1:2, 1:2])
+      print("6.")
+      print(arr[::2, ::2])
+      print("7.")
+      print(arr[::-1, ::-1])
+      print("8.", arr[-1, -1])
+  - name: 행만 뒤집음
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = np.arange(1, n * n + 1).reshape(n, n)
+      print("1.", arr[1, 2])
+      print("2.", arr[1, :])
+      print("3.", arr[:, 2])
+      print("4.")
+      print(arr[:2, :])
+      print("5.")
+      print(arr[1:3, 1:3])
+      print("6.")
+      print(arr[::2, ::2])
+      print("7.")
+      print(arr[::-1])
+      print("8.", arr[-1, -1])
+tests:
+  - stdin: "4\n"
+    public: true
+  - stdin: "5\n"
+  - stdin: "6\n"
+  - stdin: "7\n"
+hints:
+  - "넘파이 스타일은 `arr[행, 열]` — 각 자리에 인덱스나 슬라이스를 따로 씁니다. 전체는 `:`"
+  - "`arr[:][2]`는 리스트처럼 순서대로 적용돼 '세 번째 **행**'이 됩니다."
+explanation: |
+  넘파이 스타일 인덱싱은 슬라이스가 **각 축에 따로** 적용됩니다. 리스트 방식 `arr[:][2]`는 `arr[:]`(전체)에서 다시 `[2]`(세 번째 행)를 고르므로 열이 아닙니다.
+  `[::-1, ::-1]`은 행 순서와 열 순서를 모두 뒤집어 180도 돌린 것과 같습니다.

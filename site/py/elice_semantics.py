@@ -85,6 +85,8 @@ def run_graded(code, stdin_text='', passthrough=(), max_output=MAX_OUTPUT_CHARS)
     sys.stdout = out
     sys.stdin = io.StringIO(stdin_text or '')
     random.seed()  # 새 프로세스처럼: 시드를 고정하지 않은 무작위는 매번 달라진다
+    if 'numpy' in sys.modules:
+        sys.modules['numpy'].random.seed()  # NumPy 전역 난수도 마찬가지 (np.random.seed(n)을 써야 결과가 고정된다)
     status, error = 'ok', None
     try:
         exec(compile(code, USER_FILENAME, 'exec'), namespace)

@@ -1,0 +1,84 @@
+id: b09-temperature-014
+title: 단위를 생략하면 화씨로 바꾸는 온도 변환
+unit: b09
+difficulty: 2
+tags: [func.default-param, func.return]
+statement: |
+  섭씨 온도를 다른 단위로 바꿔 **반환**하는 함수 `convert(celsius, to='F')`를 만드시오.
+
+  - `to`가 `'F'`면 화씨 `celsius × 9 / 5 + 32`, `'K'`면 켈빈 `celsius + 273.15`를 반환한다.
+
+  한 줄에 `섭씨` 또는 `섭씨 단위`가 입력된다(프롬프트 없음, 섭씨는 실수, 단위는 `F` 또는 `K`).
+  단위가 없으면 `to`를 **생략**해 호출하고, 결과를 소수 둘째 자리까지 `36.50C = 97.70F`처럼 출력하시오.
+starter: |
+  def convert(celsius, to='F'):
+      pass
+solution: |
+  def convert(celsius, to='F'):
+      if to == 'K':
+          return celsius + 273.15
+      return celsius * 9 / 5 + 32
+
+
+  data = input().split()
+  c = float(data[0])
+  if len(data) == 1:
+      unit = 'F'
+      result = convert(c)
+  else:
+      unit = data[1]
+      result = convert(c, data[1])
+  print(f"{c:.2f}C = {result:.2f}{unit}")
+alt_solutions:
+  - |
+    def convert(celsius, to='F'):
+        table = {'F': celsius * 9 / 5 + 32, 'K': celsius + 273.15}
+        return table[to]
+
+
+    data = input().split()
+    c = float(data[0])
+    unit = data[1] if len(data) > 1 else 'F'
+    print("%.2fC = %.2f%s" % (c, convert(c, to=unit), unit))
+mutants:
+  - name: 9 / 5 대신 9 // 5 사용
+    code: |
+      def convert(celsius, to='F'):
+          if to == 'K':
+              return celsius + 273.15
+          return celsius * (9 // 5) + 32
+
+
+      data = input().split()
+      c = float(data[0])
+      unit = data[1] if len(data) > 1 else 'F'
+      print(f"{c:.2f}C = {convert(c, unit):.2f}{unit}")
+  - name: 기본값을 켈빈으로 둠
+    code: |
+      def convert(celsius, to='K'):
+          if to == 'K':
+              return celsius + 273.15
+          return celsius * 9 / 5 + 32
+
+
+      data = input().split()
+      c = float(data[0])
+      if len(data) == 1:
+          print(f"{c:.2f}C = {convert(c):.2f}F")
+      else:
+          print(f"{c:.2f}C = {convert(c, data[1]):.2f}{data[1]}")
+tests:
+  - stdin: "36.5\n"
+    public: true
+  - stdin: "100 K\n"
+    public: true
+  - stdin: "-40\n"
+  - stdin: "0 F\n"
+  - stdin: "25.25 K\n"
+  - stdin: "37.8\n"
+hints:
+  - "기본값 매개변수 `to='F'`가 있으므로 단위가 없으면 `convert(c)`로 부릅니다."
+  - "소수 둘째 자리까지는 f-string에서 `{값:.2f}`로 씁니다."
+explanation: |
+  `9 // 5`는 1이라 화씨 계산이 틀어집니다. 실수 나눗셈 `/`를 써야 합니다.
+  기본값은 '가장 자주 쓰는 값'으로 정해 두고, 다른 값이 필요할 때만 인자를 넘기는 것이 기본값 매개변수의 쓰임입니다.

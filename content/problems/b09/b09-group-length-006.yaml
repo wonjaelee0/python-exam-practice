@@ -1,0 +1,92 @@
+id: b09-group-length-006
+title: 글자 수별로 단어 묶기
+unit: b09
+difficulty: 2
+tags: [func.dict-return, dict.list-value]
+statement: |
+  단어 리스트를 받아 **글자 수를 key**, 그 글자 수인 **단어 리스트를 value**로 가지는 딕셔너리를 **반환**하는 함수 `group_by_length(words)`를 만드시오.
+  (같은 단어가 여러 번 나오면 나온 만큼 모두 넣는다.)
+
+  한 줄에 단어들이 공백으로 구분되어 입력된다(프롬프트 없음, 단어 1개 이상).
+  반환받은 딕셔너리를 **글자 수가 작은 순서**로 `3글자: cat, dog`처럼 출력하시오(단어는 입력 순서, `, `로 구분).
+starter: |
+  def group_by_length(words):
+      pass
+solution: |
+  def group_by_length(words):
+      groups = {}
+      for word in words:
+          n = len(word)
+          if n in groups:
+              groups[n].append(word)
+          else:
+              groups[n] = [word]
+      return groups
+
+
+  words = input().split()
+  result = group_by_length(words)
+  for n in sorted(result):
+      print(f"{n}글자: {', '.join(result[n])}")
+alt_solutions:
+  - |
+    def group_by_length(words):
+        groups = {}
+        for word in words:
+            groups.setdefault(len(word), []).append(word)
+        return groups
+
+
+    result = group_by_length(input().split())
+    for n, ws in sorted(result.items()):
+        print(str(n) + "글자: " + ", ".join(ws))
+mutants:
+  - name: 새 리스트를 만들지 않고 단어를 덮어씀
+    code: |
+      def group_by_length(words):
+          groups = {}
+          for word in words:
+              groups[len(word)] = [word]
+          return groups
+
+
+      result = group_by_length(input().split())
+      for n in sorted(result):
+          print(f"{n}글자: {', '.join(result[n])}")
+  - name: 글자 수 순서로 정렬하지 않음
+    code: |
+      def group_by_length(words):
+          groups = {}
+          for word in words:
+              groups.setdefault(len(word), []).append(word)
+          return groups
+
+
+      result = group_by_length(input().split())
+      for n in result:
+          print(f"{n}글자: {', '.join(result[n])}")
+  - name: 단어도 정렬해 버림
+    code: |
+      def group_by_length(words):
+          groups = {}
+          for word in words:
+              groups.setdefault(len(word), []).append(word)
+          return groups
+
+
+      result = group_by_length(input().split())
+      for n in sorted(result):
+          print(f"{n}글자: {', '.join(sorted(result[n]))}")
+tests:
+  - stdin: "cat apple dog banana kiwi\n"
+    public: true
+  - stdin: "hello\n"
+  - stdin: "sun moon star sky cloud rain sun\n"
+    note: 같은 단어가 두 번
+  - stdin: "python is fun and so is java\n"
+hints:
+  - "처음 보는 글자 수면 `groups[n] = [word]`로 새 리스트를, 이미 있으면 `groups[n].append(word)`로 추가합니다."
+  - "딕셔너리를 `sorted()`하면 key만 정렬된 리스트가 나옵니다."
+explanation: |
+  value가 리스트인 딕셔너리는 '처음이면 새 리스트, 아니면 append' 패턴으로 만듭니다(`setdefault(key, [])`로 한 줄에 쓸 수도 있습니다).
+  글자 수 순서로 출력하려면 key를 `sorted()`로 정렬해 순회합니다.

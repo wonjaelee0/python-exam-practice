@@ -43,12 +43,19 @@ import lint_rules  # noqa: E402
 import quizbuild  # noqa: E402  (tools/quizbuild.py — 이론 퀴즈)
 import notesbuild  # noqa: E402  (tools/notesbuild.py — 요약 노트)
 
-DOCKER_IMAGE = "python:3.6-slim"
+# elice와 같은 Python 3.6 + NumPy(3.6을 지원하는 마지막 판 1.19.5). 실행할 때는 --network none
+NUMPY_36 = "1.19.5"
+DOCKER_IMAGE = f"python-exam-py36:numpy-{NUMPY_36}"
+DOCKERFILE = f"FROM python:3.6-slim\nRUN pip install --no-cache-dir numpy=={NUMPY_36}\n"
 FORMATS = {"write", "fill", "debug"}
 STYLES = {"elice-main", "elice-pre", "elice-extra"}
 REQUIRED = ["id", "title", "unit", "difficulty", "statement", "solution", "tests"]
 EXTERNAL_IMG = re.compile(r"!\[[^\]]*\]\(\s*(https?:)?//|<img[^>]+src=[\"']\s*(https?:)?//", re.I)
 STRICT_RULES = {1, 2, 4, 5}  # 정답 코드가 어기면 빌드 실패
+
+
+def natural_key(text: str) -> list:
+    return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.split(r"(\d+)", text)]
 
 
 def load_yaml(path: Path):
@@ -68,6 +75,17 @@ def docker_ready() -> bool:
         return subprocess.run(["docker", "info"], capture_output=True, timeout=15).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
         return False
+
+
+def ensure_image() -> None:
+    """정답 검증용 이미지가 없으면 만든다 (내려받기는 이때만 — 실행 컨테이너는 네트워크 없음)."""
+    if subprocess.run(["docker", "image", "inspect", DOCKER_IMAGE], capture_output=True).returncode == 0:
+        return
+    print(f"Docker 이미지 만드는 중: {DOCKER_IMAGE}")
+    proc = subprocess.run(["docker", "build", "-t", DOCKER_IMAGE, "-"], input=DOCKERFILE.encode(),
+                          capture_output=True, timeout=1200)
+    if proc.returncode != 0:
+        raise SystemExit(f"Docker 이미지 만들기 실패:\n{proc.stderr.decode('utf-8', 'replace')[-3000:]}")
 
 
 def run_jobs(jobs: list, mode: str, hash_seed: int) -> tuple[str, dict]:
@@ -183,6 +201,8 @@ def main() -> int:
     mode = args.py36
     if mode == "auto":
         mode = "docker" if docker_ready() else "local"
+    if mode == "docker":
+        ensure_image()
     if mode == "local":
         print(f"⚠ 로컬 파이썬({sys.version.split()[0]})으로 실행합니다. elice와 같은 3.6 검증은 CI(Docker)에서 이뤄집니다.\n")
 
@@ -351,8 +371,8 @@ def main() -> int:
 
     manifest_units, manifest_problems, hashes = [], [], []
     for uid in sorted(units, key=lambda u: units[u].get("order", 99)):
-        if units[uid].get("sort") == "id":  # 예: 실습 변형 단원은 주차 순서(id)대로
-            items = sorted(by_unit.get(uid, []), key=lambda pe: pe[0]["id"])
+        if units[uid].get("sort") == "id":  # 예: 실습 변형 단원은 주차 순서(id)대로 — 숫자는 크기순(w9 < w10)
+            items = sorted(by_unit.get(uid, []), key=lambda pe: natural_key(pe[0]["id"]))
         else:
             items = sorted(by_unit.get(uid, []), key=lambda pe: (pe[0]["difficulty"], pe[0]["id"]))
         out_problems = []

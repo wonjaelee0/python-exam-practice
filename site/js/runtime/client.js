@@ -8,6 +8,9 @@
 
 const PY_FILES = ['elice_semantics.py', 'bridge.py', 'compat36.py', 'lint_rules.py'];
 const enc = new TextEncoder();
+// Pyodide 기본 묶음(core)에 없어 따로 불러와야 하는 패키지
+const PACKAGE_RE = /\b(?:numpy|pandas|matplotlib)\b/;
+const PACKAGE_RE_G = /\b(?:numpy|pandas|matplotlib)\b/g;
 
 export class PyRunner {
   constructor() {
@@ -24,6 +27,8 @@ export class PyRunner {
     this.seq = 0;
     this.current = null; // 진행 중인 Run
     this.subscribers = new Set();
+    this.prepared = new Set(); // 이 워커에서 이미 불러온 패키지 조합
+    this.loadingPackages = false;
   }
 
   configure({ pyodideURL, pyBase, assetVersion }) {
@@ -31,7 +36,7 @@ export class PyRunner {
   }
 
   info() {
-    return { tier: this.tier, state: this.state, python: this.python, error: this.error };
+    return { tier: this.tier, state: this.state, python: this.python, error: this.error, loadingPackages: this.loadingPackages };
   }
 
   subscribe(fn) {
@@ -78,6 +83,7 @@ export class PyRunner {
   restart() {
     this.worker?.terminate();
     this.worker = null;
+    this.prepared = new Set(); // 새 워커는 패키지를 다시 불러와야 한다
     this.readyPromise = null;
     const pending = [...this.handlers.values()];
     this.handlers.clear();
@@ -108,6 +114,7 @@ export class PyRunner {
   async run(code, term) {
     await this.start();
     this.stopping = false;
+    await this.prepare(code);
     return this.tier === 'A' ? this._runBlocking(code, term) : this._runReplay(code, term);
   }
 
@@ -204,9 +211,22 @@ export class PyRunner {
     }
   }
 
+  // ---------------------------------------------------------------- 패키지 (NumPy 등)
+  /** 코드가 import하는 패키지를 미리 불러온다. 처음 한 번만 내려받고(몇 초), 그 뒤로는 바로 끝난다 */
+  async prepare(code) {
+    if (!PACKAGE_RE.test(code || '')) return;
+    const key = (code.match(PACKAGE_RE_G) || []).sort().join(',');
+    if (this.prepared.has(key)) return;
+    this._set(this.state, { loadingPackages: true });
+    const m = await this._request('prepare', { code });
+    this._set(this.state, { loadingPackages: false });
+    if (m && !m.error) this.prepared.add(key);
+  }
+
   // ---------------------------------------------------------------- Submit (채점)
   async grade(code, tests, { timeoutMs = 3000, onProgress } = {}) {
     await this.start();
+    await this.prepare(code);
     const results = [];
     for (let i = 0; i < tests.length; i += 1) {
       const r = await this._gradeOne(code, tests[i], timeoutMs);
@@ -255,6 +275,7 @@ export class PyRunner {
   /** 줄마다 변수 상태를 기록해 돌려준다. 너무 오래 걸리면 멈추고 그때까지의 기록을 돌려준다. */
   async trace(code, stdin, { maxSteps = 1000, timeoutMs = 10000 } = {}) {
     await this.start();
+    await this.prepare(code);
     return new Promise((resolve) => {
       const runId = this._newId();
       let done = false;
@@ -292,6 +313,7 @@ export class PyRunner {
   async repl(source, term) {
     await this.start();
     this.stopping = false;
+    await this.prepare(source);
     return this._exec('repl', { source }, term);
   }
 

@@ -1,0 +1,162 @@
+id: lab-w9-03-mileage
+title: "[9주차 2번] 마일리지 적립 — 전역 변수와 지역 변수"
+unit: lab
+difficulty: 3
+tags: [lab.w9, func.global, func.default-param, func.keyword-arg]
+statement: |
+  > 엘리스 9주차 실습 2번(포인트 적립 — 전역 변수와 지역 변수)과 같은 유형입니다.
+
+  전역 변수 `mileage`에 마일리지를 누적하는 함수 `add_mileage(price, rate=0.02, bonus=0)`을 완성하시오.
+
+  - 이번에 쌓이는 마일리지를 **지역 변수** `earned`에 `int(price × rate) + bonus`로 계산한다.
+  - `earned`를 전역 변수 `mileage`에 더하고, 갱신된 `mileage`를 **반환**한다.
+
+  입력 (프롬프트 없음)
+
+  1. 첫 줄: 처음 마일리지 (정수)
+  2. 둘째 줄: 구매 건수 `n`
+  3. 다음 `n`줄: `구매금액 적립률 추가마일리지`를 공백으로 구분. **`-`는 그 인자를 생략(기본값 사용)** 한다는 뜻이다.
+     (구매금액은 정수, 적립률은 실수, 추가마일리지는 정수)
+
+  각 구매를 처리할 때마다 `1번째 구매 후 마일리지: 400`처럼 출력하시오.
+starter: |
+  mileage = 0
+
+
+  def add_mileage(price, rate=0.02, bonus=0):
+      pass
+solution: |
+  mileage = 0
+
+
+  def add_mileage(price, rate=0.02, bonus=0):
+      global mileage
+      earned = int(price * rate) + bonus
+      mileage += earned
+      return mileage
+
+
+  mileage = int(input())
+  n = int(input())
+  for i in range(1, n + 1):
+      price, rate, bonus = input().split()
+      price = int(price)
+      if rate == "-" and bonus == "-":
+          result = add_mileage(price)
+      elif rate == "-":
+          result = add_mileage(price, bonus=int(bonus))
+      elif bonus == "-":
+          result = add_mileage(price, float(rate))
+      else:
+          result = add_mileage(price, float(rate), int(bonus))
+      print(f"{i}번째 구매 후 마일리지: {result}")
+alt_solutions:
+  - |
+    mileage = 0
+
+
+    def add_mileage(price, rate=0.02, bonus=0):
+        global mileage
+        earned = int(price * rate) + bonus
+        mileage = mileage + earned
+        return mileage
+
+
+    mileage = int(input())
+    for i in range(int(input())):
+        parts = input().split()
+        options = {}
+        if parts[1] != "-":
+            options["rate"] = float(parts[1])
+        if parts[2] != "-":
+            options["bonus"] = int(parts[2])
+        print(f"{i + 1}번째 구매 후 마일리지: {add_mileage(int(parts[0]), **options)}")
+mutants:
+  - name: global 선언 없이 누적 (UnboundLocalError)
+    code: |
+      mileage = 0
+
+
+      def add_mileage(price, rate=0.02, bonus=0):
+          earned = int(price * rate) + bonus
+          mileage += earned
+          return mileage
+
+
+      mileage = int(input())
+      n = int(input())
+      for i in range(1, n + 1):
+          price, rate, bonus = input().split()
+          price = int(price)
+          r = 0.02 if rate == "-" else float(rate)
+          b = 0 if bonus == "-" else int(bonus)
+          print(f"{i}번째 구매 후 마일리지: {add_mileage(price, r, b)}")
+  - name: 적립 마일리지를 int로 바꾸지 않음
+    code: |
+      mileage = 0
+
+
+      def add_mileage(price, rate=0.02, bonus=0):
+          global mileage
+          mileage += price * rate + bonus
+          return mileage
+
+
+      mileage = int(input())
+      n = int(input())
+      for i in range(1, n + 1):
+          price, rate, bonus = input().split()
+          r = 0.02 if rate == "-" else float(rate)
+          b = 0 if bonus == "-" else int(bonus)
+          print(f"{i}번째 구매 후 마일리지: {add_mileage(int(price), r, b)}")
+  - name: 누적하지 않고 이번 적립분만 반환
+    code: |
+      mileage = 0
+
+
+      def add_mileage(price, rate=0.02, bonus=0):
+          earned = int(price * rate) + bonus
+          return earned
+
+
+      mileage = int(input())
+      n = int(input())
+      for i in range(1, n + 1):
+          price, rate, bonus = input().split()
+          r = 0.02 if rate == "-" else float(rate)
+          b = 0 if bonus == "-" else int(bonus)
+          print(f"{i}번째 구매 후 마일리지: {add_mileage(int(price), r, b)}")
+  - name: 처음 마일리지를 무시 (0부터 시작)
+    code: |
+      mileage = 0
+
+
+      def add_mileage(price, rate=0.02, bonus=0):
+          global mileage
+          mileage += int(price * rate) + bonus
+          return mileage
+
+
+      start = int(input())
+      n = int(input())
+      for i in range(1, n + 1):
+          price, rate, bonus = input().split()
+          r = 0.02 if rate == "-" else float(rate)
+          b = 0 if bonus == "-" else int(bonus)
+          print(f"{i}번째 구매 후 마일리지: {add_mileage(int(price), r, b)}")
+tests:
+  - stdin: "200\n4\n10000 - -\n20000 0.1 -\n5000 - 30\n10000 0.05 100\n"
+    public: true
+  - stdin: "0\n1\n15000 - -\n"
+  - stdin: "1000\n3\n12345 - -\n8000 0.5 -\n0 - 500\n"
+    note: int()는 소수점 아래를 버린다
+  - stdin: "50\n2\n7000 0.03 -\n7000 - 7\n"
+  - stdin: "300\n0\n"
+    note: 구매가 없으면 아무것도 출력하지 않는다
+hints:
+  - "함수 안에서 전역 변수에 **새 값을 할당**(`mileage += ...`)하려면 함수 첫 줄에 `global mileage`가 필요합니다."
+  - "`-`인 인자는 아예 넘기지 않아야 기본값이 쓰입니다. 적립률만 생략할 때는 `add_mileage(price, bonus=값)`처럼 키워드 인자를 씁니다."
+explanation: |
+  `global` 없이 `mileage += earned`를 쓰면 파이썬은 `mileage`를 **지역 변수**로 보고, 값을 넣기 전에 읽으려 해서 `UnboundLocalError`가 납니다.
+  `earned`는 함수 안에서만 쓰는 지역 변수라 함수 밖에서는 쓸 수 없습니다(NameError).
+  두 번째 인자만 생략하고 세 번째를 넘기려면 위치 인자로는 불가능하므로 `bonus=` 키워드 인자가 필요합니다.

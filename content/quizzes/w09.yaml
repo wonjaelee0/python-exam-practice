@@ -1,0 +1,414 @@
+id: w09
+short: 9주차
+title: 함수 심화
+order: 9
+summary: 딕셔너리를 돌려주는 함수, 위치·키워드 인자, 기본값 매개변수, 전역·지역 변수와 global, *args·**kwargs
+items:
+  - id: w09-01
+    type: predict
+    code: |
+      def count_orders(orders):
+          result = {}
+          for item in orders:
+              if item in result:
+                  result[item] += 1
+              else:
+                  result[item] = 1
+          return result
+
+      print(count_orders(["라면", "김밥", "라면", "만두", "라면"]))
+    explanation: 처음 나온 음식은 1로 넣고, 이미 있으면 1을 더합니다. 딕셔너리는 처음 넣은 순서를 기억합니다.
+
+  - id: w09-02
+    type: blank
+    prompt: "`(날짜, 할 일)` 튜플 리스트를 받아 `{날짜: [할 일, ...]}`을 돌려주도록 빈칸을 채우시오."
+    code: |
+      def make_todo(pairs):
+          todo = {}
+          for date, task in pairs:
+              if date in todo:
+                  todo[date]._____(task)
+              else:
+                  todo[date] = _____
+          return todo
+
+      print(make_todo([("5/1", "청소"), ("5/2", "운동"), ("5/1", "독서")]))
+    blanks: [["append"], ["[task]"]]
+    explanation: 처음 나온 날짜는 할 일 하나가 든 **리스트**로 만들고, 이미 있으면 그 리스트에 append합니다.
+
+  - id: w09-03
+    type: predict
+    difficulty: 2
+    code: |
+      def make_todo(pairs):
+          todo = {}
+          for date, task in pairs:
+              if date in todo:
+                  todo[date].append(task)
+              else:
+                  todo[date] = task
+          return todo
+
+      print(make_todo([("5/1", "청소"), ("5/1", "독서")]))
+    error: true
+    explanation: "처음에 리스트가 아니라 문자열 `'청소'`를 넣었으므로, 두 번째에 `'청소'.append(...)`를 하다가 **AttributeError**가 납니다."
+
+  - id: w09-04
+    type: mc
+    prompt: 함수 호출 시 인자가 매개변수와 **순서대로** 짝지어지는 방식을 무엇이라 하는가?
+    choices: ["키워드 인자", "위치 인자", "기본값 매개변수", "가변 키워드 인자"]
+    answer: 2
+    explanation: "`f(10, 20, 30)`처럼 순서대로 매칭되는 것이 위치 인자(positional argument)입니다."
+
+  - id: w09-05
+    type: short
+    prompt: "`personal_info(age=30, name='홍길동')`처럼 `이름=값` 형식으로 넘기는 인자를 무엇이라 하는가?"
+    answer: ["키워드 인자", "keyword argument", "키워드인자", "키워드 아규먼트"]
+    ignore_case: true
+    explanation: 키워드 인자는 이름으로 짝지어지므로 순서를 바꿔도 됩니다.
+
+  - id: w09-06
+    type: predict
+    code: |
+      def info(name, age, city):
+          print(name, age, city)
+
+      info(age=20, city="부산", name="민수")
+      info("지아", city="서울", age=25)
+    explanation: 키워드 인자는 순서와 상관없이 이름으로 짝지어집니다. 위치 인자를 먼저 쓰고 나머지를 키워드로 넘길 수도 있습니다.
+
+  - id: w09-07
+    type: ox
+    prompt: "`greet(message='안녕', 'Alice')`처럼 키워드 인자 뒤에 위치 인자를 쓸 수 있다."
+    answer: "X"
+    explanation: 위치 인자와 키워드 인자를 섞을 때는 **위치 인자가 먼저** 와야 합니다. 반대로 쓰면 SyntaxError입니다.
+
+  - id: w09-08
+    type: mc
+    prompt: "`def greet(name, message):`가 있을 때 **오류가 나는** 호출은?"
+    choices:
+      - "`greet('Alice', 'Hi')`"
+      - "`greet('Alice', message='Hi')`"
+      - "`greet(message='Hi', name='Alice')`"
+      - "`greet(message='Hi', 'Alice')`"
+    answer: 4
+    explanation: 키워드 인자 뒤에 위치 인자가 올 수 없으므로 4번은 SyntaxError입니다.
+
+  - id: w09-09
+    type: predict
+    difficulty: 2
+    code: |
+      def greet(name, message):
+          print(message, name)
+
+      greet("Alice", name="Bob")
+    error: true
+    explanation: "`'Alice'`가 위치 인자로 이미 name에 들어갔는데 `name=`으로 또 넘겨서 **TypeError**(같은 매개변수에 값이 두 번)가 납니다."
+
+  - id: w09-10
+    type: predict
+    code: |
+      def order(menu, quantity=1):
+          print(f"{menu} {quantity}개")
+
+      order("아메리카노")
+      order("라떼", 3)
+      order(quantity=2, menu="모카")
+    explanation: 기본값 매개변수는 생략하면 기본값(1), 값을 넘기면 그 값이 쓰입니다.
+
+  - id: w09-11
+    type: ox
+    prompt: "`def f(a=1, b):`처럼 기본값이 있는 매개변수 뒤에 기본값이 없는 매개변수를 둘 수 있다."
+    answer: "X"
+    explanation: 기본값이 지정된 매개변수 다음에는 기본값이 없는 매개변수가 올 수 없습니다(SyntaxError). `def f(b, a=1):`로 써야 합니다.
+
+  - id: w09-12
+    type: blank
+    prompt: "`personal_info('홍길동', 30)`처럼 주소를 생략하면 `'비공개'`가 출력되도록 빈칸을 채우시오."
+    code: |
+      def personal_info(name, age, address=_____):
+          print(name, age, address)
+
+      personal_info('홍길동', 30)
+      personal_info('홍길동', 30, '서울')
+    blanks: [["'비공개'", "\"비공개\""]]
+    explanation: 매개변수 이름 뒤에 `=기본값`을 쓰면 인자를 생략할 때 그 값이 쓰입니다.
+
+  - id: w09-13
+    type: predict
+    code: |
+      print("hello,")
+      print("world")
+      print("hello,", end=" ")
+      print("world")
+    explanation: "`print`의 `end`는 기본값이 `'\\n'`인 매개변수입니다. `end=' '`를 주면 줄을 바꾸지 않고 공백을 붙입니다."
+
+  - id: w09-14
+    type: short
+    prompt: "`print` 함수에서 기본값이 `'\\n'`(줄바꿈)으로 지정되어 있어, 바꾸면 출력 끝 문자를 바꿀 수 있는 매개변수의 이름은?"
+    answer: ["end"]
+    explanation: "`print('a', end=' ')`처럼 씁니다. 값 사이 구분자는 `sep`(기본값 `' '`)입니다."
+
+  - id: w09-15
+    type: mc
+    prompt: 지역 변수(local variable)에 대한 설명으로 **틀린** 것은?
+    choices:
+      - 함수 안에서 할당된 변수다
+      - 함수가 실행될 때 만들어지고 끝나면 사라진다
+      - 함수 밖에서도 이름만 같으면 읽을 수 있다
+      - 그 함수 안에서만 유효하다
+    answer: 3
+    explanation: 지역 변수는 함수 밖에서 접근할 수 없고, 쓰면 NameError가 납니다.
+
+  - id: w09-16
+    type: predict
+    code: |
+      def my_function():
+          x = 10
+          return x * 2
+
+      result = my_function()
+      print(result + x)
+    error: true
+    explanation: "`x`는 함수 안에서 만든 지역 변수라 함수가 끝나면 사라집니다. 함수 밖에서 쓰면 **NameError**입니다."
+
+  - id: w09-17
+    type: predict
+    code: |
+      x = y = z = 10
+
+      def f():
+          global y
+          y = 20
+          z = 30
+          print(x, y, z)
+
+      f()
+      print(x, y, z)
+    explanation: "`global y`로 선언한 y만 전역 변수가 바뀝니다. z는 함수 안에서 새로 만든 지역 변수라 전역 z는 10 그대로입니다. x는 읽기만 해서 전역 값 10이 보입니다."
+
+  - id: w09-18
+    type: predict
+    code: |
+      x = y = z = 10
+
+      def f():
+          y = 20
+          z = 30
+          print(x, y, z)
+
+      f()
+      print(x, y, z)
+    explanation: global 선언이 없으면 함수 안의 y, z는 모두 지역 변수입니다. 전역 변수는 하나도 바뀌지 않습니다.
+
+  - id: w09-19
+    type: predict
+    difficulty: 2
+    code: |
+      count = 0
+
+      def add():
+          count += 1
+
+      add()
+      print(count)
+    error: true
+    explanation: "함수 안에 `count`에 대한 할당(`+=`)이 있으면 count는 지역 변수가 됩니다. 값이 생기기 전에 읽으려 해서 **UnboundLocalError**가 납니다."
+
+  - id: w09-20
+    type: short
+    prompt: 함수 안에서 전역 변수의 값을 **바꾸려면** 함수 첫 부분에 어떤 키워드로 선언해야 하는가?
+    answer: ["global"]
+    explanation: "`global 변수이름`으로 선언하면 함수 안의 할당이 전역 변수에 적용됩니다."
+
+  - id: w09-21
+    type: ox
+    prompt: 전역 변수를 함수 안에서 **읽기만** 할 때도 반드시 `global`을 선언해야 한다.
+    answer: "X"
+    explanation: 읽기만 할 때는 global 없이도 전역 변수 값을 쓸 수 있습니다. 할당할 때만 필요합니다.
+
+  - id: w09-22
+    type: predict
+    difficulty: 2
+    code: |
+      basket = {"apple": 2}
+
+      def add_fruit(name, n):
+          basket[name] = basket.get(name, 0) + n
+
+      add_fruit("apple", 3)
+      add_fruit("pear", 1)
+      print(basket)
+    explanation: 딕셔너리의 **내용을 고치는 것**은 변수에 새 값을 할당하는 것이 아니라서 global 없이도 바깥 딕셔너리가 바뀝니다.
+
+  - id: w09-23
+    type: predict
+    difficulty: 2
+    code: |
+      number = 0
+
+      def add_five():
+          global number
+          number += 5
+
+      number = 10
+      add_five()
+      print(number)
+      number = 100
+      add_five()
+      print(number)
+    explanation: 함수 결과가 입력이 아니라 **바깥 변수의 그때 값**에 따라 달라집니다. 이런 코드는 값이 어디서 바뀌었는지 추적하기 어렵습니다.
+
+  - id: w09-24
+    type: mc
+    prompt: "`global`로 전역 변수를 바꾸는 함수 대신 `def add_five(n): return n + 5`처럼 바꿨을 때의 장점으로 알맞지 **않은** 것은?"
+    choices:
+      - 결과가 오직 입력값에만 의존해 예측하기 쉽다
+      - 함수만 떼어 다른 프로그램에서 재사용하기 쉽다
+      - 테스트하기 쉽다
+      - 함수 밖의 변수가 자동으로 함께 바뀐다
+    answer: 4
+    explanation: 지역 변수와 return을 쓰면 바깥 변수는 바뀌지 않습니다. 결과를 쓰려면 반환값을 받아 할당합니다.
+
+  - id: w09-25
+    type: mc
+    prompt: "`def f(*args):`에서 `args`의 자료형은?"
+    choices: ["리스트", "튜플", "딕셔너리", "집합"]
+    answer: 2
+    explanation: "`*args`는 남는 위치 인자들을 **튜플**로 모읍니다."
+
+  - id: w09-26
+    type: mc
+    prompt: "`def f(**kwargs):`에서 `kwargs`의 자료형은?"
+    choices: ["리스트", "튜플", "딕셔너리", "문자열"]
+    answer: 3
+    explanation: "`**kwargs`는 남는 키워드 인자들을 **딕셔너리**(`{이름: 값}`)로 모읍니다."
+
+  - id: w09-27
+    type: predict
+    code: |
+      def add_numbers(*args):
+          print(args)
+          return sum(args)
+
+      print(add_numbers(1, 2, 3))
+      print(add_numbers())
+    explanation: 인자를 넘기지 않으면 `args`는 빈 튜플 `()`이고 합은 0입니다.
+
+  - id: w09-28
+    type: predict
+    code: |
+      def print_info(**kwargs):
+          for key, value in kwargs.items():
+              print(f"{key}: {value}")
+
+      print_info(name="Alice", age=25, city="Seoul")
+    explanation: 키워드 인자들이 넘긴 순서대로 딕셔너리에 담깁니다.
+
+  - id: w09-29
+    type: predict
+    difficulty: 2
+    code: |
+      def mix(a, b, *args, **kwargs):
+          print(f"a: {a}, b: {b}")
+          print(f"args: {args}")
+          print(f"kwargs: {kwargs}")
+
+      mix(1, 2, 3, 4, 5, name="Alice", age=25)
+    explanation: 앞의 두 값은 a, b에, 남는 위치 인자는 args 튜플에, 키워드 인자는 kwargs 딕셔너리에 들어갑니다.
+
+  - id: w09-30
+    type: ox
+    prompt: "`*args`와 `**kwargs`를 함께 쓸 때는 `def f(**kwargs, *args):`처럼 `**kwargs`를 먼저 써도 된다."
+    answer: "X"
+    explanation: "`*args`가 먼저, `**kwargs`가 나중입니다. 순서: 일반 매개변수 → *args → **kwargs."
+
+  - id: w09-31
+    type: blank
+    prompt: 리스트를 각각의 위치 인자로 **풀어서** 넘기도록 빈칸을 채우시오. (출력 `6`)
+    code: |
+      def total(*nums):
+          return sum(nums)
+
+      data = [1, 2, 3]
+      print(total(_____))
+    blanks: [["*data"]]
+    explanation: "`total(*data)`는 `total(1, 2, 3)`과 같습니다. `total(data)`로 넘기면 nums는 `([1, 2, 3],)`이 되어 sum에서 오류가 납니다."
+
+  - id: w09-32
+    type: predict
+    difficulty: 2
+    code: |
+      def total(*nums):
+          return sum(nums)
+
+      data = [1, 2, 3]
+      print(total(data))
+    error: true
+    explanation: "리스트 하나를 통째로 넘기면 `nums = ([1, 2, 3],)`이고, `sum`이 `0 + [1, 2, 3]`을 계산하다 **TypeError**가 납니다."
+
+  - id: w09-33
+    type: predict
+    difficulty: 3
+    code: |
+      def calc(price, count=1, rate=0, fee=2500):
+          amount = price * count
+          if amount >= 50000:
+              fee = 0
+          return int(amount * (1 - rate)) + fee
+
+      print(calc(10000))
+      print(calc(10000, 3, 0.5))
+      print(calc(20000, rate=0.1, count=3))
+    explanation: 생략한 인자는 기본값(count=1, rate=0, fee=2500)이 쓰입니다. 세 번째는 할인 전 60000원이라 배송비가 0입니다.
+
+  - id: w09-34
+    type: essay
+    prompt: 위치 인자와 키워드 인자의 차이와, 둘을 함께 쓸 때의 규칙을 설명하시오.
+    answer: |
+      위치 인자는 함수 호출 시 인자가 매개변수와 순서대로 짝지어지므로 순서를 지켜야 한다.
+      키워드 인자는 `매개변수이름=값` 형식으로 이름을 붙여 넘기므로 순서를 바꿔도 되고 각 값의 용도가 분명해진다.
+      둘을 함께 쓸 때는 위치 인자를 먼저, 키워드 인자를 나중에 써야 하며, 반대로 쓰면 SyntaxError가 난다.
+    points:
+      - "위치 인자: 순서대로 매칭"
+      - "키워드 인자: 이름=값, 순서 무관"
+      - 함께 쓰면 위치 인자가 먼저
+    difficulty: 2
+
+  - id: w09-35
+    type: essay
+    prompt: 전역 변수를 `global`로 함수 안에서 바꾸는 방식보다 매개변수와 `return`을 쓰는 방식이 유지보수에 유리한 이유를 서술하시오.
+    answer: |
+      global로 전역 변수를 바꾸면 함수의 결과가 입력값이 아니라 바깥 변수의 그때 값에 따라 달라지고, 다른 코드가 그 변수를 바꾸면 결과도 바뀐다.
+      코드가 길어질수록 값이 어디서 바뀌었는지 추적하기 어려워 디버깅이 힘들다.
+      매개변수로 받고 return으로 돌려주면 결과가 입력에만 의존해 예측 가능하고, 함수만 떼어 재사용하거나 테스트하기 쉽다.
+    points:
+      - global은 바깥 상태에 의존해 추적·디버깅이 어려움
+      - return 방식은 결과가 입력에만 의존(예측 가능)
+      - 재사용·테스트가 쉬움
+    difficulty: 2
+
+  - id: w09-36
+    type: short
+    prompt: "함수 안에서 전역 변수와 같은 이름에 값을 할당했지만 `global`을 선언하지 않았다. 이 이름은 함수 안에서 전역 변수와 지역 변수 중 무엇으로 취급되는가?"
+    answer: ["지역 변수", "지역변수", "local", "local variable"]
+    ignore_case: true
+    explanation: global 없이 할당하면 같은 이름의 새 지역 변수가 생기고, 함수 안에서는 지역 변수가 우선합니다.
+
+  - id: w09-37
+    type: predict
+    difficulty: 3
+    code: |
+      def tally(words, ignore_case=True):
+          counts = {}
+          for w in words:
+              if ignore_case:
+                  w = w.lower()
+              counts[w] = counts.get(w, 0) + 1
+          return counts
+
+      words = ["Hi", "hi", "HI", "Bye"]
+      print(tally(words))
+      print(tally(words, ignore_case=False))
+      print(words)
+    explanation: 반복문 안에서 `w`에 새 값을 넣어도 리스트 `words`의 원소는 바뀌지 않습니다.

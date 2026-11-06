@@ -1,0 +1,71 @@
+id: b09-default-greet-001
+title: 기본값이 있는 인사 함수
+unit: b09
+difficulty: 1
+tags: [func.default-param]
+format: fill
+statement: |
+  인사말을 출력하는 함수 `greet(name, message='반가워요')`를 완성하시오. `message`는 생략하면 `'반가워요'`가 쓰이는 **기본값 매개변수**다.
+
+  이름 하나를 입력받아 다음 두 줄을 출력한다.
+
+  1. `message`를 **생략**하고 호출 → `민지님, 반가워요!`
+  2. `message`에 `'오랜만이에요'`를 넘겨 호출 → `민지님, 오랜만이에요!`
+
+  - 입력 프롬프트: `이름: `
+starter: |
+  def greet(name, _____):
+      print(f"{name}님, {message}!")
+
+
+  name = input("이름: ")
+  greet(_____)
+  greet(_____)
+solution: |
+  def greet(name, message='반가워요'):
+      print(f"{name}님, {message}!")
+
+
+  name = input("이름: ")
+  greet(name)
+  greet(name, '오랜만이에요')
+alt_solutions:
+  - |
+    def greet(name, message="반가워요"):
+        print(name + "님, " + message + "!")
+
+
+    name = input("이름: ")
+    greet(name=name)
+    greet(name, message="오랜만이에요")
+mutants:
+  - name: 기본값을 지정하지 않고 두 번 다 같은 인사
+    code: |
+      def greet(name, message):
+          print(f"{name}님, {message}!")
+
+
+      name = input("이름: ")
+      greet(name, '오랜만이에요')
+      greet(name, '오랜만이에요')
+  - name: 인자 순서를 바꿔 넘김
+    code: |
+      def greet(name, message='반가워요'):
+          print(f"{name}님, {message}!")
+
+
+      name = input("이름: ")
+      greet(name)
+      greet('오랜만이에요', name)
+tests:
+  - stdin: "민지\n"
+    public: true
+  - stdin: "Alex\n"
+  - stdin: "홍길동\n"
+  - stdin: "지우 \n"
+    note: 이름 끝의 공백도 그대로 출력된다
+hints:
+  - "기본값은 `def 함수(매개변수=값):`처럼 정의할 때 씁니다."
+explanation: |
+  기본값 매개변수는 호출할 때 생략하면 정의에 적힌 값이 쓰이고, 값을 넘기면 그 값으로 바뀝니다.
+  `print`의 `end='\n'`이 대표적인 기본값 매개변수입니다.

@@ -1,0 +1,172 @@
+id: b09-word-count-011
+title: 옵션을 고를 수 있는 단어 세기
+unit: b09
+difficulty: 3
+tags: [func.default-param, func.keyword-arg, func.dict-return, dict.count-get]
+statement: |
+  문장을 받아 단어별 개수를 딕셔너리로 **반환**하는 함수 `count_words(text, ignore_case=True, min_len=1)`을 만드시오.
+
+  - 단어는 공백으로 나눈다(문장부호는 없다고 가정).
+  - `ignore_case`가 `True`면 **소문자로 바꿔** 센다. `False`면 대소문자를 구분한다.
+  - 글자 수가 `min_len`보다 **짧은** 단어는 세지 않는다.
+  - 딕셔너리에는 단어가 **처음 나온 순서**대로 들어간다.
+
+  입력(프롬프트 없음): 첫 줄은 문장, 둘째 줄은 `대소문자 최소길이` 두 값이다.
+
+  - 대소문자: `무시`(→ 생략), `구분`(→ `ignore_case=False`)
+  - 최소길이: `-`(→ 생략) 또는 정수(→ `min_len=정수`)
+
+  생략하는 인자는 **넘기지 말고**, 넘기는 인자는 **키워드 인자**로 넘기시오.
+  결과를 `단어: 개수` 형식으로 한 줄씩 출력하고, 센 단어가 없으면 `셀 단어가 없습니다.`를 출력한다.
+starter: |
+  def count_words(text, ignore_case=True, min_len=1):
+      pass
+solution: |
+  def count_words(text, ignore_case=True, min_len=1):
+      if ignore_case:
+          text = text.lower()
+      counts = {}
+      for word in text.split():
+          if len(word) < min_len:
+              continue
+          counts[word] = counts.get(word, 0) + 1
+      return counts
+
+
+  text = input()
+  case, length = input().split()
+  options = {}
+  if case == "구분":
+      options["ignore_case"] = False
+  if length != "-":
+      options["min_len"] = int(length)
+
+  result = count_words(text, **options)
+  if len(result) == 0:
+      print("셀 단어가 없습니다.")
+  for word, n in result.items():
+      print(f"{word}: {n}")
+alt_solutions:
+  - |
+    def count_words(text, ignore_case=True, min_len=1):
+        counts = {}
+        for word in text.split():
+            if ignore_case:
+                word = word.lower()
+            if len(word) >= min_len:
+                if word in counts:
+                    counts[word] += 1
+                else:
+                    counts[word] = 1
+        return counts
+
+
+    text = input()
+    case, length = input().split()
+    if case == "무시" and length == "-":
+        result = count_words(text)
+    elif case == "무시":
+        result = count_words(text, min_len=int(length))
+    elif length == "-":
+        result = count_words(text, ignore_case=False)
+    else:
+        result = count_words(text, ignore_case=False, min_len=int(length))
+    if not result:
+        print("셀 단어가 없습니다.")
+    for word in result:
+        print(word + ": " + str(result[word]))
+mutants:
+  - name: 기본값을 대소문자 구분으로 둠
+    code: |
+      def count_words(text, ignore_case=False, min_len=1):
+          if ignore_case:
+              text = text.lower()
+          counts = {}
+          for word in text.split():
+              if len(word) >= min_len:
+                  counts[word] = counts.get(word, 0) + 1
+          return counts
+
+
+      text = input()
+      case, length = input().split()
+      options = {}
+      if case == "구분":
+          options["ignore_case"] = False
+      if length != "-":
+          options["min_len"] = int(length)
+      result = count_words(text, **options)
+      if len(result) == 0:
+          print("셀 단어가 없습니다.")
+      for word, n in result.items():
+          print(f"{word}: {n}")
+  - name: 최소 길이와 같은 단어도 뺌 (<= 사용)
+    code: |
+      def count_words(text, ignore_case=True, min_len=1):
+          if ignore_case:
+              text = text.lower()
+          counts = {}
+          for word in text.split():
+              if len(word) <= min_len:
+                  continue
+              counts[word] = counts.get(word, 0) + 1
+          return counts
+
+
+      text = input()
+      case, length = input().split()
+      options = {}
+      if case == "구분":
+          options["ignore_case"] = False
+      if length != "-":
+          options["min_len"] = int(length)
+      result = count_words(text, **options)
+      if len(result) == 0:
+          print("셀 단어가 없습니다.")
+      for word, n in result.items():
+          print(f"{word}: {n}")
+  - name: 많이 나온 순서로 정렬해 출력
+    code: |
+      def count_words(text, ignore_case=True, min_len=1):
+          if ignore_case:
+              text = text.lower()
+          counts = {}
+          for word in text.split():
+              if len(word) >= min_len:
+                  counts[word] = counts.get(word, 0) + 1
+          return counts
+
+
+      text = input()
+      case, length = input().split()
+      options = {}
+      if case == "구분":
+          options["ignore_case"] = False
+      if length != "-":
+          options["min_len"] = int(length)
+      result = count_words(text, **options)
+      if len(result) == 0:
+          print("셀 단어가 없습니다.")
+      for word in sorted(result, key=result.get, reverse=True):
+          print(f"{word}: {result[word]}")
+tests:
+  - stdin: "The cat and the Dog and THE bird\n무시 -\n"
+    public: true
+  - stdin: "The cat and the Dog and THE bird\n구분 3\n"
+    public: true
+  - stdin: "a b c a\n무시 2\n"
+    note: 센 단어가 없음
+  - stdin: "Go go GO stop Stop\n구분 -\n"
+  - stdin: "one two three four five six\n무시 4\n"
+    note: 최소 길이와 같은 단어는 센다
+  - stdin: "x yy x zzz yy x\n무시 1\n"
+  - stdin: "Apple apple APPLE pie Pie\n무시 3\n"
+    note: 대소문자를 무시하는 것이 기본값
+  - stdin: "b a a c c c\n무시 -\n"
+    note: 처음 나온 순서대로 출력
+hints:
+  - "생략할 인자는 넘기지 않고, 넘길 인자만 딕셔너리에 모아 `count_words(text, **options)`로 넘길 수 있습니다."
+  - "'짧은 단어는 세지 않는다'는 `len(word) < min_len`일 때 건너뛴다는 뜻입니다."
+explanation: |
+  기본값 매개변수를 쓰면 자주 쓰는 설정은 생략하고, 필요할 때만 `ignore_case=False`처럼 이름을 붙여 바꿀 수 있습니다.
+  넘길 인자가 입력에 따라 달라질 때는 if문 네 가지로 나눠 호출해도 되고, 딕셔너리에 모아 `**`로 풀어 넘겨도 됩니다.

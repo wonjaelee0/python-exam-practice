@@ -1,0 +1,89 @@
+id: b10-concat-011
+title: 두 반의 성적 배열 이어 붙이기
+unit: b10
+difficulty: 3
+tags: [numpy.concatenate, numpy.append, numpy.axis]
+statement: |
+  첫 줄에 `r c`가, 다음 `r`줄에 1반 점수, 그다음 `r`줄에 2반 점수가 입력된다(프롬프트 없음, 각 줄 정수 `c`개).
+  두 `r × c` 배열 `a`, `b`를 만들어 다음을 출력하시오.
+
+  1. `세로로 붙이기 (2r, c)` 다음 줄에 `np.concatenate((a, b), axis=0)`
+  2. `가로로 붙이기 (r, 2c)` 다음 줄에 `np.concatenate((a, b), axis=1)` — 제목의 `2r`, `2c`, `r`, `c`는 실제 숫자로 쓴다 (예: `세로로 붙이기 (4, 3)`)
+  3. `append 축 생략: ` 뒤에 `np.append(a, b)`의 결과 (1차원)
+  4. `반별 총점: [합1 합2]` — 두 반 각각의 전체 합을 넘파이 배열로
+starter: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+solution: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+  a = np.array([list(map(int, input().split())) for _ in range(r)])
+  b = np.array([list(map(int, input().split())) for _ in range(r)])
+
+  v = np.concatenate((a, b), axis=0)
+  h = np.concatenate((a, b), axis=1)
+  print(f"세로로 붙이기 {v.shape}")
+  print(v)
+  print(f"가로로 붙이기 {h.shape}")
+  print(h)
+  print("append 축 생략:", np.append(a, b))
+  print("반별 총점:", np.array([a.sum(), b.sum()]))
+alt_solutions:
+  - |
+    import numpy as np
+
+    r, c = map(int, input().split())
+    rows = [list(map(int, input().split())) for _ in range(2 * r)]
+    a = np.array(rows[:r])
+    b = np.array(rows[r:])
+    print("세로로 붙이기 (" + str(2 * r) + ", " + str(c) + ")")
+    print(np.append(a, b, axis=0))
+    print("가로로 붙이기 (" + str(r) + ", " + str(2 * c) + ")")
+    print(np.append(a, b, axis=1))
+    print("append 축 생략:", np.concatenate((a.flatten(), b.flatten())))
+    print("반별 총점:", np.array(rows).reshape(2, r * c).sum(axis=1))
+mutants:
+  - name: 세로·가로의 axis를 바꿈
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      a = np.array([list(map(int, input().split())) for _ in range(r)])
+      b = np.array([list(map(int, input().split())) for _ in range(r)])
+      v = np.concatenate((a, b), axis=1)
+      h = np.concatenate((a, b), axis=0)
+      print(f"세로로 붙이기 {v.shape}")
+      print(v)
+      print(f"가로로 붙이기 {h.shape}")
+      print(h)
+      print("append 축 생략:", np.append(a, b))
+      print("반별 총점:", np.array([a.sum(), b.sum()]))
+  - name: 넘파이 배열 대신 + 로 더함
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      a = np.array([list(map(int, input().split())) for _ in range(r)])
+      b = np.array([list(map(int, input().split())) for _ in range(r)])
+      v = np.concatenate((a, b), axis=0)
+      h = np.concatenate((a, b), axis=1)
+      print(f"세로로 붙이기 {v.shape}")
+      print(v)
+      print(f"가로로 붙이기 {h.shape}")
+      print(h)
+      print("append 축 생략:", a + b)
+      print("반별 총점:", np.array([a.sum(), b.sum()]))
+tests:
+  - stdin: "2 3\n90 80 70\n60 50 40\n1 2 3\n4 5 6\n"
+    public: true
+  - stdin: "1 1\n5\n7\n"
+  - stdin: "3 2\n10 20\n30 40\n50 60\n1 1\n2 2\n3 3\n"
+  - stdin: "2 2\n100 0\n0 100\n50 50\n50 50\n"
+hints:
+  - "`axis=0`은 아래로(행이 늘어남), `axis=1`은 옆으로(열이 늘어남) 붙입니다."
+  - "`np.append`도 axis를 생략하면 1차원으로 펼친 뒤 이어 붙입니다."
+explanation: |
+  `np.concatenate((a, b), axis=0)`은 행을 이어 `(2r, c)`, `axis=1`은 열을 이어 `(r, 2c)`가 됩니다.
+  넘파이 배열의 `a + b`는 이어 붙이기가 아니라 **같은 위치끼리 더하기**입니다.

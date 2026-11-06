@@ -1,0 +1,103 @@
+id: w09
+short: 9주차
+title: 함수 심화
+order: 9
+summary: 딕셔너리를 돌려주는 함수, 위치·키워드 인자, 기본값 매개변수, 전역·지역 변수와 global, *args·**kwargs
+quiz: w09
+units: [b09]
+body: |
+  ## 딕셔너리를 만들어 돌려주는 함수
+
+  두 가지 패턴만 기억하면 된다.
+
+  ```python
+  def count_items(items):            # ① 개수 세기 {항목: 개수}
+      counts = {}
+      for x in items:
+          if x in counts:
+              counts[x] += 1
+          else:
+              counts[x] = 1          # 또는 counts[x] = counts.get(x, 0) + 1
+      return counts
+
+  def group(pairs):                  # ② 묶기 {key: [값, 값, ...]}
+      groups = {}
+      for key, value in pairs:
+          if key in groups:
+              groups[key].append(value)
+          else:
+              groups[key] = [value]  # 처음이면 '리스트'로 만든다
+      return groups
+  ```
+
+  > ⚠️ ②에서 `groups[key] = value`로 쓰면 리스트가 아니라 값 하나가 되어 다음 `append`에서 오류가 난다.
+
+  ## 위치 인자와 키워드 인자
+
+  | | 위치 인자 | 키워드 인자 |
+  |---|---|---|
+  | 쓰는 법 | `info('홍길동', 30)` | `info(age=30, name='홍길동')` |
+  | 짝짓는 기준 | **순서** | **이름** — 순서를 바꿔도 된다 |
+
+  - 섞어 쓸 때는 **위치 인자가 먼저**: `greet('Alice', message='Hi')` ⭕ / `greet(message='Hi', 'Alice')` ❌ **SyntaxError**
+  - 같은 매개변수에 값을 두 번 주면(`f(1, a=2)` — a가 첫 매개변수일 때) **TypeError**
+  - 없는 이름의 키워드 인자를 주면 **TypeError**
+
+  ## 기본값 매개변수
+
+  ```python
+  def order(menu, quantity=1):       # quantity는 생략 가능
+      print(f"{menu} {quantity}개")
+
+  order('라떼')        # 라떼 1개
+  order('라떼', 3)     # 라떼 3개
+  order('라떼', quantity=3)
+  ```
+
+  - 기본값이 있는 매개변수 **뒤에** 기본값이 없는 매개변수가 올 수 없다: `def f(a=1, b):` → **SyntaxError**
+  - 대표적인 예: `print(..., end='\n', sep=' ')`
+  - 가운데 인자만 생략하고 뒤 인자를 넘기려면 키워드 인자를 쓴다: `f(price, bonus=10)`
+
+  ## 지역 변수와 전역 변수
+
+  | | 지역 변수 | 전역 변수 |
+  |---|---|---|
+  | 만든 곳 | 함수 **안**에서 할당 | 함수 **밖**에서 할당 |
+  | 쓸 수 있는 곳 | 그 함수 안에서만 (끝나면 사라짐) | 프로그램 전체 |
+
+  ```python
+  x = y = z = 10
+
+  def f():
+      global y
+      y = 20      # 전역 y가 바뀐다
+      z = 30      # 새 지역 변수 z (전역 z는 그대로)
+      print(x, y, z)   # 10 20 30 — x는 읽기만 하므로 전역 x
+
+  f()
+  print(x, y, z)       # 10 20 10
+  ```
+
+  - 전역 변수를 **읽기만** 할 때는 `global`이 필요 없다
+  - 함수 안에서 그 이름에 **할당**(`=`, `+=`)이 하나라도 있으면 그 이름은 함수 전체에서 지역 변수 → 할당 전에 읽으면 **UnboundLocalError**
+  - 함수 밖에서 지역 변수를 쓰면 **NameError**
+  - 리스트·딕셔너리의 **내용을 고치는 것**(`d[k] = v`, `lst.append(x)`)은 할당이 아니므로 global 없이 된다
+  - `global`을 남용하면 값이 어디서 바뀌었는지 추적하기 어렵다 → 가능하면 **매개변수로 받고 return으로 돌려준다**
+
+  ## 가변 인자 (참고)
+
+  | 정의 | 받는 것 | 함수 안 자료형 |
+  |---|---|---|
+  | `def f(*args)` | 남는 **위치** 인자 전부 | **튜플** |
+  | `def f(**kwargs)` | 남는 **키워드** 인자 전부 | **딕셔너리** |
+
+  ```python
+  def mix(a, b, *args, **kwargs):
+      print(a, b, args, kwargs)
+
+  mix(1, 2, 3, 4, name='Kim')   # 1 2 (3, 4) {'name': 'Kim'}
+  ```
+
+  - 순서: 일반 매개변수 → `*args` → `**kwargs`
+  - 호출할 때 풀어서 넘기기: `f(*[1, 2, 3])` = `f(1, 2, 3)`, `f(**{'a': 1})` = `f(a=1)`
+  - 인자를 하나도 안 넘기면 `args`는 `()`, `kwargs`는 `{}`

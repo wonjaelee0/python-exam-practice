@@ -1,0 +1,5 @@
+id: b09
+short: 9주차
+title: 함수 심화
+order: 9
+summary: 딕셔너리를 받고 돌려주는 함수, 위치·키워드 인자, 기본값 매개변수, 전역·지역 변수와 global, 가변 인자 *args·**kwargs

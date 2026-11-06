@@ -12,6 +12,11 @@
       "pyodide/python_stdlib.zip": "python_stdlib.zip",
       "pyodide/pyodide-lock.json": "pyodide-lock.json",
       "pyodide/package.json": "package.json"
+    },
+    "_packages": "pyodide-core에 없는 패키지 wheel — pyodide-lock.json의 file_name 그대로 dest에 두면 loadPackagesFromImports가 같은 출처에서 불러온다",
+    "packages_base": "https://cdn.jsdelivr.net/pyodide/v314.0.7/full/",
+    "packages": {
+      "numpy-2.4.6-cp314-cp314-pyemscripten_2026_0_wasm32.whl": "a292c1f5d7d8a2208cd5e94fc467604c131cabcd2fc14fed6eefde121e7fabdf"
     }
   },
   "npm": [

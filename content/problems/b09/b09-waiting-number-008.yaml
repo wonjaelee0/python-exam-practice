@@ -1,0 +1,137 @@
+id: b09-waiting-number-008
+title: 전역 변수로 대기 번호 발급
+unit: b09
+difficulty: 2
+tags: [func.global, func.default-param, loop.while-sentinel]
+statement: |
+  식당 대기 번호를 발급하는 함수 `issue(name, people=2)`를 만드시오.
+
+  - 전역 변수 `next_no`(처음 값 **101**)를 번호로 주고, 발급할 때마다 1씩 늘린다.
+  - 전역 변수 `total_people`에 인원을 누적한다.
+  - 발급한 번호를 **반환**한다.
+
+  이름과 인원을 한 줄에 `이름 인원`으로 입력받는데, 인원을 적지 않으면(이름만 입력) **기본값 2명**이다.
+  `끝`이 입력될 때까지 반복하며 `101번 지민 (2명)`처럼 출력하고, 끝나면 `대기 팀: 3팀, 대기 인원: 8명`을 출력하시오.
+
+  - 입력 프롬프트: `손님: `
+starter: |
+  next_no = 101
+  total_people = 0
+
+
+  def issue(name, people=2):
+      pass
+solution: |
+  next_no = 101
+  total_people = 0
+
+
+  def issue(name, people=2):
+      global next_no, total_people
+      number = next_no
+      next_no += 1
+      total_people += people
+      return number
+
+
+  teams = 0
+  while True:
+      line = input("손님: ").split()
+      if line[0] == "끝":
+          break
+      if len(line) == 1:
+          no = issue(line[0])
+          people = 2
+      else:
+          people = int(line[1])
+          no = issue(line[0], people)
+      teams += 1
+      print(f"{no}번 {line[0]} ({people}명)")
+  print(f"대기 팀: {teams}팀, 대기 인원: {total_people}명")
+alt_solutions:
+  - |
+    next_no = 101
+    total_people = 0
+
+
+    def issue(name, people=2):
+        global next_no
+        global total_people
+        next_no = next_no + 1
+        total_people = total_people + people
+        return next_no - 1
+
+
+    data = input("손님: ")
+    while data != "끝":
+        parts = data.split()
+        name = parts[0]
+        people = int(parts[1]) if len(parts) > 1 else 2
+        print(str(issue(name, people=people)) + "번 " + name + " (" + str(people) + "명)")
+        data = input("손님: ")
+    print("대기 팀: " + str(next_no - 101) + "팀, 대기 인원: " + str(total_people) + "명")
+mutants:
+  - name: 번호를 늘린 뒤의 값을 반환 (102번부터)
+    code: |
+      next_no = 101
+      total_people = 0
+
+
+      def issue(name, people=2):
+          global next_no, total_people
+          next_no += 1
+          total_people += people
+          return next_no
+
+
+      teams = 0
+      while True:
+          line = input("손님: ").split()
+          if line[0] == "끝":
+              break
+          people = int(line[1]) if len(line) > 1 else 2
+          print(f"{issue(line[0], people)}번 {line[0]} ({people}명)")
+          teams += 1
+      print(f"대기 팀: {teams}팀, 대기 인원: {total_people}명")
+  - name: 인원 기본값을 1로 둠
+    code: |
+      next_no = 101
+      total_people = 0
+
+
+      def issue(name, people=1):
+          global next_no, total_people
+          number = next_no
+          next_no += 1
+          total_people += people
+          return number
+
+
+      teams = 0
+      while True:
+          line = input("손님: ").split()
+          if line[0] == "끝":
+              break
+          if len(line) == 1:
+              no = issue(line[0])
+              people = 1
+          else:
+              people = int(line[1])
+              no = issue(line[0], people)
+          teams += 1
+          print(f"{no}번 {line[0]} ({people}명)")
+      print(f"대기 팀: {teams}팀, 대기 인원: {total_people}명")
+tests:
+  - stdin: "지민 2\n서연\n도윤 4\n끝\n"
+    public: true
+  - stdin: "끝\n"
+    note: 손님이 없음
+  - stdin: "A 1\nB 1\nC 1\nD 1\n끝\n"
+  - stdin: "하준\n하준\n끝\n"
+    note: 인원을 모두 생략
+hints:
+  - "`global next_no, total_people`처럼 한 줄에 여러 전역 변수를 선언할 수 있습니다."
+  - "발급할 번호를 먼저 다른 변수에 담아 두고 `next_no`를 늘린 뒤 그 변수를 반환합니다."
+explanation: |
+  번호를 돌려준 **다음에** 1을 늘려야 첫 손님이 101번이 됩니다. 늘린 뒤의 값을 반환하면 102번부터 시작합니다.
+  인원을 생략한 손님은 `issue(name)`처럼 호출해 기본값 2가 쓰이게 합니다.

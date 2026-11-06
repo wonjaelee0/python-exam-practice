@@ -1,0 +1,127 @@
+id: lab-w9-02-ticket
+title: "[9주차 1번] 공연 예매 금액 — 위치 인자와 키워드 인자"
+unit: lab
+difficulty: 2
+tags: [lab.w9, func.default-param, func.keyword-arg]
+statement: |
+  > 엘리스 9주차 실습 1번(주문 금액 계산기 — 위치 인자와 키워드 인자)과 같은 유형입니다.
+
+  공연 예매 금액을 계산해 **정수로 반환**하는 함수 `ticket_total(price, count, rate=0, fee=2000)`을 만드시오.
+
+  - `price`(한 장 가격), `count`(매수)는 필수 매개변수, `rate`(할인율, 0 이상 1 이하)와 `fee`(예매 수수료)는 기본값이 있는 매개변수다.
+  - 계산: `상품 금액 = price × count`, `할인 금액 = int(상품 금액 × rate)`, **결과 = 상품 금액 − 할인 금액 + fee**
+  - 할인 전 상품 금액이 **100,000원 미만**이면 `fee` 인자를 **생략**하고, **100,000원 이상**이면 `fee`를 **0**으로 넘겨 호출한다.
+
+  한 줄에 `가격 매수 할인율`을 공백으로 구분해 입력받아(입력 프롬프트 없음), 같은 계산을
+
+  1. **위치 인자**만 써서 호출한 결과를 `위치 인자: 34400`처럼,
+  2. **키워드 인자**(`price=`, `count=`, `rate=`, 필요하면 `fee=`)로 호출한 결과를 `키워드 인자: 34400`처럼
+
+  두 줄로 출력하시오.
+starter: |
+  def ticket_total(price, count, rate=0, fee=2000):
+      pass
+solution: |
+  def ticket_total(price, count, rate=0, fee=2000):
+      amount = price * count
+      discount = int(amount * rate)
+      return amount - discount + fee
+
+
+  data = input().split()
+  price = int(data[0])
+  count = int(data[1])
+  rate = float(data[2])
+
+  if price * count < 100000:
+      r1 = ticket_total(price, count, rate)
+      r2 = ticket_total(price=price, count=count, rate=rate)
+  else:
+      r1 = ticket_total(price, count, rate, 0)
+      r2 = ticket_total(rate=rate, fee=0, count=count, price=price)
+  print(f"위치 인자: {r1}")
+  print(f"키워드 인자: {r2}")
+alt_solutions:
+  - |
+    def ticket_total(price, count, rate=0, fee=2000):
+        return int(price * count - int(price * count * rate) + fee)
+
+
+    p, c, r = input().split()
+    p, c, r = int(p), int(c), float(r)
+    if p * c >= 100000:
+        print("위치 인자:", ticket_total(p, c, r, 0))
+        print("키워드 인자:", ticket_total(price=p, count=c, rate=r, fee=0))
+    else:
+        print("위치 인자:", ticket_total(p, c, r))
+        print("키워드 인자:", ticket_total(count=c, price=p, rate=r))
+mutants:
+  - name: 금액과 상관없이 항상 수수료 부과
+    code: |
+      def ticket_total(price, count, rate=0, fee=2000):
+          amount = price * count
+          return amount - int(amount * rate) + fee
+
+
+      p, c, r = input().split()
+      p, c, r = int(p), int(c), float(r)
+      print(f"위치 인자: {ticket_total(p, c, r)}")
+      print(f"키워드 인자: {ticket_total(price=p, count=c, rate=r)}")
+  - name: 정확히 100,000원일 때 수수료 부과 (> 사용)
+    code: |
+      def ticket_total(price, count, rate=0, fee=2000):
+          amount = price * count
+          return amount - int(amount * rate) + fee
+
+
+      p, c, r = input().split()
+      p, c, r = int(p), int(c), float(r)
+      f = 0 if p * c > 100000 else 2000
+      print(f"위치 인자: {ticket_total(p, c, r, f)}")
+      print(f"키워드 인자: {ticket_total(price=p, count=c, rate=r, fee=f)}")
+  - name: 할인 후 금액으로 수수료 면제를 판단
+    code: |
+      def ticket_total(price, count, rate=0, fee=2000):
+          amount = price * count
+          return amount - int(amount * rate) + fee
+
+
+      p, c, r = input().split()
+      p, c, r = int(p), int(c), float(r)
+      after = p * c - int(p * c * r)
+      if after >= 100000:
+          print(f"위치 인자: {ticket_total(p, c, r, 0)}")
+          print(f"키워드 인자: {ticket_total(price=p, count=c, rate=r, fee=0)}")
+      else:
+          print(f"위치 인자: {ticket_total(p, c, r)}")
+          print(f"키워드 인자: {ticket_total(price=p, count=c, rate=r)}")
+  - name: 결과를 실수로 반환
+    code: |
+      def ticket_total(price, count, rate=0, fee=2000):
+          amount = price * count
+          return amount * (1 - rate) + fee
+
+
+      p, c, r = input().split()
+      p, c, r = int(p), int(c), float(r)
+      f = 0 if p * c >= 100000 else 2000
+      print(f"위치 인자: {ticket_total(p, c, r, f)}")
+      print(f"키워드 인자: {ticket_total(price=p, count=c, rate=r, fee=f)}")
+tests:
+  - stdin: "12000 3 0.1\n"
+    public: true
+  - stdin: "40000 3 0.1\n"
+    public: true
+  - stdin: "50000 2 0.2\n"
+    note: 할인 전 금액이 정확히 100,000원
+  - stdin: "30000 4 0.5\n"
+    note: 할인 후에는 100,000원 미만이지만 할인 전은 이상
+  - stdin: "9900 1 0\n"
+  - stdin: "25000 3 0.25\n"
+hints:
+  - "기본값이 있는 매개변수는 호출할 때 **생략**하면 기본값이 쓰입니다."
+  - "키워드 인자는 `ticket_total(price=..., count=..., rate=...)`처럼 이름을 붙이므로 순서를 바꿔도 됩니다."
+explanation: |
+  수수료 면제 여부는 **할인 전** 상품 금액(`price * count`)으로 판단하고, 100,000원 **이상**이므로 `>=`입니다.
+  `fee`를 생략하면 기본값 2000이 쓰이고, 면제일 때만 `fee=0`(위치 인자라면 네 번째 값 `0`)을 넘깁니다.
+  위치 인자는 매개변수 순서대로, 키워드 인자는 이름으로 짝지어지므로 두 결과는 항상 같아야 합니다.

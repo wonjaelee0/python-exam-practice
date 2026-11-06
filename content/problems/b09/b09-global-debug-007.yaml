@@ -1,0 +1,107 @@
+id: b09-global-debug-007
+title: "[버그 고치기] 방문자 수가 안 늘어나요"
+unit: b09
+difficulty: 2
+tags: [func.global, debug]
+format: debug
+statement: |
+  방문자 이름을 `끝`이 입력될 때까지 받아, 들어올 때마다 전역 변수 `visitors`를 1 늘리고 `1번째 방문자: 지수`처럼 출력하는 프로그램이다.
+  그런데 실행하면 오류가 난다. **함수 안을 한 줄만 고쳐** 바르게 동작하게 하시오.
+
+  - 입력 프롬프트: `이름: `
+  - `끝`이 입력되면 `오늘 방문자: 3명`을 출력하고 끝낸다.
+starter: |
+  visitors = 0
+
+
+  def visit(name):
+      visitors += 1
+      print(f"{visitors}번째 방문자: {name}")
+
+
+  while True:
+      name = input("이름: ")
+      if name == "끝":
+          break
+      visit(name)
+  print(f"오늘 방문자: {visitors}명")
+solution: |
+  visitors = 0
+
+
+  def visit(name):
+      global visitors
+      visitors += 1
+      print(f"{visitors}번째 방문자: {name}")
+
+
+  while True:
+      name = input("이름: ")
+      if name == "끝":
+          break
+      visit(name)
+  print(f"오늘 방문자: {visitors}명")
+alt_solutions:
+  - |
+    visitors = 0
+
+
+    def visit(name):
+        global visitors
+        visitors = visitors + 1
+        print(str(visitors) + "번째 방문자: " + name)
+
+
+    name = input("이름: ")
+    while name != "끝":
+        visit(name)
+        name = input("이름: ")
+    print("오늘 방문자: " + str(visitors) + "명")
+mutants:
+  - name: 고치지 않은 코드 (UnboundLocalError)
+    code: |
+      visitors = 0
+
+
+      def visit(name):
+          visitors += 1
+          print(f"{visitors}번째 방문자: {name}")
+
+
+      while True:
+          name = input("이름: ")
+          if name == "끝":
+              break
+          visit(name)
+      print(f"오늘 방문자: {visitors}명")
+  - name: 지역 변수로 새로 만들어 매번 1
+    code: |
+      visitors = 0
+
+
+      def visit(name):
+          visitors = 0
+          visitors += 1
+          print(f"{visitors}번째 방문자: {name}")
+
+
+      while True:
+          name = input("이름: ")
+          if name == "끝":
+              break
+          visit(name)
+      print(f"오늘 방문자: {visitors}명")
+tests:
+  - stdin: "지수\n민호\n하린\n끝\n"
+    public: true
+  - stdin: "끝\n"
+    note: 방문자가 없음
+  - stdin: "A\nB\nC\nD\nE\n끝\n"
+  - stdin: "철수\n끝\n"
+hints:
+  - "함수 안에서 전역 변수에 값을 **할당**하면 파이썬은 그 이름을 지역 변수로 봅니다."
+  - "함수 첫 줄에 `global 변수이름`을 쓰면 전역 변수를 고칠 수 있습니다."
+explanation: |
+  `visitors += 1`은 `visitors = visitors + 1`이라 할당이 들어 있습니다. 할당이 있는 이름은 함수 전체에서 지역 변수가 되어,
+  값을 넣기 전에 읽으려다 `UnboundLocalError`가 납니다. `global visitors`를 선언하면 전역 변수를 직접 고칩니다.
+  (전역 변수를 **읽기만** 할 때는 global이 필요 없습니다.)

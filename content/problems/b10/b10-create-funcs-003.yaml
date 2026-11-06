@@ -1,0 +1,88 @@
+id: b10-create-funcs-003
+title: zeros, ones, full, eye로 배열 만들기
+unit: b10
+difficulty: 1
+tags: [numpy.zeros, numpy.full, numpy.eye]
+format: fill
+statement: |
+  정수 `r`, `c`, `v`를 한 줄에 입력받아(프롬프트 없음) 빈칸을 채워 다음 네 배열을 출력하시오.
+
+  1. 모든 원소가 0인 `r × c` 배열
+  2. 모든 원소가 1인 `r × c` 배열
+  3. 모든 원소가 `v`인 `r × c` 배열
+  4. `r × r` 단위 행렬 (대각선만 1)
+starter: |
+  import numpy as np
+
+  r, c, v = map(int, input().split())
+  print("zeros")
+  print(np._____((r, c)))
+  print("ones")
+  print(np._____((r, c)))
+  print("full")
+  print(np.full(_____, _____))
+  print("eye")
+  print(np._____(r))
+solution: |
+  import numpy as np
+
+  r, c, v = map(int, input().split())
+  print("zeros")
+  print(np.zeros((r, c)))
+  print("ones")
+  print(np.ones((r, c)))
+  print("full")
+  print(np.full((r, c), v))
+  print("eye")
+  print(np.eye(r))
+alt_solutions:
+  - |
+    import numpy as np
+
+    r, c, v = map(int, input().split())
+    print("zeros")
+    print(np.zeros(r * c).reshape(r, c))
+    print("ones")
+    print(np.zeros((r, c)) + 1)
+    print("full")
+    print(np.ones((r, c), dtype=int) * v)
+    print("eye")
+    print(np.eye(r, r))
+mutants:
+  - name: shape를 튜플 대신 r만 줌
+    code: |
+      import numpy as np
+
+      r, c, v = map(int, input().split())
+      print("zeros")
+      print(np.zeros(r))
+      print("ones")
+      print(np.ones(r))
+      print("full")
+      print(np.full(r, v))
+      print("eye")
+      print(np.eye(r))
+  - name: full의 인자 순서를 바꿈
+    code: |
+      import numpy as np
+
+      r, c, v = map(int, input().split())
+      print("zeros")
+      print(np.zeros((r, c)))
+      print("ones")
+      print(np.ones((r, c)))
+      print("full")
+      print(np.full((r, v), c))
+      print("eye")
+      print(np.eye(r))
+tests:
+  - stdin: "2 3 7\n"
+    public: true
+  - stdin: "3 3 0\n"
+  - stdin: "1 4 -2\n"
+  - stdin: "4 2 9\n"
+hints:
+  - "모양(shape)은 `(행, 열)` 튜플로 넘깁니다: `np.zeros((2, 3))` — 괄호가 두 겹입니다."
+explanation: |
+  `zeros`, `ones`, `eye`는 실수(`0.`, `1.`) 배열을 만들고, `np.full((r, c), 7)`은 넘긴 값이 정수면 정수 배열을 만듭니다.
+  `np.eye(n)`은 대각선이 1, 나머지가 0인 `n × n` 단위 행렬입니다.

@@ -3,7 +3,7 @@ name = "python-exam-practice-tools"
 version = "0.1.0"
 description = "문제 빌드·검증 도구 (사이트 자체는 site/ 정적 파일)"
 requires-python = ">=3.12"
-dependencies = ["pyyaml>=6.0"]
+dependencies = ["pyyaml>=6.0", "numpy>=2.0"]  # numpy: 로컬 빌드에서 NumPy 문제 정답 실행 (CI는 python:3.6 + NumPy 1.19.5 컨테이너)
 
 [dependency-groups]
 dev = ["pytest>=8"]

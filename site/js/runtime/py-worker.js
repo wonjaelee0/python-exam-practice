@@ -1,6 +1,7 @@
 // Pyodide 실행 워커 (module worker)
 //  - 계층 A: SharedArrayBuffer가 있으면 input()이 Atomics.wait로 진짜 블록되고, Stop은 interrupt buffer로 처리
 //  - 계층 B: 없으면 bridge.run_interactive가 입력 큐 소진 시 need-input으로 멈춘다(재실행 방식)
+//  - 'prepare': 코드가 import하는 NumPy 등은 실행 전에 따로 불러온다 (채점 시간 제한에 내려받는 시간이 섞이지 않게)
 
 let py = null;
 let bridge = null;
@@ -30,6 +31,15 @@ self.onmessage = async (ev) => {
       if (interrupt) interrupt[0] = 0;
       const result = JSON.parse(bridge.grade_one(m.code, m.stdin ?? '', m.expected ?? ''));
       self.postMessage({ kind: 'graded', runId: m.runId, result });
+    } else if (m.kind === 'prepare') {
+      // import하는 패키지(NumPy 등)를 같은 출처의 wheel에서 미리 불러온다 (이미 불러왔으면 바로 끝난다)
+      let error;
+      try {
+        await py.loadPackagesFromImports(m.code, { messageCallback: () => {}, errorCallback: () => {} });
+      } catch (e) {
+        error = String((e && e.message) || e);
+      }
+      self.postMessage({ kind: 'prepared', runId: m.runId, error });
     } else if (m.kind === 'check') {
       self.postMessage({ kind: 'checked', runId: m.runId, warnings: JSON.parse(bridge.check(m.code)) });
     } else if (m.kind === 'trace') {

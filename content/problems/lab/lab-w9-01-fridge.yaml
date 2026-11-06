@@ -1,0 +1,222 @@
+id: lab-w9-01-fridge
+title: "[9주차 0번] 냉장고 재고를 관리하는 함수와 메뉴"
+unit: lab
+difficulty: 3
+tags: [lab.w9, func.dict-arg, dict.update, loop.while-menu]
+statement: |
+  > 엘리스 9주차 실습 0번(딕셔너리를 처리하는 함수와 메뉴 — 과일 바구니)과 같은 유형입니다.
+
+  냉장고에는 처음에 `{'egg': 6, 'milk': 2, 'tofu': 1}`이 들어 있다. 아래 두 함수를 만들고, 메뉴로 냉장고를 관리하는 프로그램을 작성하시오.
+
+  - `add_food(food, quantity)`: 냉장고에 그 음식이 **있으면 수량을 더하고**, 없으면 새 key로 넣고 값을 `quantity`로 한다.
+  - `count_foods()`: 냉장고에 든 음식 수량을 **모두 더해** `There are 9 foods`처럼 출력한다.
+
+  프로그램 순서
+
+  1. 처음에 메뉴를 **한 번만** 출력하고 빈 줄을 하나 출력한다.
+     ```
+     1. Add Food
+     2. Count Foods
+     3. Print Fridge
+     4. Quit
+     ```
+  2. `Enter number: `로 번호를 입력받는다. (1~4만 입력된다)
+     - `1`: `Enter food: `, `Enter quantity: `로 음식 이름과 수량(정수)을 입력받아 `add_food`를 호출
+     - `2`: `count_foods()` 호출
+     - `3`: 냉장고 딕셔너리를 그대로 `print`
+     - `4`: 프로그램 종료 (아무것도 출력하지 않음)
+  3. 1·2·3번을 처리한 뒤에는 **빈 줄**을 하나 출력하고 다시 2로 돌아간다.
+starter: |
+  fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+  def add_food(food, quantity):
+      pass
+
+
+  def count_foods():
+      pass
+solution: |
+  fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+  def add_food(food, quantity):
+      if food in fridge:
+          fridge[food] += quantity
+      else:
+          fridge[food] = quantity
+
+
+  def count_foods():
+      total = 0
+      for food in fridge:
+          total += fridge[food]
+      print(f"There are {total} foods")
+
+
+  print("1. Add Food")
+  print("2. Count Foods")
+  print("3. Print Fridge")
+  print("4. Quit")
+  print()
+
+  while True:
+      number = input("Enter number: ")
+      if number == "1":
+          food = input("Enter food: ")
+          quantity = int(input("Enter quantity: "))
+          add_food(food, quantity)
+      elif number == "2":
+          count_foods()
+      elif number == "3":
+          print(fridge)
+      elif number == "4":
+          break
+      print()
+alt_solutions:
+  - |
+    fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+    def add_food(food, quantity):
+        fridge[food] = fridge.get(food, 0) + quantity
+
+
+    def count_foods():
+        print("There are", sum(fridge.values()), "foods")
+
+
+    print("1. Add Food\n2. Count Foods\n3. Print Fridge\n4. Quit\n")
+    number = input("Enter number: ")
+    while number != "4":
+        if number == "1":
+            add_food(input("Enter food: "), int(input("Enter quantity: ")))
+        elif number == "2":
+            count_foods()
+        else:
+            print(fridge)
+        print()
+        number = input("Enter number: ")
+mutants:
+  - name: 있는 음식이어도 수량을 덮어씀
+    code: |
+      fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+      def add_food(food, quantity):
+          fridge[food] = quantity
+
+
+      def count_foods():
+          print(f"There are {sum(fridge.values())} foods")
+
+
+      print("1. Add Food\n2. Count Foods\n3. Print Fridge\n4. Quit\n")
+      while True:
+          number = input("Enter number: ")
+          if number == "1":
+              add_food(input("Enter food: "), int(input("Enter quantity: ")))
+          elif number == "2":
+              count_foods()
+          elif number == "3":
+              print(fridge)
+          else:
+              break
+          print()
+  - name: 수량 합계 대신 음식 종류 수를 셈
+    code: |
+      fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+      def add_food(food, quantity):
+          fridge[food] = fridge.get(food, 0) + quantity
+
+
+      def count_foods():
+          print(f"There are {len(fridge)} foods")
+
+
+      print("1. Add Food\n2. Count Foods\n3. Print Fridge\n4. Quit\n")
+      while True:
+          number = input("Enter number: ")
+          if number == "1":
+              add_food(input("Enter food: "), int(input("Enter quantity: ")))
+          elif number == "2":
+              count_foods()
+          elif number == "3":
+              print(fridge)
+          else:
+              break
+          print()
+  - name: 수량을 문자열로 저장
+    code: |
+      fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+      def add_food(food, quantity):
+          if food in fridge:
+              fridge[food] += int(quantity)
+          else:
+              fridge[food] = quantity
+
+
+      def count_foods():
+          total = 0
+          for v in fridge.values():
+              total += int(v)
+          print(f"There are {total} foods")
+
+
+      print("1. Add Food\n2. Count Foods\n3. Print Fridge\n4. Quit\n")
+      while True:
+          number = input("Enter number: ")
+          if number == "1":
+              add_food(input("Enter food: "), input("Enter quantity: "))
+          elif number == "2":
+              count_foods()
+          elif number == "3":
+              print(fridge)
+          else:
+              break
+          print()
+  - name: 메뉴를 매번 다시 출력
+    code: |
+      fridge = {'egg': 6, 'milk': 2, 'tofu': 1}
+
+
+      def add_food(food, quantity):
+          fridge[food] = fridge.get(food, 0) + quantity
+
+
+      def count_foods():
+          print(f"There are {sum(fridge.values())} foods")
+
+
+      while True:
+          print("1. Add Food\n2. Count Foods\n3. Print Fridge\n4. Quit\n")
+          number = input("Enter number: ")
+          if number == "1":
+              add_food(input("Enter food: "), int(input("Enter quantity: ")))
+          elif number == "2":
+              count_foods()
+          elif number == "3":
+              print(fridge)
+          else:
+              break
+          print()
+tests:
+  - stdin: "3\n1\nmilk\n3\n2\n1\nkimchi\n4\n3\n2\n4\n"
+    public: true
+  - stdin: "4\n"
+    note: 바로 종료
+  - stdin: "2\n1\negg\n10\n1\negg\n2\n3\n2\n4\n"
+    note: 같은 음식을 여러 번 추가
+  - stdin: "1\napple\n5\n1\ntofu\n1\n3\n4\n"
+  - stdin: "1\nmilk\n0\n2\n1\njuice\n7\n2\n3\n4\n"
+hints:
+  - "함수 안에서 딕셔너리의 값을 **바꾸기만** 할 때는 `global` 없이도 바깥 딕셔너리가 바뀝니다."
+  - "있는지 확인은 `if food in fridge:`, 합계는 반복문으로 값을 더하거나 `sum(fridge.values())`를 씁니다."
+explanation: |
+  딕셔너리는 함수 안에서 `fridge[food] += quantity`처럼 **내용을 고치면** 함수 밖에도 그대로 반영됩니다(같은 객체).
+  `fridge = ...`처럼 변수 자체에 새 값을 **할당**할 때만 `global`이 필요합니다.
+  `count_foods`는 종류 수(`len`)가 아니라 수량의 합을 세야 하고, `input()`으로 받은 수량은 `int()`로 바꿔야 더할 수 있습니다.

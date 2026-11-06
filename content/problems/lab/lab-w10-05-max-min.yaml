@@ -1,0 +1,108 @@
+id: lab-w10-05-max-min
+title: "[10주차 추가 2번] 최댓값은 MAX, 최솟값은 MIN으로"
+unit: lab
+difficulty: 3
+tags: [lab.w10, numpy.random, numpy.astype, numpy.bool-index]
+statement: |
+  > 엘리스 10주차 실습 추가 2번(랜덤 5×5 행렬의 최댓값·최솟값을 문자열로 치환)과 같은 유형입니다.
+
+  시드 `seed`와 크기 `n`을 한 줄에 입력받아(프롬프트 없음) 다음을 출력하시오.
+
+  1. `np.random.seed(seed)` 후 `np.random.randint(1, 51, size=(n, n))`으로 1~50 사이 정수 `n × n` 행렬을 만든다.
+  2. 원래 행렬을 출력한다.
+  3. `astype('str')`로 문자열 행렬을 만든 뒤, **최댓값인 칸은 모두 `'MAX'`**, **최솟값인 칸은 모두 `'MIN'`** 으로 바꿔 출력한다.
+     (최댓값·최솟값이 여러 칸이면 그 칸들을 모두 바꾼다.)
+  4. `최댓값 50, 최솟값 1`처럼 최댓값·최솟값을 출력한다.
+starter: |
+  import numpy as np
+
+  seed, n = map(int, input().split())
+  np.random.seed(seed)
+solution: |
+  import numpy as np
+
+  seed, n = map(int, input().split())
+  np.random.seed(seed)
+  datas = np.random.randint(1, 51, size=(n, n))
+  print(datas)
+
+  result = datas.astype('str')
+  big = np.max(datas)
+  small = np.min(datas)
+  result[datas == big] = 'MAX'
+  result[datas == small] = 'MIN'
+  print(result)
+  print(f"최댓값 {big}, 최솟값 {small}")
+alt_solutions:
+  - |
+    import numpy as np
+
+    seed, n = map(int, input().split())
+    np.random.seed(seed)
+    datas = np.random.randint(1, 51, (n, n))
+    print(datas)
+    result = datas.astype(str)
+    for i in range(n):
+        for j in range(n):
+            if datas[i, j] == datas.max():
+                result[i, j] = 'MAX'
+            elif datas[i, j] == datas.min():
+                result[i, j] = 'MIN'
+    print(result)
+    print("최댓값", str(datas.max()) + ",", "최솟값", datas.min())
+mutants:
+  - name: 바꾼 문자열 행렬에서 최솟값을 다시 찾음
+    code: |
+      import numpy as np
+
+      seed, n = map(int, input().split())
+      np.random.seed(seed)
+      datas = np.random.randint(1, 51, size=(n, n))
+      print(datas)
+      result = datas.astype('str')
+      result[datas == datas.max()] = 'MAX'
+      result[result == min(result.flatten())] = 'MIN'
+      print(result)
+      print(f"최댓값 {datas.max()}, 최솟값 {datas.min()}")
+  - name: 끝값 50을 빼먹음 (randint(1, 50))
+    code: |
+      import numpy as np
+
+      seed, n = map(int, input().split())
+      np.random.seed(seed)
+      datas = np.random.randint(1, 50, size=(n, n))
+      print(datas)
+      result = datas.astype('str')
+      result[datas == datas.max()] = 'MAX'
+      result[datas == datas.min()] = 'MIN'
+      print(result)
+      print(f"최댓값 {datas.max()}, 최솟값 {datas.min()}")
+  - name: 첫 번째 최댓값 한 칸만 바꿈
+    code: |
+      import numpy as np
+
+      seed, n = map(int, input().split())
+      np.random.seed(seed)
+      datas = np.random.randint(1, 51, size=(n, n))
+      print(datas)
+      result = datas.astype('str')
+      i = datas.argmax()
+      j = datas.argmin()
+      result[i // n, i % n] = 'MAX'
+      result[j // n, j % n] = 'MIN'
+      print(result)
+      print(f"최댓값 {datas.max()}, 최솟값 {datas.min()}")
+tests:
+  - stdin: "3 4\n"
+    public: true
+  - stdin: "1 5\n"
+  - stdin: "11 6\n"
+  - stdin: "2026 5\n"
+  - stdin: "5 8\n"
+  - stdin: "9 3\n"
+hints:
+  - "`datas == np.max(datas)`는 최댓값인 칸만 True인 불리언 배열입니다. 이걸 인덱스로 써서 한 번에 바꿉니다."
+  - "숫자 배열에는 문자열을 넣을 수 없으니 먼저 `astype('str')`로 문자열 배열을 만듭니다."
+explanation: |
+  넘파이 배열은 모든 원소의 자료형이 같아서 정수 배열에 `'MAX'`를 넣을 수 없습니다. `astype('str')`로 바꾼 **새** 배열에 넣습니다.
+  어느 칸을 바꿀지는 원래 숫자 배열 `datas`로 조건을 만들어 정합니다. 문자열 배열에서 최솟값을 찾으면 사전순 비교라 엉뚱한 값이 나옵니다.

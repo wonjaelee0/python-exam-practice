@@ -1,0 +1,90 @@
+id: b10-insert-010
+title: np.insert와 axis
+unit: b10
+difficulty: 3
+tags: [numpy.insert, numpy.axis]
+statement: |
+  정수 `r`, `c`, `idx`, `v`를 한 줄에 입력받아(프롬프트 없음) 1부터 시작하는 `r × c` 배열을 만들고,
+  `np.insert`로 `idx` 위치에 값 `v`를 넣은 결과 세 가지와 원본을 출력하시오.
+
+  1. `axis 생략` 다음 줄: axis를 생략한 결과 (배열을 1차원으로 펼친 뒤 삽입)
+  2. `axis=0` 다음 줄: `idx`번 **행** 자리에 모든 값이 `v`인 행을 삽입
+  3. `axis=1` 다음 줄: `idx`번 **열** 자리에 모든 값이 `v`인 열을 삽입
+  4. `원본` 다음 줄: 원본 배열 (insert는 원본을 바꾸지 않는다)
+
+  (`idx`는 `axis=0`, `axis=1` 모두에서 쓸 수 있는 값만 입력된다.)
+starter: |
+  import numpy as np
+
+  r, c, idx, v = map(int, input().split())
+  arr = np.arange(1, r * c + 1).reshape(r, c)
+solution: |
+  import numpy as np
+
+  r, c, idx, v = map(int, input().split())
+  arr = np.arange(1, r * c + 1).reshape(r, c)
+  print("axis 생략")
+  print(np.insert(arr, idx, v))
+  print("axis=0")
+  print(np.insert(arr, idx, v, axis=0))
+  print("axis=1")
+  print(np.insert(arr, idx, v, axis=1))
+  print("원본")
+  print(arr)
+alt_solutions:
+  - |
+    import numpy as np
+
+    r, c, idx, v = map(int, input().split())
+    arr = np.arange(1, r * c + 1).reshape(r, c)
+    print("axis 생략")
+    print(np.insert(arr.flatten(), idx, v))
+    print("axis=0")
+    print(np.insert(arr, idx, [v] * c, axis=0))
+    print("axis=1")
+    print(np.insert(arr, idx, [v] * r, axis=1))
+    print("원본")
+    print(arr)
+mutants:
+  - name: 행·열 삽입의 axis를 바꿈
+    code: |
+      import numpy as np
+
+      r, c, idx, v = map(int, input().split())
+      arr = np.arange(1, r * c + 1).reshape(r, c)
+      print("axis 생략")
+      print(np.insert(arr, idx, v))
+      print("axis=0")
+      print(np.insert(arr, idx, v, axis=1))
+      print("axis=1")
+      print(np.insert(arr, idx, v, axis=0))
+      print("원본")
+      print(arr)
+  - name: insert가 원본을 바꾼다고 생각해 결과를 원본으로 출력
+    code: |
+      import numpy as np
+
+      r, c, idx, v = map(int, input().split())
+      arr = np.arange(1, r * c + 1).reshape(r, c)
+      print("axis 생략")
+      print(np.insert(arr, idx, v))
+      print("axis=0")
+      print(np.insert(arr, idx, v, axis=0))
+      print("axis=1")
+      arr = np.insert(arr, idx, v, axis=1)
+      print(arr)
+      print("원본")
+      print(arr)
+tests:
+  - stdin: "2 2 1 9\n"
+    public: true
+  - stdin: "2 3 0 0\n"
+  - stdin: "3 3 3 -1\n"
+    note: 맨 끝(인덱스 = 길이)에 삽입
+  - stdin: "3 4 2 7\n"
+hints:
+  - "`np.insert(배열, 위치, 값, axis=0)` — axis를 생략하면 1차원으로 펼친 뒤 넣습니다."
+  - "값을 하나만 주면 그 축 길이만큼 자동으로 채워집니다(브로드캐스팅)."
+explanation: |
+  `np.insert`는 원본을 바꾸지 않고 **새 배열**을 돌려줍니다. axis=0이면 행이, axis=1이면 열이 하나 늘어납니다.
+  axis를 생략하면 2차원이라도 먼저 1차원으로 펼쳐지므로 결과가 1차원 배열입니다.

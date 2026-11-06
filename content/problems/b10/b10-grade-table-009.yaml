@@ -1,0 +1,132 @@
+id: b10-grade-table-009
+title: 넘파이 성적표 — 학생 평균과 과목 1등
+unit: b10
+difficulty: 3
+tags: [numpy.axis, numpy.argmax, numpy.bool-index]
+statement: |
+  학생 수 `n`을 입력받고, 다음 `n`줄에 `이름 국어 영어 수학`이 입력된다(프롬프트 없음).
+  점수만 `n × 3` 넘파이 배열로 만들어 다음을 출력하시오.
+
+  1. 학생마다 `이름: 평균 86.7` (평균은 소수 첫째 자리까지)
+  2. 과목마다 `국어 1등: 이름 (95점)` — 같은 점수면 먼저 입력된 학생
+  3. `과목 평균: 국어 80.0, 영어 75.5, 수학 90.0` (소수 첫째 자리까지)
+  4. `평균 80점 이상: 이름, 이름` — 학생 평균이 80 이상인 학생(입력 순서), 없으면 `평균 80점 이상: 없음`
+starter: |
+  import numpy as np
+
+  n = int(input())
+solution: |
+  import numpy as np
+
+  n = int(input())
+  names = []
+  rows = []
+  for _ in range(n):
+      data = input().split()
+      names.append(data[0])
+      rows.append([int(x) for x in data[1:]])
+  scores = np.array(rows)
+  subjects = ["국어", "영어", "수학"]
+
+  student_avg = scores.mean(axis=1)
+  for i in range(n):
+      print(f"{names[i]}: 평균 {student_avg[i]:.1f}")
+
+  best = scores.argmax(axis=0)
+  for j in range(3):
+      print(f"{subjects[j]} 1등: {names[best[j]]} ({scores[best[j], j]}점)")
+
+  subject_avg = scores.mean(axis=0)
+  parts = []
+  for j in range(3):
+      parts.append(f"{subjects[j]} {subject_avg[j]:.1f}")
+  print("과목 평균: " + ", ".join(parts))
+
+  good = np.array(names)[student_avg >= 80]
+  if len(good) == 0:
+      print("평균 80점 이상: 없음")
+  else:
+      print("평균 80점 이상: " + ", ".join(good))
+alt_solutions:
+  - |
+    import numpy as np
+
+    n = int(input())
+    names = []
+    scores = np.zeros((n, 3), dtype=int)
+    for i in range(n):
+        line = input().split()
+        names.append(line[0])
+        scores[i] = [int(line[1]), int(line[2]), int(line[3])]
+    subjects = ["국어", "영어", "수학"]
+    avg = np.mean(scores, axis=1)
+    for name, a in zip(names, avg):
+        print("%s: 평균 %.1f" % (name, a))
+    for j in range(3):
+        col = scores[:, j]
+        k = np.argmax(col)
+        print("%s 1등: %s (%d점)" % (subjects[j], names[k], col[k]))
+    sub = np.mean(scores, axis=0)
+    print("과목 평균: 국어 %.1f, 영어 %.1f, 수학 %.1f" % (sub[0], sub[1], sub[2]))
+    good = [names[i] for i in range(n) if avg[i] >= 80]
+    print("평균 80점 이상:", ", ".join(good) if good else "없음")
+mutants:
+  - name: 과목 1등을 axis=1로 구함
+    code: |
+      import numpy as np
+
+      n = int(input())
+      names, rows = [], []
+      for _ in range(n):
+          data = input().split()
+          names.append(data[0])
+          rows.append([int(x) for x in data[1:]])
+      scores = np.array(rows)
+      subjects = ["국어", "영어", "수학"]
+      avg = scores.mean(axis=1)
+      for i in range(n):
+          print(f"{names[i]}: 평균 {avg[i]:.1f}")
+      best = scores.argmax(axis=1)
+      for j in range(3):
+          k = best[j] if j < n else 0
+          print(f"{subjects[j]} 1등: {names[k]} ({scores[k, j]}점)")
+      sub = scores.mean(axis=0)
+      print("과목 평균: " + ", ".join(f"{subjects[j]} {sub[j]:.1f}" for j in range(3)))
+      good = [names[i] for i in range(n) if avg[i] >= 80]
+      print("평균 80점 이상: " + (", ".join(good) if good else "없음"))
+  - name: 80점 초과(>)로 거름
+    code: |
+      import numpy as np
+
+      n = int(input())
+      names, rows = [], []
+      for _ in range(n):
+          data = input().split()
+          names.append(data[0])
+          rows.append([int(x) for x in data[1:]])
+      scores = np.array(rows)
+      subjects = ["국어", "영어", "수학"]
+      avg = scores.mean(axis=1)
+      for i in range(n):
+          print(f"{names[i]}: 평균 {avg[i]:.1f}")
+      best = scores.argmax(axis=0)
+      for j in range(3):
+          print(f"{subjects[j]} 1등: {names[best[j]]} ({scores[best[j], j]}점)")
+      sub = scores.mean(axis=0)
+      print("과목 평균: " + ", ".join(f"{subjects[j]} {sub[j]:.1f}" for j in range(3)))
+      good = [names[i] for i in range(n) if avg[i] > 80]
+      print("평균 80점 이상: " + (", ".join(good) if good else "없음"))
+tests:
+  - stdin: "3\n민지 90 85 85\n준호 70 95 60\n서아 80 46 100\n"
+    public: true
+  - stdin: "1\n하늘 100 100 100\n"
+  - stdin: "4\nA 80 80 80\nB 79 81 79\nC 95 60 70\nD 95 70 60\n"
+    note: 평균이 딱 80, 국어 동점
+  - stdin: "2\nKim 50 60 70\nLee 40 30 20\n"
+    note: 80점 이상 없음
+hints:
+  - "학생 평균은 행마다(`axis=1`), 과목 1등은 열마다(`axis=0`) 구합니다."
+  - "`scores.argmax(axis=0)`은 과목마다 최고점 학생의 **행 번호**를 담은 배열입니다."
+explanation: |
+  `argmax(axis=0)`은 열마다 가장 큰 값의 행 인덱스를 돌려주므로, 그 인덱스로 이름 리스트에서 학생을 찾습니다.
+  이름 리스트를 `np.array(names)`로 바꾸면 `평균 >= 80` 불리언 배열로 이름도 한 번에 거를 수 있습니다.

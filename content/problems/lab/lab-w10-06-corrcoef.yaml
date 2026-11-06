@@ -1,0 +1,97 @@
+id: lab-w10-06-corrcoef
+title: "[10주차 추가 3번] 세 변수의 상관계수 행렬"
+unit: lab
+difficulty: 4
+tags: [lab.w10, numpy.corrcoef, numpy.transpose, numpy.round]
+statement: |
+  > 엘리스 10주차 실습 추가 3번(iris 4개 특성의 상관계수 행렬, `np.corrcoef`)과 같은 유형입니다. 사이트에는 scikit-learn이 없어 데이터를 직접 입력합니다.
+
+  학생 `n`명의 `공부시간 수면시간 점수`가 한 줄씩 입력된다(첫 줄 `n`, 프롬프트 없음, n ≥ 3).
+  `n × 3` 배열로 만든 뒤 세 변수 사이의 **상관계수 행렬(3 × 3)** 을 구해 `np.round(행렬, 3)`으로 출력하시오.
+
+  - 첫 줄에 `['study', 'sleep', 'score']`를 출력한다 (리스트를 그대로 print).
+  - `np.corrcoef`는 **각 행을 하나의 변수**로 본다. 데이터는 한 행이 한 학생이므로 전치(`.T`)하거나 `rowvar=False`를 넘긴다.
+  - 마지막 줄에 점수와 가장 상관이 큰(절댓값 아님, 값 자체가 가장 큰) 변수를 `점수와 가장 관련 있는 변수: study`처럼 출력한다 (점수 자기 자신 제외).
+starter: |
+  import numpy as np
+
+  n = int(input())
+solution: |
+  import numpy as np
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      rows.append(list(map(float, input().split())))
+  data = np.array(rows)
+
+  names = ['study', 'sleep', 'score']
+  corr = np.corrcoef(data.T)
+  print(names)
+  print(np.round(corr, 3))
+  if corr[2, 0] >= corr[2, 1]:
+      best = names[0]
+  else:
+      best = names[1]
+  print(f"점수와 가장 관련 있는 변수: {best}")
+alt_solutions:
+  - |
+    import numpy as np
+
+    n = int(input())
+    data = np.zeros((n, 3))
+    for i in range(n):
+        data[i] = [float(x) for x in input().split()]
+    corr = np.corrcoef(data, rowvar=False)
+    names = ['study', 'sleep', 'score']
+    print(names)
+    print(np.round(corr, 3))
+    print("점수와 가장 관련 있는 변수:", names[np.argmax(corr[2, :2])])
+mutants:
+  - name: 전치하지 않음 (학생끼리 상관계수)
+    code: |
+      import numpy as np
+
+      n = int(input())
+      data = np.array([list(map(float, input().split())) for _ in range(n)])
+      names = ['study', 'sleep', 'score']
+      corr = np.corrcoef(data)
+      print(names)
+      print(np.round(corr, 3))
+      print("점수와 가장 관련 있는 변수:", names[0])
+  - name: 반올림 자릿수를 2로 둠
+    code: |
+      import numpy as np
+
+      n = int(input())
+      data = np.array([list(map(float, input().split())) for _ in range(n)])
+      names = ['study', 'sleep', 'score']
+      corr = np.corrcoef(data.T)
+      print(names)
+      print(np.round(corr, 2))
+      best = names[0] if corr[2, 0] >= corr[2, 1] else names[1]
+      print(f"점수와 가장 관련 있는 변수: {best}")
+  - name: 항상 study라고 출력
+    code: |
+      import numpy as np
+
+      n = int(input())
+      data = np.array([list(map(float, input().split())) for _ in range(n)])
+      names = ['study', 'sleep', 'score']
+      corr = np.corrcoef(data.T)
+      print(names)
+      print(np.round(corr, 3))
+      print("점수와 가장 관련 있는 변수: study")
+tests:
+  - stdin: "5\n2 8 60\n4 7 70\n6 6 75\n8 5 85\n10 6 95\n"
+    public: true
+  - stdin: "4\n1 9 50\n2 6 52\n3 8 70\n4 5 61\n"
+  - stdin: "6\n5 4 55\n3 9 90\n4 8 80\n6 5 62\n2 9 88\n7 4 58\n"
+    note: 수면시간이 점수와 더 관련 있음
+  - stdin: "3\n1 7 40\n5 6 80\n9 8 100\n"
+hints:
+  - "`np.corrcoef(data.T)` — 전치하면 행이 변수(study, sleep, score)가 됩니다."
+  - "상관계수 행렬에서 `corr[2, 0]`은 score와 study, `corr[2, 1]`은 score와 sleep의 상관계수입니다."
+explanation: |
+  상관계수는 -1~1 사이 값으로, 1에 가까우면 함께 커지고 -1에 가까우면 하나가 커질 때 다른 하나는 작아집니다. 대각선은 자기 자신과의 상관이라 항상 1입니다.
+  `np.corrcoef`는 기본적으로 **행**을 변수로 보기 때문에, 한 행이 한 학생인 데이터는 전치(`.T`)하거나 `rowvar=False`를 줘야 합니다.

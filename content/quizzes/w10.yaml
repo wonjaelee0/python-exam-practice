@@ -1,0 +1,490 @@
+id: w10
+short: 10주차
+title: 넘파이(NumPy)
+order: 10
+summary: ndarray와 리스트의 차이, 배열 생성·속성, reshape·T·flatten, 인덱싱·논리 인덱싱, 브로드캐스팅, axis, insert·append·concatenate, sort·astype, 난수
+items:
+  - id: w10-01
+    type: short
+    prompt: "넘파이에서 제공하는 다차원 배열 자료형의 이름은? (`type(np.array([1]))`의 클래스 이름)"
+    answer: ["ndarray", "numpy.ndarray", "np.ndarray"]
+    ignore_case: true
+    explanation: n-dimension array의 줄임말인 ndarray입니다.
+
+  - id: w10-02
+    type: mc
+    prompt: 넘파이 배열(ndarray)에 대한 설명으로 **틀린** 것은?
+    choices:
+      - 배열 안의 데이터는 모두 같은 자료형으로 저장된다
+      - 배열끼리 `+` 하면 같은 위치의 원소끼리 더해진다
+      - 리스트보다 대규모 수치 연산이 빠르다
+      - 정수와 문자열을 넣으면 각자 원래 자료형을 유지한다
+    answer: 4
+    explanation: 넘파이 배열은 한 가지 자료형만 저장하므로 숫자와 문자열을 섞으면 모두 문자열로 바뀝니다.
+
+  - id: w10-03
+    type: predict
+    code: |
+      import numpy as np
+      student = ['홍길동', 24, 180.2]
+      print(np.array(student))
+    explanation: 서로 다른 자료형이 섞이면 모두 표현할 수 있는 문자열로 통일됩니다. 넘파이 배열은 콤마 없이 출력됩니다.
+
+  - id: w10-04
+    type: predict
+    code: |
+      import numpy as np
+      d = np.array([2, 3, 4])
+      print(type(d))
+      print(d)
+    explanation: "`np.array()`는 리스트를 ndarray로 바꿉니다."
+
+  - id: w10-05
+    type: predict
+    code: |
+      a = [10, 20, 30]
+      print(a * 3)
+      print(a + [1, 2, 3])
+    explanation: 리스트의 `*`는 반복, `+`는 이어 붙이기입니다.
+
+  - id: w10-06
+    type: predict
+    code: |
+      import numpy as np
+      a = np.array([10, 20, 30])
+      print(a * 3)
+      print(a + np.array([1, 2, 3]))
+    explanation: 넘파이 배열의 `*`, `+`는 원소마다 계산합니다(벡터화 연산).
+
+  - id: w10-07
+    type: short
+    prompt: "`np.array([10, 20, 30]) * 10`을 계산할 때 스칼라 10을 `[10, 10, 10]`처럼 배열 모양에 맞게 늘려 주는 넘파이의 동작을 무엇이라 하는가?"
+    answer: ["브로드캐스팅", "broadcasting", "브로드 캐스팅"]
+    ignore_case: true
+    explanation: 브로드캐스팅으로 모양을 맞춘 뒤 하나의 명령을 여러 데이터에 동시에 적용합니다(벡터화 연산).
+
+  - id: w10-08
+    type: short
+    prompt: 하나의 명령을 여러 데이터에 한꺼번에 적용해 반복문 없이 빠르게 계산하는 방식을 무엇이라 하는가? (○○○ 연산)
+    answer: ["벡터화 연산", "벡터화", "vectorized operation", "벡터 연산", "vectorization"]
+    ignore_case: true
+    explanation: 넘파이가 리스트보다 빠른 이유가 벡터화 연산입니다.
+
+  - id: w10-09
+    type: predict
+    code: |
+      import numpy as np
+      a = np.array([[10, 20, 30], [40, 50, 60]])
+      b = np.array([2, 3, 4])
+      print(a + b)
+    explanation: "`(3,)` 모양의 b가 `(2, 3)`으로 늘어나 각 행에 더해집니다."
+
+  - id: w10-10
+    type: predict
+    code: |
+      import numpy as np
+      print(np.arange(1, 5, 0.5))
+      print(np.arange(5))
+    explanation: arange는 range처럼 끝값을 포함하지 않으며, 간격으로 실수도 쓸 수 있습니다.
+
+  - id: w10-11
+    type: predict
+    code: |
+      import numpy as np
+      print(np.linspace(0, 10, 5))
+    explanation: linspace는 시작과 끝을 **포함**해 지정한 개수(5)만큼 같은 간격으로 나눕니다.
+
+  - id: w10-12
+    type: mc
+    prompt: "`np.linspace(0, 1, 11)`의 세 번째 인자 `11`의 의미는?"
+    choices: ["간격", "만들 원소의 개수", "끝값", "소수점 자릿수"]
+    answer: 2
+    explanation: "`np.linspace(start, stop, num)` — num은 개수입니다. 결과는 0.0, 0.1, …, 1.0의 11개입니다."
+
+  - id: w10-13
+    type: predict
+    code: |
+      import numpy as np
+      print(np.logspace(0, 5, 6, base=2))
+    explanation: 2의 0제곱부터 2의 5제곱까지 6개를 만듭니다. 결과는 실수 배열입니다.
+
+  - id: w10-14
+    type: predict
+    code: |
+      import numpy as np
+      print(np.zeros((2, 3)))
+      print(np.full((2, 2), 7))
+    explanation: zeros는 실수 0.으로, full은 지정한 값으로 채웁니다.
+
+  - id: w10-15
+    type: predict
+    code: |
+      import numpy as np
+      print(np.eye(3))
+    explanation: "`np.eye(n)`은 대각선이 1이고 나머지가 0인 n×n 단위 행렬입니다."
+
+  - id: w10-16
+    type: mc
+    prompt: 초기화되지 않은(메모리에 남아 있던 값이 들어 있을 수 있는) 배열을 만드는 함수는?
+    choices: ["`np.zeros()`", "`np.ones()`", "`np.empty()`", "`np.full()`"]
+    answer: 3
+    explanation: "`np.empty()`는 값을 채우지 않아 빠르지만 내용은 의미 없는 값일 수 있습니다."
+
+  - id: w10-17
+    type: predict
+    code: |
+      import numpy as np
+      d = np.arange(12)
+      print(d.shape)
+      print(d.ndim)
+      print(d.size)
+      print(d.dtype)
+      print(d.nbytes)
+    explanation: "1차원 배열의 shape는 `(12,)`입니다. int64는 원소 하나가 8바이트라 8×12=96바이트입니다. (이 사이트의 브라우저 환경은 32비트라 int32로 보일 수 있습니다)"
+
+  - id: w10-18
+    type: short
+    prompt: "배열의 차원(축) 수를 알려 주는 속성의 이름은? (예: 2차원 배열이면 2)"
+    answer: ["ndim", "arr.ndim", ".ndim"]
+    explanation: "`shape`는 모양 튜플, `size`는 원소 개수, `ndim`은 차원 수입니다."
+
+  - id: w10-19
+    type: predict
+    code: |
+      import numpy as np
+      d = np.arange(6)
+      d.flat = 1
+      print(d)
+    explanation: "`flat`에 값을 넣으면 모든 원소가 그 값으로 바뀝니다."
+
+  - id: w10-20
+    type: predict
+    code: |
+      import numpy as np
+      a = np.arange(12)
+      b = a.reshape(3, 4)
+      print(b)
+      print(b.shape)
+    explanation: reshape는 데이터 순서는 그대로 두고 모양만 바꾼 새 배열을 돌려줍니다.
+
+  - id: w10-21
+    type: predict
+    code: |
+      import numpy as np
+      a = np.arange(12)
+      print(a.reshape(5, -1))
+    error: true
+    explanation: 원소 12개는 5행으로 나누어떨어지지 않으므로 **ValueError**가 납니다.
+
+  - id: w10-22
+    type: blank
+    prompt: 원소 24개짜리 배열을 열이 8개인 2차원 배열로 바꾸되, 행 수는 넘파이가 자동으로 계산하게 하시오.
+    code: |
+      import numpy as np
+      arr = np.arange(1, 25)
+      print(arr.reshape(_____, 8).shape)
+    blanks: [["-1"]]
+    explanation: "`-1`은 '이 차원의 크기는 알아서 계산하라'는 뜻입니다. 결과 shape는 (3, 8)입니다."
+
+  - id: w10-23
+    type: predict
+    code: |
+      import numpy as np
+      b = np.arange(6).reshape(2, 3)
+      print(b.T)
+      print(b.flatten())
+    explanation: "`T`는 행과 열을 바꾼 전치, `flatten()`은 1차원으로 펼친 새 배열입니다."
+
+  - id: w10-24
+    type: ox
+    prompt: "`(2, 3)` 배열 `b`에 대해 `b.T`와 `b.reshape(3, 2)`는 항상 같은 배열이다."
+    answer: "X"
+    explanation: "모양은 둘 다 (3, 2)지만, 전치는 행과 열을 맞바꾸고 reshape는 원래 순서대로 다시 채웁니다. 예: [[0 1 2] [3 4 5]] → T: [[0 3] [1 4] [2 5]], reshape: [[0 1] [2 3] [4 5]]"
+
+  - id: w10-25
+    type: mc
+    prompt: "2차원 배열에서 `arr.sum(axis=0)`이 뜻하는 것은?"
+    choices:
+      - 행마다 더한다 (결과 개수 = 행 수)
+      - 같은 열끼리 위아래로 더한다 (결과 개수 = 열 수)
+      - 전체 원소를 더한다
+      - 첫 번째 행만 더한다
+    answer: 2
+    explanation: axis=0은 행을 따라(세로로) 연산하므로 같은 열끼리 더해집니다.
+
+  - id: w10-26
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.array([[1, 2, 3],
+                      [4, 5, 6],
+                      [7, 8, 9]])
+      print(arr.sum())
+      print(arr.sum(axis=0))
+      print(arr.sum(axis=1))
+      print(arr.mean())
+      print(np.median(arr, axis=0))
+      print(arr.argmax())
+    explanation: "axis 없이 쓰면 전체, axis=0은 열마다, axis=1은 행마다 계산합니다. argmax는 펼쳤을 때 최댓값의 인덱스(8)입니다."
+
+  - id: w10-27
+    type: short
+    prompt: 배열에서 최댓값 **자체**가 아니라 최댓값이 있는 **인덱스**를 돌려주는 메서드 이름은?
+    answer: ["argmax", "argmax()", "np.argmax", "arr.argmax()"]
+    explanation: 최솟값의 인덱스는 argmin입니다.
+
+  - id: w10-28
+    type: predict
+    code: |
+      import numpy as np
+      a = np.array([10, 20, 30, 40, 50])
+      print(a[0], a[-1])
+      print(a[1:4])
+      print(a[:3])
+      print(a[2:])
+    explanation: 1차원 배열의 인덱싱·슬라이싱은 리스트와 같습니다. 끝 인덱스는 포함하지 않습니다.
+
+  - id: w10-29
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.arange(1, 13).reshape(4, 3)
+      print(arr[1, 0:2])
+      print(arr[:, 2])
+      print(arr[1][0:2])
+    explanation: "넘파이 스타일 `arr[1, 0:2]`와 중첩 인덱싱 `arr[1][0:2]`는 같은 결과입니다. `arr[:, 2]`는 모든 행의 세 번째 열입니다."
+
+  - id: w10-30
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.arange(1, 17).reshape(4, 4)
+      print(arr[1:3, 1:3])
+      print(arr[::2, ::2])
+    explanation: 슬라이스는 행과 열에 각각 따로 적용됩니다. `::2`는 0, 2번째를 고릅니다.
+
+  - id: w10-31
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.arange(1, 10).reshape(3, 3)
+      print(arr[:][2])
+      print(arr[:, 2])
+    explanation: "`arr[:][2]`는 리스트처럼 순서대로 적용되어 세 번째 **행**, `arr[:, 2]`는 세 번째 **열**입니다."
+
+  - id: w10-32
+    type: blank
+    prompt: 4×4 배열에서 행과 열을 모두 뒤집은 배열을 출력하시오.
+    code: |
+      import numpy as np
+      arr = np.arange(1, 17).reshape(4, 4)
+      print(arr[_____, _____])
+    blanks: [["::-1"], ["::-1"]]
+    explanation: 각 축에 `::-1`을 주면 그 축의 순서가 뒤집힙니다.
+
+  - id: w10-33
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.array([[1, 2, 3],
+                      [4, 5, 6],
+                      [7, 8, 9]])
+      print(arr % 2 == 0)
+      print(arr[arr % 2 == 0])
+    explanation: 조건식은 같은 모양의 불리언 배열을 만들고, 이를 인덱스로 쓰면 True인 원소만 1차원으로 나옵니다(논리 인덱싱).
+
+  - id: w10-34
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.array([[1, 2, 3],
+                      [4, 5, 6],
+                      [7, 8, 9]])
+      arr[arr <= 5] = 0
+      print(arr)
+    explanation: 조건에 맞는 칸에 값을 한 번에 대입할 수 있습니다.
+
+  - id: w10-35
+    type: mc
+    prompt: "넘파이 배열 `age`, `weight`로 '나이 30 초과 **그리고** 몸무게 75 미만'인 원소를 고르는 올바른 조건은?"
+    choices:
+      - "`age > 30 and weight < 75`"
+      - "`(age > 30) & (weight < 75)`"
+      - "`age > 30 & weight < 75`"
+      - "`(age > 30) and (weight < 75)`"
+    answer: 2
+    explanation: 넘파이 배열의 조건은 `&`(그리고), `|`(또는)로 묶고, 연산자 우선순위 때문에 각 조건을 괄호로 감쌉니다. `and`는 배열에 쓰면 오류입니다.
+
+  - id: w10-36
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.array([1, 2, 3, 4, 5])
+      print(np.insert(arr, 2, 99))
+      print(arr)
+    explanation: insert는 원본을 바꾸지 않고 삽입한 **새 배열**을 돌려줍니다.
+
+  - id: w10-37
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.array([[1, 2], [3, 4]])
+      print(np.insert(arr, 1, [9, 9]))
+      print(np.insert(arr, 1, [9, 9], axis=0))
+      print(np.insert(arr, 1, [9, 9], axis=1))
+    explanation: axis를 생략하면 1차원으로 펼친 뒤 삽입하고, axis=0은 행, axis=1은 열로 삽입합니다.
+
+  - id: w10-38
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.array([[1, 2], [3, 4]])
+      print(np.append(arr, [[5, 6]], axis=0))
+      print(np.append(arr, [[5], [6]], axis=1))
+      print(np.append(arr, [5, 6]))
+    explanation: append도 axis를 생략하면 펼친 뒤 끝에 붙입니다. axis를 줄 때는 붙일 값의 모양이 맞아야 합니다.
+
+  - id: w10-39
+    type: predict
+    code: |
+      import numpy as np
+      a = np.array([[1, 2], [3, 4]])
+      b = np.array([[5, 6], [7, 8]])
+      print(np.concatenate((a, b), axis=0))
+      print(np.concatenate((a, b), axis=1))
+    explanation: axis=0은 아래로 이어 행이 늘고, axis=1은 옆으로 이어 열이 늘어납니다.
+
+  - id: w10-40
+    type: mc
+    prompt: "`np.append()`보다 `np.concatenate()`에 대한 설명으로 알맞은 것은?"
+    choices:
+      - 배열 하나에 값 하나만 붙일 수 있다
+      - 둘 이상의 배열을 특정 축 기준으로 연결하며, 명시적이고 효율적이라 실무에서 선호된다
+      - 항상 1차원 배열을 돌려준다
+      - 원본 배열을 직접 바꾼다
+    answer: 2
+    explanation: "`np.concatenate((a, b, c), axis=...)`처럼 여러 배열을 한 번에 연결할 수 있습니다."
+
+  - id: w10-41
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.array([3, 1, 2])
+      print(arr.sort())
+      print(arr)
+      print(np.sort(np.array([9, 7, 8])))
+    explanation: "`arr.sort()`는 원본을 정렬하고 None을 돌려주고, `np.sort()`는 정렬된 새 배열을 돌려줍니다."
+
+  - id: w10-42
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      arr = np.array([[3, 5, 4],
+                      [6, 3, 2]])
+      print(np.sort(arr))
+      print(np.sort(arr, axis=0))
+    explanation: 2차원에서 axis를 생략하면 각 행 안에서, axis=0이면 열마다 위에서 아래로 정렬합니다.
+
+  - id: w10-43
+    type: predict
+    code: |
+      import numpy as np
+      arr = np.array([1, 2, 3])
+      f = arr.astype(float)
+      print(f)
+      print(f.dtype)
+      print(np.array([2.9, -2.9]).astype(int))
+    explanation: astype은 자료형만 바꾼 새 배열을 돌려줍니다. 실수 → 정수는 소수 부분을 버립니다(0 쪽으로).
+
+  - id: w10-44
+    type: predict
+    code: |
+      import numpy as np
+      print(np.floor(np.array([2.7, -1.5, 3.0])))
+    explanation: floor는 그보다 작거나 같은 가장 큰 정수로 내리고, 결과는 실수입니다. -1.5 → -2.0
+
+  - id: w10-45
+    type: mc
+    prompt: 평균이 0이고 표준편차가 1인 **표준 정규분포** 난수를 만드는 함수는?
+    choices: ["`np.random.rand()`", "`np.random.randn()`", "`np.random.randint()`", "`np.random.uniform()`"]
+    answer: 2
+    explanation: "rand는 0~1 균등분포, randn은 표준정규분포, randint는 정수, uniform은 지정 범위의 균등분포입니다."
+
+  - id: w10-46
+    type: ox
+    prompt: "`np.random.randint(1, 10, size=(3, 2))`로 만든 배열에는 10이 들어갈 수 있다."
+    answer: "X"
+    explanation: randint의 끝값은 포함하지 않으므로 1~9 사이 정수만 나옵니다.
+
+  - id: w10-47
+    type: mc
+    prompt: "`np.random.normal(loc=10.0, scale=1.0, size=(3, 2))`에서 `loc`와 `scale`의 의미는?"
+    choices: ["최솟값과 최댓값", "평균과 표준편차", "개수와 간격", "시드와 개수"]
+    answer: 2
+    explanation: normal은 평균 loc, 표준편차 scale인 정규분포에서 난수를 뽑습니다.
+
+  - id: w10-48
+    type: mc
+    prompt: "`np.random.shuffle(arr)`와 `np.random.permutation(arr)`의 차이로 옳은 것은?"
+    choices:
+      - 둘 다 새 배열을 돌려준다
+      - shuffle은 원본을 섞고 None을 돌려주며, permutation은 섞인 새 배열을 돌려준다
+      - shuffle은 새 배열을, permutation은 원본을 섞는다
+      - 둘 다 원본만 섞는다
+    answer: 2
+    explanation: sort()와 np.sort()의 관계와 비슷합니다.
+
+  - id: w10-49
+    type: predict
+    difficulty: 2
+    code: |
+      import numpy as np
+      np.random.seed(1)
+      a = np.random.randint(1, 7, size=5)
+      np.random.seed(1)
+      b = np.random.randint(1, 7, size=5)
+      print((a == b).all())
+    explanation: 같은 시드로 같은 순서로 뽑으면 항상 같은 난수가 나옵니다.
+
+  - id: w10-50
+    type: predict
+    difficulty: 3
+    code: |
+      import numpy as np
+      scores = np.array([[90, 80, 70],
+                         [60, 95, 85],
+                         [75, 85, 100]])
+      print(scores.mean(axis=1))
+      print(scores.argmax(axis=0))
+      print(scores[scores.mean(axis=1) >= 80])
+    explanation: 학생(행)마다 평균, 과목(열)마다 최고점 학생의 행 번호, 평균 80 이상인 학생의 행만 고릅니다.
+
+  - id: w10-51
+    type: blank
+    prompt: 행 평균(1차원, 길이 n)을 오른쪽 새 열로 붙여 `n × (n+1)` 배열을 만드시오.
+    code: |
+      import numpy as np
+      arr = np.arange(1, 10).reshape(3, 3).astype(float)
+      row_mean = arr.mean(axis=_____)
+      print(np.append(arr, row_mean.reshape(3, 1), axis=_____))
+    blanks: [["1"], ["1"]]
+    explanation: 행 평균은 axis=1, 열 방향으로 붙이는 것도 axis=1입니다. 1차원 배열은 (3, 1)로 바꿔야 붙일 수 있습니다.
+
+  - id: w10-52
+    type: essay
+    prompt: 파이썬 리스트와 넘파이 배열의 차이를 저장 방식과 연산 측면에서 설명하시오.
+    answer: |
+      리스트는 여러 자료형을 한 변수에 섞어 저장할 수 있지만, 리스트끼리의 연산 기능이 부족하고(+는 이어 붙이기, *는 반복) 반복문이 필요해 느리다.
+      넘파이 배열은 같은 자료형으로만 저장해 원소마다 필요한 공간이 일정하므로 위치만 알면 바로 접근할 수 있다.
+      또 배열 간 연산을 원소별로 제공하고, 브로드캐스팅과 벡터화 연산으로 대규모 수치 데이터를 빠르게 처리한다.
+    points:
+      - "리스트: 여러 자료형 혼합, 연산 기능 부족·느림"
+      - "넘파이: 같은 자료형, 원소별 연산"
+      - 브로드캐스팅·벡터화 연산으로 빠름
+    difficulty: 2

@@ -1,0 +1,5 @@
+id: b10
+short: 10주차
+title: 넘파이(NumPy)
+order: 10
+summary: 배열 생성(array·arange·linspace·zeros·full·eye), shape·reshape·T·flatten, 인덱싱·슬라이싱·논리 인덱싱, 브로드캐스팅, axis 집계, insert·append·concatenate, sort·astype, 난수

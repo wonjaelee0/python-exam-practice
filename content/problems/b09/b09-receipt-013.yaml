@@ -1,0 +1,175 @@
+id: b09-receipt-013
+title: "*args와 **kwargs로 만드는 영수증"
+unit: b09
+difficulty: 4
+tags: [func.varargs, func.kwargs, func.default-param]
+statement: |
+  가게 이름, 개수가 정해지지 않은 가격들, 선택 옵션을 받아 영수증을 출력하는 함수 `receipt(store, *prices, **options)`를 만드시오.
+
+  - 옵션은 `discount`(할인율 %, 정수)와 `tip`(팁, 정수) 두 가지이며, 둘 다 없을 수 있다.
+  - `합계 = 가격의 합`, `할인 = 합계 × discount // 100`, `결제 = 합계 − 할인 + tip`
+  - 출력 (할인·팁 줄은 **그 옵션이 넘어왔을 때만** 출력)
+    ```
+    [김밥천국] 영수증
+    품목 수: 3
+    합계: 23000
+    할인: -2300
+    팁: 1000
+    결제: 21700
+    ```
+
+  입력(프롬프트 없음): 첫 줄 가게 이름, 둘째 줄 가격들(공백 구분, 1개 이상), 셋째 줄 옵션.
+  옵션 줄은 `discount=10 tip=1000`처럼 `이름=값`을 공백으로 나열하거나, 옵션이 없으면 `-`이다.
+  가격은 리스트로, 옵션은 딕셔너리(값은 정수)로 만든 뒤 `receipt(가게, *가격리스트, **옵션딕셔너리)`로 호출하시오.
+starter: |
+  def receipt(store, *prices, **options):
+      pass
+solution: |
+  def receipt(store, *prices, **options):
+      total = sum(prices)
+      print(f"[{store}] 영수증")
+      print(f"품목 수: {len(prices)}")
+      print(f"합계: {total}")
+      pay = total
+      if "discount" in options:
+          cut = total * options["discount"] // 100
+          print(f"할인: -{cut}")
+          pay -= cut
+      if "tip" in options:
+          print(f"팁: {options['tip']}")
+          pay += options["tip"]
+      print(f"결제: {pay}")
+
+
+  store = input()
+  prices = list(map(int, input().split()))
+  line = input()
+  options = {}
+  if line != "-":
+      for item in line.split():
+          key, value = item.split("=")
+          options[key] = int(value)
+  receipt(store, *prices, **options)
+alt_solutions:
+  - |
+    def receipt(store, *prices, **options):
+        total = 0
+        for p in prices:
+            total += p
+        discount = options.get("discount")
+        tip = options.get("tip")
+        lines = ["[" + store + "] 영수증", "품목 수: " + str(len(prices)), "합계: " + str(total)]
+        pay = total
+        if discount is not None:
+            lines.append("할인: -" + str(total * discount // 100))
+            pay = pay - total * discount // 100
+        if tip is not None:
+            lines.append("팁: " + str(tip))
+            pay = pay + tip
+        lines.append("결제: " + str(pay))
+        print("\n".join(lines))
+
+
+    store = input()
+    prices = [int(x) for x in input().split()]
+    raw = input().split()
+    options = {}
+    for item in raw:
+        if "=" in item:
+            name, value = item.split("=")
+            options[name] = int(value)
+    receipt(store, *prices, **options)
+mutants:
+  - name: 옵션이 없어도 할인·팁 줄을 0으로 출력
+    code: |
+      def receipt(store, *prices, **options):
+          total = sum(prices)
+          cut = total * options.get("discount", 0) // 100
+          tip = options.get("tip", 0)
+          print(f"[{store}] 영수증")
+          print(f"품목 수: {len(prices)}")
+          print(f"합계: {total}")
+          print(f"할인: -{cut}")
+          print(f"팁: {tip}")
+          print(f"결제: {total - cut + tip}")
+
+
+      store = input()
+      prices = list(map(int, input().split()))
+      line = input()
+      options = {}
+      if line != "-":
+          for item in line.split():
+              key, value = item.split("=")
+              options[key] = int(value)
+      receipt(store, *prices, **options)
+  - name: 할인을 / 로 계산해 실수가 됨
+    code: |
+      def receipt(store, *prices, **options):
+          total = sum(prices)
+          print(f"[{store}] 영수증")
+          print(f"품목 수: {len(prices)}")
+          print(f"합계: {total}")
+          pay = total
+          if "discount" in options:
+              cut = total * options["discount"] / 100
+              print(f"할인: -{cut}")
+              pay -= cut
+          if "tip" in options:
+              print(f"팁: {options['tip']}")
+              pay += options["tip"]
+          print(f"결제: {pay}")
+
+
+      store = input()
+      prices = list(map(int, input().split()))
+      line = input()
+      options = {}
+      if line != "-":
+          for item in line.split():
+              key, value = item.split("=")
+              options[key] = int(value)
+      receipt(store, *prices, **options)
+  - name: 팁을 더하지 않고 뺌
+    code: |
+      def receipt(store, *prices, **options):
+          total = sum(prices)
+          print(f"[{store}] 영수증")
+          print(f"품목 수: {len(prices)}")
+          print(f"합계: {total}")
+          pay = total
+          if "discount" in options:
+              cut = total * options["discount"] // 100
+              print(f"할인: -{cut}")
+              pay -= cut
+          if "tip" in options:
+              print(f"팁: {options['tip']}")
+              pay -= options["tip"]
+          print(f"결제: {pay}")
+
+
+      store = input()
+      prices = list(map(int, input().split()))
+      line = input()
+      options = {}
+      if line != "-":
+          for item in line.split():
+              key, value = item.split("=")
+              options[key] = int(value)
+      receipt(store, *prices, **options)
+tests:
+  - stdin: "김밥천국\n8000 7000 8000\ndiscount=10 tip=1000\n"
+    public: true
+  - stdin: "Cafe\n4500\n-\n"
+    note: 옵션 없음
+  - stdin: "분식집\n3500 4000 2500 6000\ntip=500\n"
+  - stdin: "빵집\n1999 2999\ndiscount=15\n"
+    note: 할인은 // 로 버림
+  - stdin: "Pizza\n18900 2500\ntip=2000 discount=20\n"
+    note: 옵션 순서가 바뀜
+hints:
+  - "`*prices`는 튜플, `**options`는 딕셔너리로 들어옵니다. 옵션이 있는지는 `'tip' in options`로 확인합니다."
+  - "`'discount=10'.split('=')` → `['discount', '10']`"
+explanation: |
+  함수 정의에서 `*args`는 남는 위치 인자를 튜플로, `**kwargs`는 남는 키워드 인자를 딕셔너리로 모읍니다. 순서는 `일반 매개변수, *args, **kwargs`입니다.
+  호출할 때도 `*리스트`, `**딕셔너리`로 풀어서 넘길 수 있습니다. 할인이 `//`이므로 결과는 정수로 유지됩니다.

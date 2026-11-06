@@ -73,7 +73,7 @@ export function EngineBadge({ info }) {
     ready: info.tier === 'A' ? ['ok', `Python ${info.python} 준비됨`] : ['warn', `Python ${info.python} (호환 모드)`],
     error: ['bad', 'Python 로딩 실패'],
   };
-  const [tone, label] = map[info.state] || map.idle;
+  const [tone, label] = info.loadingPackages ? ['wait', 'NumPy 불러오는 중…'] : map[info.state] || map.idle;
   const tip =
     info.state === 'error'
       ? info.error

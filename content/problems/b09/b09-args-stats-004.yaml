@@ -1,0 +1,98 @@
+id: b09-args-stats-004
+title: "*args로 받는 최솟값·최댓값·평균"
+unit: b09
+difficulty: 2
+tags: [func.varargs, func.return-tuple]
+statement: |
+  개수가 정해지지 않은 숫자를 받아 `(최솟값, 최댓값, 평균)`을 **튜플로 반환**하는 함수 `stats(*nums)`를 만드시오.
+  숫자가 하나도 없으면 `None`을 반환한다.
+
+  한 줄에 정수 여러 개가 공백으로 입력된다(프롬프트 없음, 빈 줄일 수도 있음).
+  리스트로 만든 뒤 `stats(*리스트)`처럼 **풀어서** 넘기고, 결과를 다음처럼 출력하시오.
+
+  - 숫자가 있을 때: `최솟값: 3, 최댓값: 9, 평균: 6.0` (평균은 `/`로 나눈 값 그대로)
+  - 없을 때: `숫자가 없습니다.`
+starter: |
+  def stats(*nums):
+      pass
+solution: |
+  def stats(*nums):
+      if len(nums) == 0:
+          return None
+      return min(nums), max(nums), sum(nums) / len(nums)
+
+
+  numbers = list(map(int, input().split()))
+  result = stats(*numbers)
+  if result is None:
+      print("숫자가 없습니다.")
+  else:
+      low, high, avg = result
+      print(f"최솟값: {low}, 최댓값: {high}, 평균: {avg}")
+alt_solutions:
+  - |
+    def stats(*nums):
+        if not nums:
+            return None
+        low = high = nums[0]
+        total = 0
+        for n in nums:
+            if n < low:
+                low = n
+            if n > high:
+                high = n
+            total += n
+        return (low, high, total / len(nums))
+
+
+    numbers = [int(x) for x in input().split()]
+    r = stats(*numbers)
+    if r == None:
+        print("숫자가 없습니다.")
+    else:
+        print("최솟값: " + str(r[0]) + ", 최댓값: " + str(r[1]) + ", 평균: " + str(r[2]))
+mutants:
+  - name: 리스트를 풀지 않고 통째로 넘김
+    code: |
+      def stats(*nums):
+          if len(nums) == 0:
+              return None
+          return min(nums), max(nums), sum(nums) / len(nums)
+
+
+      numbers = list(map(int, input().split()))
+      result = stats(numbers)
+      if result is None:
+          print("숫자가 없습니다.")
+      else:
+          low, high, avg = result
+          print(f"최솟값: {low}, 최댓값: {high}, 평균: {avg}")
+  - name: 평균을 // 로 계산
+    code: |
+      def stats(*nums):
+          if len(nums) == 0:
+              return None
+          return min(nums), max(nums), sum(nums) // len(nums)
+
+
+      numbers = list(map(int, input().split()))
+      result = stats(*numbers)
+      if result is None:
+          print("숫자가 없습니다.")
+      else:
+          low, high, avg = result
+          print(f"최솟값: {low}, 최댓값: {high}, 평균: {avg}")
+tests:
+  - stdin: "3 9 6\n"
+    public: true
+  - stdin: "\n"
+    note: 숫자가 하나도 없음
+  - stdin: "5\n"
+  - stdin: "-2 7 -10 4 1\n"
+  - stdin: "1 2\n"
+hints:
+  - "`*nums`로 받은 값은 **튜플**이라 `min`, `max`, `sum`, `len`을 그대로 쓸 수 있습니다."
+  - "리스트를 각각의 인자로 풀어서 넘길 때는 호출할 때 `stats(*numbers)`처럼 `*`를 붙입니다."
+explanation: |
+  `def stats(*nums)`는 인자를 몇 개 넘기든 모두 튜플 하나로 모읍니다. `stats(numbers)`처럼 리스트를 그대로 넘기면
+  `nums`는 `([3, 9, 6],)` — 리스트 하나가 든 튜플이 되어 `sum`에서 오류가 납니다.

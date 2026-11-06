@@ -1,0 +1,175 @@
+id: b09-pass-fail-010
+title: 기준 점수를 바꿀 수 있는 합격자 분류
+unit: b09
+difficulty: 3
+tags: [func.default-param, func.dict-return, func.keyword-arg]
+statement: |
+  `{이름: 점수}` 딕셔너리를 받아 합격자와 불합격자를 나누는 함수 `classify(scores, cut=60)`을 만드시오.
+
+  - 점수가 `cut` **이상**이면 합격이다.
+  - `{'pass': [이름, ...], 'fail': [이름, ...]}` 딕셔너리를 **반환**한다. (이름은 입력 순서)
+
+  입력(프롬프트 없음)
+
+  1. 첫 줄: 기준 점수. **`기본`이 입력되면 `cut` 인자를 생략**하고, 숫자면 `cut=숫자`로 **키워드 인자**를 넘겨 호출한다.
+  2. 다음 줄들: `이름 점수`, `끝`이 나오면 입력을 마친다.
+
+  출력
+
+  ```
+  기준: 60점
+  합격(2명): 가영, 다솜
+  불합격(1명): 나리
+  ```
+  명단이 비어 있으면 콜론 뒤에 `없음`을 출력한다 (예: `불합격(0명): 없음`).
+starter: |
+  def classify(scores, cut=60):
+      pass
+solution: |
+  def classify(scores, cut=60):
+      result = {'pass': [], 'fail': []}
+      for name, score in scores.items():
+          if score >= cut:
+              result['pass'].append(name)
+          else:
+              result['fail'].append(name)
+      return result
+
+
+  def names_text(names):
+      if len(names) == 0:
+          return "없음"
+      return ", ".join(names)
+
+
+  first = input()
+  scores = {}
+  while True:
+      line = input()
+      if line == "끝":
+          break
+      name, score = line.split()
+      scores[name] = int(score)
+
+  if first == "기본":
+      cut = 60
+      result = classify(scores)
+  else:
+      cut = int(first)
+      result = classify(scores, cut=cut)
+  print(f"기준: {cut}점")
+  print(f"합격({len(result['pass'])}명): {names_text(result['pass'])}")
+  print(f"불합격({len(result['fail'])}명): {names_text(result['fail'])}")
+alt_solutions:
+  - |
+    def classify(scores, cut=60):
+        passed = [n for n in scores if scores[n] >= cut]
+        failed = [n for n in scores if scores[n] < cut]
+        return {'pass': passed, 'fail': failed}
+
+
+    first = input()
+    scores = {}
+    line = input()
+    while line != "끝":
+        parts = line.split()
+        scores[parts[0]] = int(parts[1])
+        line = input()
+    options = {} if first == "기본" else {'cut': int(first)}
+    result = classify(scores, **options)
+    print("기준:", str(options.get('cut', 60)) + "점")
+    for key, label in (('pass', '합격'), ('fail', '불합격')):
+        names = result[key]
+        print(label + "(" + str(len(names)) + "명): " + (", ".join(names) if names else "없음"))
+mutants:
+  - name: 기준 점수와 같으면 불합격 (> 사용)
+    code: |
+      def classify(scores, cut=60):
+          result = {'pass': [], 'fail': []}
+          for name, score in scores.items():
+              if score > cut:
+                  result['pass'].append(name)
+              else:
+                  result['fail'].append(name)
+          return result
+
+
+      first = input()
+      scores = {}
+      while True:
+          line = input()
+          if line == "끝":
+              break
+          name, score = line.split()
+          scores[name] = int(score)
+      cut = 60 if first == "기본" else int(first)
+      result = classify(scores, cut=cut)
+      print(f"기준: {cut}점")
+      print(f"합격({len(result['pass'])}명): {', '.join(result['pass']) or '없음'}")
+      print(f"불합격({len(result['fail'])}명): {', '.join(result['fail']) or '없음'}")
+  - name: 점수를 문자열로 비교
+    code: |
+      def classify(scores, cut=60):
+          result = {'pass': [], 'fail': []}
+          for name, score in scores.items():
+              if score >= str(cut):
+                  result['pass'].append(name)
+              else:
+                  result['fail'].append(name)
+          return result
+
+
+      first = input()
+      scores = {}
+      while True:
+          line = input()
+          if line == "끝":
+              break
+          name, score = line.split()
+          scores[name] = score
+      cut = 60 if first == "기본" else int(first)
+      result = classify(scores, cut=cut)
+      print(f"기준: {cut}점")
+      print(f"합격({len(result['pass'])}명): {', '.join(result['pass']) or '없음'}")
+      print(f"불합격({len(result['fail'])}명): {', '.join(result['fail']) or '없음'}")
+  - name: 빈 명단일 때 없음을 출력하지 않음
+    code: |
+      def classify(scores, cut=60):
+          result = {'pass': [], 'fail': []}
+          for name, score in scores.items():
+              if score >= cut:
+                  result['pass'].append(name)
+              else:
+                  result['fail'].append(name)
+          return result
+
+
+      first = input()
+      scores = {}
+      while True:
+          line = input()
+          if line == "끝":
+              break
+          name, score = line.split()
+          scores[name] = int(score)
+      cut = 60 if first == "기본" else int(first)
+      result = classify(scores, cut=cut)
+      print(f"기준: {cut}점")
+      print(f"합격({len(result['pass'])}명): {', '.join(result['pass'])}")
+      print(f"불합격({len(result['fail'])}명): {', '.join(result['fail'])}")
+tests:
+  - stdin: "기본\n가영 85\n나리 59\n다솜 60\n끝\n"
+    public: true
+  - stdin: "80\n가영 85\n나리 59\n다솜 80\n끝\n"
+    note: 기준 점수와 같은 점수
+  - stdin: "기본\n끝\n"
+    note: 학생이 없음
+  - stdin: "90\nA 100\nB 9\nC 89\n끝\n"
+    note: 한 자리 점수 (문자열 비교 함정)
+  - stdin: "50\nX 50\nY 70\n끝\n"
+hints:
+  - "기본값 매개변수 `cut=60`은 생략하면 60, `classify(scores, cut=80)`처럼 넘기면 80이 됩니다."
+  - "`'9' >= '60'`은 문자열 비교라 True입니다. 점수는 `int()`로 바꿔 저장합니다."
+explanation: |
+  '이상'은 `>=`입니다. 반환값을 딕셔너리로 묶으면 합격·불합격 명단을 한 번에 돌려줄 수 있습니다.
+  첫 줄이 `기본`이면 `cut`을 생략해 기본값 60이 쓰이게 하고, 숫자면 `cut=숫자` 키워드 인자로 넘깁니다.

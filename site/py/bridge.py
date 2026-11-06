@@ -76,6 +76,17 @@ class _InteractiveStdin(io.TextIOBase):
             return ""
 
 
+def _seed_numpy(code, seed):
+    """NumPy 전역 난수도 random과 같이 맞춘다 — 호환 모드에서 다시 실행해도 같은 흐름이 나오게."""
+    if "numpy" not in sys.modules and "numpy" not in (code or ""):
+        return
+    try:
+        import numpy
+    except Exception:
+        return
+    numpy.random.seed(None if seed is None else int(seed) % (2 ** 32))
+
+
 def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_output=1_000_000):
     """Run 버튼.
 
@@ -106,6 +117,7 @@ def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_outp
         random.seed()
     else:
         random.seed(int(seed))  # 재실행해도 같은 무작위 흐름 (사용자의 random.seed(1)이 있으면 그 값이 우선)
+    _seed_numpy(code, None if _absent(seed) else seed)
     status, tb = "ok", None
     t0 = time.perf_counter()
     try:
@@ -303,6 +315,7 @@ def trace_run(code, stdin_text="", max_steps=1000, seed=None):
         random.seed()
     else:
         random.seed(int(seed))
+    _seed_numpy(code, seed)
     status, error = "ok", None
     sys.settrace(tracer)
     try:

@@ -1,0 +1,81 @@
+id: b09-keyword-call-002
+title: 키워드 인자로 학생증 만들기
+unit: b09
+difficulty: 1
+tags: [func.keyword-arg]
+format: fill
+statement: |
+  학생증을 출력하는 함수 `student_card(name, major, year)`가 있다.
+  이름, 전공, 학년을 차례로 입력받아, 이 함수를 **키워드 인자**로 호출하되 **`year`, `name`, `major` 순서**로 적어 호출하시오.
+  (키워드 인자는 순서가 달라도 이름으로 짝지어진다.)
+
+  - 입력 프롬프트: `이름: `, `전공: `, `학년: `
+  - 출력 형식
+    ```
+    === 학생증 ===
+    이름: 김하늘
+    전공: 컴퓨터공학
+    학년: 2학년
+    ```
+starter: |
+  def student_card(name, major, year):
+      print("=== 학생증 ===")
+      print(f"이름: {name}")
+      print(f"전공: {major}")
+      print(f"학년: {year}학년")
+
+
+  n = input("이름: ")
+  m = input("전공: ")
+  y = int(input("학년: "))
+  student_card(year=_____, name=_____, major=_____)
+solution: |
+  def student_card(name, major, year):
+      print("=== 학생증 ===")
+      print(f"이름: {name}")
+      print(f"전공: {major}")
+      print(f"학년: {year}학년")
+
+
+  n = input("이름: ")
+  m = input("전공: ")
+  y = int(input("학년: "))
+  student_card(year=y, name=n, major=m)
+alt_solutions:
+  - |
+    def student_card(name, major, year):
+        print("=== 학생증 ===")
+        print("이름:", name)
+        print("전공:", major)
+        print("학년: " + str(year) + "학년")
+
+
+    n = input("이름: ")
+    m = input("전공: ")
+    y = int(input("학년: "))
+    student_card(name=n, major=m, year=y)
+mutants:
+  - name: 위치 인자로 year, name, major 순서로 넘김
+    code: |
+      def student_card(name, major, year):
+          print("=== 학생증 ===")
+          print(f"이름: {name}")
+          print(f"전공: {major}")
+          print(f"학년: {year}학년")
+
+
+      n = input("이름: ")
+      m = input("전공: ")
+      y = int(input("학년: "))
+      student_card(y, n, m)
+tests:
+  - stdin: "김하늘\n컴퓨터공학\n2\n"
+    public: true
+  - stdin: "Lee\n경영학\n4\n"
+  - stdin: "박서준\n수학\n1\n"
+  - stdin: "Ava\nData Science\n3\n"
+hints:
+  - "키워드 인자는 `매개변수이름=값` 형식입니다."
+explanation: |
+  위치 인자는 **순서대로** 매개변수에 들어가므로 `student_card(y, n, m)`이라 쓰면 name에 학년이 들어갑니다.
+  키워드 인자는 이름으로 짝지어지므로 순서를 바꿔 써도 결과가 같습니다.

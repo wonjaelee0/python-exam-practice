@@ -1,0 +1,66 @@
+id: b10-array-ops-001
+title: 리스트를 넘파이 배열로 바꿔 한 번에 계산
+unit: b10
+difficulty: 1
+tags: [numpy.array, numpy.broadcast]
+statement: |
+  정수 여러 개를 한 줄에 입력받아(프롬프트 없음) 넘파이 배열로 만들고, 반복문 없이 다음 네 줄을 출력하시오.
+
+  ```
+  배열: [3 1 4]
+  2배: [6 2 8]
+  10 더하기: [13 11 14]
+  제곱: [ 9  1 16]
+  ```
+  (배열은 `print("배열:", 배열)`처럼 출력한다.)
+starter: |
+  import numpy as np
+
+  nums = list(map(int, input().split()))
+solution: |
+  import numpy as np
+
+  nums = list(map(int, input().split()))
+  arr = np.array(nums)
+  print("배열:", arr)
+  print("2배:", arr * 2)
+  print("10 더하기:", arr + 10)
+  print("제곱:", arr ** 2)
+alt_solutions:
+  - |
+    import numpy as np
+
+    arr = np.array([int(x) for x in input().split()])
+    print("배열:", arr)
+    print("2배:", arr + arr)
+    print("10 더하기:", arr + np.full(len(arr), 10))
+    print("제곱:", arr * arr)
+mutants:
+  - name: 리스트에 2를 곱함 (반복)
+    code: |
+      import numpy as np
+
+      nums = list(map(int, input().split()))
+      arr = np.array(nums)
+      print("배열:", arr)
+      print("2배:", np.array(nums * 2))
+      print("10 더하기:", arr + 10)
+      print("제곱:", arr ** 2)
+  - name: 리스트를 그대로 출력
+    code: |
+      nums = list(map(int, input().split()))
+      print("배열:", nums)
+      print("2배:", [x * 2 for x in nums])
+      print("10 더하기:", [x + 10 for x in nums])
+      print("제곱:", [x ** 2 for x in nums])
+tests:
+  - stdin: "3 1 4\n"
+    public: true
+  - stdin: "10 20 30\n"
+  - stdin: "-5 0 5 100\n"
+  - stdin: "7\n"
+hints:
+  - "넘파이 배열에 `* 2`, `+ 10`을 하면 모든 원소에 똑같이 적용됩니다(브로드캐스팅)."
+explanation: |
+  리스트에 `* 2`를 하면 **두 번 이어 붙이기**지만, 넘파이 배열은 **원소마다 2를 곱합니다**.
+  넘파이 배열은 `[3 1 4]`처럼 콤마 없이 출력되고, 자리 수가 다르면 오른쪽 정렬을 위해 앞에 공백이 생깁니다.

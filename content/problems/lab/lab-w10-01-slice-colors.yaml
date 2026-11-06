@@ -1,0 +1,119 @@
+id: lab-w10-01-slice-colors
+title: "[10주차 1번] n×n 배열에서 영역별로 잘라 내기"
+unit: lab
+difficulty: 2
+tags: [lab.w10, numpy.arange, numpy.reshape, numpy.slicing]
+format: fill
+statement: |
+  > 엘리스 10주차 실습 1번(arange·reshape로 만든 2차원 배열에서 색칠된 영역 슬라이싱)과 같은 유형입니다.
+
+  정수 `n`(4 이상 9 이하)을 입력받아 `np.arange`와 `reshape`로 0부터 `n*n - 1`까지 들어 있는 `n × n` 배열을 만들고,
+  아래 네 영역을 **슬라이싱**으로 잘라 출력하시오.
+
+  | 이름 | 영역 |
+  |---|---|
+  | `Top` | 첫 번째 행의 **마지막 두 개** |
+  | `Corner` | 오른쪽 아래 **2 × 2** |
+  | `Column` | **세 번째 열** 전체 |
+  | `Grid` | **세 번째 행부터 한 행씩 건너뛴** 행들에서, **첫 열부터 한 열씩 건너뛴** 열들 |
+
+  - 입력 프롬프트: `n: `
+  - 첫 줄에 `Create array`, 그다음 이름과 배열을 `print("Top\n", 배열)`처럼 출력한다
+    (그래서 배열 첫 줄 앞에 **공백 한 칸**이 붙는다).
+starter: |
+  import numpy as np
+
+  n = int(input("n: "))
+  arr = _____
+
+  print("Create array\n", arr)
+  print("Top\n", _____)
+  print("Corner\n", _____)
+  print("Column\n", _____)
+  print("Grid\n", _____)
+solution: |
+  import numpy as np
+
+  n = int(input("n: "))
+  arr = np.arange(n * n).reshape(n, n)
+
+  print("Create array\n", arr)
+  print("Top\n", arr[0, -2:])
+  print("Corner\n", arr[-2:, -2:])
+  print("Column\n", arr[:, 2])
+  print("Grid\n", arr[2::2, ::2])
+alt_solutions:
+  - |
+    import numpy as np
+
+    n = int(input("n: "))
+    arr = np.arange(0, n * n, 1).reshape(n, -1)
+    print("Create array")
+    print("", arr)
+    print("Top")
+    print("", arr[0][n - 2:n])
+    print("Corner")
+    print("", arr[n - 2:, n - 2:])
+    print("Column")
+    print("", arr[0:n, 2])
+    print("Grid")
+    print("", arr[2:n:2, 0:n:2])
+mutants:
+  - name: 첫 행 대신 첫 열의 마지막 두 개
+    code: |
+      import numpy as np
+
+      n = int(input("n: "))
+      arr = np.arange(n * n).reshape(n, n)
+      print("Create array\n", arr)
+      print("Top\n", arr[-2:, 0])
+      print("Corner\n", arr[-2:, -2:])
+      print("Column\n", arr[:, 2])
+      print("Grid\n", arr[2::2, ::2])
+  - name: 세 번째 열을 인덱스 3으로 착각
+    code: |
+      import numpy as np
+
+      n = int(input("n: "))
+      arr = np.arange(n * n).reshape(n, n)
+      print("Create array\n", arr)
+      print("Top\n", arr[0, -2:])
+      print("Corner\n", arr[-2:, -2:])
+      print("Column\n", arr[:, 3])
+      print("Grid\n", arr[2::2, ::2])
+  - name: Grid를 두 번째 행부터 시작
+    code: |
+      import numpy as np
+
+      n = int(input("n: "))
+      arr = np.arange(n * n).reshape(n, n)
+      print("Create array\n", arr)
+      print("Top\n", arr[0, -2:])
+      print("Corner\n", arr[-2:, -2:])
+      print("Column\n", arr[:, 2])
+      print("Grid\n", arr[1::2, ::2])
+  - name: 리스트 방식 [행][열] 슬라이싱
+    code: |
+      import numpy as np
+
+      n = int(input("n: "))
+      arr = np.arange(n * n).reshape(n, n)
+      print("Create array\n", arr)
+      print("Top\n", arr[0, -2:])
+      print("Corner\n", arr[-2:][-2:])
+      print("Column\n", arr[:, 2])
+      print("Grid\n", arr[2::2][::2])
+tests:
+  - stdin: "6\n"
+    public: true
+  - stdin: "4\n"
+  - stdin: "5\n"
+  - stdin: "7\n"
+  - stdin: "9\n"
+hints:
+  - "2차원 넘파이 배열은 `arr[행 범위, 열 범위]`처럼 **콤마 하나**로 두 축을 따로 자릅니다."
+  - "마지막 두 개는 `-2:`, 한 칸씩 건너뛰기는 `::2`, 세 번째 행부터는 `2::2`입니다."
+explanation: |
+  `arr[-2:][-2:]`처럼 리스트 방식으로 쓰면 첫 번째 `[-2:]`가 **마지막 두 행**을 고르고, 두 번째 `[-2:]`도 다시 **행**을 고릅니다.
+  넘파이 스타일 `arr[-2:, -2:]`는 행과 열에 각각 따로 적용되므로 오른쪽 아래 2×2가 됩니다.
+  `print("Top\n", 값)`은 두 값 사이에 공백을 넣기 때문에 배열 첫 줄이 공백으로 시작합니다.

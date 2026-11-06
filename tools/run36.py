@@ -42,7 +42,13 @@ def main():
             signal.setitimer(signal.ITIMER_REAL, 0)
         results.append({'key': job['key'], 'status': status, 'stdout': out, 'error': err,
                         'elapsed_ms': int((time.time() - t0) * 1000)})
-    payload = json.dumps({'python': sys.version.split()[0], 'results': results}, ensure_ascii=False)
+    version = sys.version.split()[0]
+    try:
+        import numpy
+        version += ' · NumPy ' + numpy.__version__
+    except ImportError:
+        pass
+    payload = json.dumps({'python': version, 'results': results}, ensure_ascii=False)
     out = io.TextIOWrapper(real_stdout.buffer, encoding='utf-8') if hasattr(real_stdout, 'buffer') else real_stdout
     out.write(payload)
     out.flush()

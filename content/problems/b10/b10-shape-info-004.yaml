@@ -1,0 +1,76 @@
+id: b10-shape-info-004
+title: 배열의 shape, ndim, size
+unit: b10
+difficulty: 1
+tags: [numpy.attributes, numpy.reshape]
+statement: |
+  정수 `r`, `c`를 한 줄에 입력받아(프롬프트 없음) 1부터 `r × c`까지 든 배열을 `r × c` 모양으로 만들고 다음을 출력하시오.
+
+  ```
+  [[1 2 3]
+   [4 5 6]]
+  shape: (2, 3)
+  ndim: 2
+  size: 6
+  첫 행을 펼친 배열의 shape: (3,)
+  ```
+  마지막 줄은 첫 번째 행(`배열[0]`)의 shape다.
+starter: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+solution: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+  arr = np.arange(1, r * c + 1).reshape(r, c)
+  print(arr)
+  print("shape:", arr.shape)
+  print("ndim:", arr.ndim)
+  print("size:", arr.size)
+  print("첫 행을 펼친 배열의 shape:", arr[0].shape)
+alt_solutions:
+  - |
+    import numpy as np
+
+    r, c = map(int, input().split())
+    arr = np.array([[i * c + j + 1 for j in range(c)] for i in range(r)])
+    print(arr)
+    print(f"shape: {arr.shape}")
+    print(f"ndim: {len(arr.shape)}")
+    print(f"size: {r * c}")
+    print(f"첫 행을 펼친 배열의 shape: {(c,)}")
+mutants:
+  - name: size 대신 len 사용 (행 개수)
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      arr = np.arange(1, r * c + 1).reshape(r, c)
+      print(arr)
+      print("shape:", arr.shape)
+      print("ndim:", arr.ndim)
+      print("size:", len(arr))
+      print("첫 행을 펼친 배열의 shape:", arr[0].shape)
+  - name: ndim을 shape[0]으로 착각
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      arr = np.arange(1, r * c + 1).reshape(r, c)
+      print(arr)
+      print("shape:", arr.shape)
+      print("ndim:", arr.shape[0])
+      print("size:", arr.size)
+      print("첫 행을 펼친 배열의 shape:", arr[0].shape)
+tests:
+  - stdin: "2 3\n"
+    public: true
+  - stdin: "1 5\n"
+  - stdin: "4 1\n"
+  - stdin: "3 3\n"
+hints:
+  - "`shape`는 모양 튜플, `ndim`은 차원 수(축 개수), `size`는 전체 원소 개수입니다."
+explanation: |
+  2차원 배열의 `len()`은 **행 개수**(첫 번째 축 길이)라 `size`와 다를 수 있습니다.
+  원소가 하나인 튜플은 `(3,)`처럼 콤마가 붙습니다 — 1차원 배열의 shape가 이렇게 출력됩니다.

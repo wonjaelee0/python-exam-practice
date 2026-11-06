@@ -1,0 +1,80 @@
+id: b09-power-default-003
+title: 지수를 생략하면 제곱
+unit: b09
+difficulty: 1
+tags: [func.default-param, func.return]
+statement: |
+  거듭제곱을 **반환**하는 함수 `power(base, exp=2)`를 만드시오. `exp`를 생략하면 제곱을 계산한다.
+
+  한 줄에 정수가 **1개 또는 2개** 입력된다(프롬프트 없음).
+
+  - 1개면 `power(밑)`을 호출 → `3의 2제곱: 9`
+  - 2개면 `power(밑, 지수)`를 호출 → `2의 10제곱: 1024`
+starter: |
+  def power(base, exp=2):
+      pass
+solution: |
+  def power(base, exp=2):
+      return base ** exp
+
+
+  nums = input().split()
+  base = int(nums[0])
+  if len(nums) == 1:
+      print(f"{base}의 2제곱: {power(base)}")
+  else:
+      exp = int(nums[1])
+      print(f"{base}의 {exp}제곱: {power(base, exp)}")
+alt_solutions:
+  - |
+    def power(base, exp=2):
+        result = 1
+        for _ in range(exp):
+            result *= base
+        return result
+
+
+    nums = list(map(int, input().split()))
+    if len(nums) == 2:
+        print(f"{nums[0]}의 {nums[1]}제곱: {power(nums[0], exp=nums[1])}")
+    else:
+        print(f"{nums[0]}의 2제곱: {power(nums[0])}")
+mutants:
+  - name: 기본값을 1로 둠
+    code: |
+      def power(base, exp=1):
+          return base ** exp
+
+
+      nums = input().split()
+      base = int(nums[0])
+      if len(nums) == 1:
+          print(f"{base}의 2제곱: {power(base)}")
+      else:
+          print(f"{base}의 {nums[1]}제곱: {power(base, int(nums[1]))}")
+  - name: 밑과 지수를 바꿔 계산
+    code: |
+      def power(base, exp=2):
+          return exp ** base
+
+
+      nums = input().split()
+      base = int(nums[0])
+      if len(nums) == 1:
+          print(f"{base}의 2제곱: {power(base)}")
+      else:
+          print(f"{base}의 {nums[1]}제곱: {power(base, int(nums[1]))}")
+tests:
+  - stdin: "3\n"
+    public: true
+  - stdin: "2 10\n"
+    public: true
+  - stdin: "-4\n"
+  - stdin: "5 0\n"
+  - stdin: "7 3\n"
+  - stdin: "1 100\n"
+hints:
+  - "입력을 `split()`으로 나눈 뒤 `len()`으로 몇 개인지 확인합니다."
+explanation: |
+  기본값 매개변수 덕분에 `power(3)`과 `power(3, 2)`는 같은 결과입니다.
+  기본값이 있는 매개변수(`exp=2`)는 기본값이 없는 매개변수(`base`)보다 **뒤에** 와야 합니다.

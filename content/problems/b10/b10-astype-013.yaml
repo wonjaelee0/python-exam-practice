@@ -1,0 +1,74 @@
+id: b10-astype-013
+title: astype과 floor로 소수점 처리
+unit: b10
+difficulty: 2
+tags: [numpy.astype, numpy.floor]
+statement: |
+  실수 여러 개를 한 줄에 입력받아(프롬프트 없음) 넘파이 배열로 만들고 다음을 출력하시오.
+
+  ```
+  원본: [ 2.7 -1.5  3. ]
+  astype(int): [ 2 -1  3]
+  floor: [ 2. -2.  3.]
+  floor 후 int: [ 2 -2  3]
+  문자열: ['2.7' '-1.5' '3.0']
+  ```
+  - `astype(int)`는 0 쪽으로 버리고(음수는 올림 방향), `np.floor`는 항상 더 작은 쪽 정수로 내린다(결과는 실수).
+  - 문자열은 `astype(str)`의 결과다.
+starter: |
+  import numpy as np
+
+  arr = np.array(list(map(float, input().split())))
+solution: |
+  import numpy as np
+
+  arr = np.array(list(map(float, input().split())))
+  print("원본:", arr)
+  print("astype(int):", arr.astype(int))
+  print("floor:", np.floor(arr))
+  print("floor 후 int:", np.floor(arr).astype(int))
+  print("문자열:", arr.astype(str))
+alt_solutions:
+  - |
+    import numpy as np
+
+    arr = np.array([float(x) for x in input().split()])
+    print("원본:", arr)
+    print("astype(int):", np.array([int(x) for x in arr]))
+    f = np.floor(arr)
+    print("floor:", f)
+    print("floor 후 int:", f.astype('int'))
+    print("문자열:", arr.astype('str'))
+mutants:
+  - name: astype(int)도 내림이라고 생각
+    code: |
+      import numpy as np
+
+      arr = np.array(list(map(float, input().split())))
+      print("원본:", arr)
+      print("astype(int):", np.floor(arr).astype(int))
+      print("floor:", np.floor(arr))
+      print("floor 후 int:", np.floor(arr).astype(int))
+      print("문자열:", arr.astype(str))
+  - name: floor 대신 반올림
+    code: |
+      import numpy as np
+
+      arr = np.array(list(map(float, input().split())))
+      print("원본:", arr)
+      print("astype(int):", arr.astype(int))
+      print("floor:", np.round(arr))
+      print("floor 후 int:", np.round(arr).astype(int))
+      print("문자열:", arr.astype(str))
+tests:
+  - stdin: "2.7 -1.5 3\n"
+    public: true
+  - stdin: "0.5 1.25 -0.75\n"
+  - stdin: "10 -10 9.99\n"
+  - stdin: "-3.2\n"
+hints:
+  - "`astype(int)`는 소수 부분을 그냥 떼어 냅니다: -1.5 → -1"
+  - "`np.floor(-1.5)`는 -1.5보다 작거나 같은 가장 큰 정수 -2.0입니다."
+explanation: |
+  `astype`은 배열의 자료형만 바꾼 **새 배열**을 돌려주고 모양(shape)은 그대로입니다. 실수 → 정수 변환은 0 쪽으로 버립니다.
+  `np.floor`는 바닥 함수라 음수에서 결과가 달라집니다. 결과가 실수 배열이므로 정수가 필요하면 `astype(int)`를 한 번 더 씁니다.

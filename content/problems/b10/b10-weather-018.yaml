@@ -1,0 +1,170 @@
+id: b10-weather-018
+title: 도시별 일주일 기온 분석
+unit: b10
+difficulty: 5
+tags: [numpy.axis, numpy.argmax, numpy.bool-index, numpy.broadcast]
+statement: |
+  첫 줄에 도시 수 `n`, 다음 `n`줄에 `도시이름 월 화 수 목 금 토 일` 최고 기온(정수 7개)이 입력된다(프롬프트 없음).
+  기온만 `n × 7` 넘파이 배열로 만들어 다음을 출력하시오. 요일 이름은 `월 화 수 목 금 토 일`이다.
+
+  1. 도시마다 `서울: 평균 21.3도, 가장 더운 날 토(25도), 평균보다 더운 날 3일`
+     - 평균은 소수 첫째 자리, 가장 더운 날이 여럿이면 앞 요일, '평균보다 더운 날'은 그 도시 평균보다 **높은** 날 수
+  2. `요일별 최고: [25 27 24 22 26 28 23]` — 요일마다 모든 도시 중 가장 높은 기온
+  3. `일교차가 가장 큰 도시: 대구 (12도)` — 도시마다 `최고 기온 − 최저 기온`이 가장 큰 도시(같으면 앞 도시)
+  4. `이번 주 최고 기온: 부산 토요일 28도` — 표 전체에서 가장 높은 기온의 도시와 요일(같으면 위쪽 행 → 왼쪽 열이 먼저)
+     - 힌트: `argmax()`를 axis 없이 쓰면 **펼친 인덱스**가 나온다. 이것을 행·열 번호로 바꾸려면 `// 7`, `% 7`을 쓴다.
+starter: |
+  import numpy as np
+
+  days = ["월", "화", "수", "목", "금", "토", "일"]
+  n = int(input())
+solution: |
+  import numpy as np
+
+  days = ["월", "화", "수", "목", "금", "토", "일"]
+  n = int(input())
+  cities = []
+  rows = []
+  for _ in range(n):
+      data = input().split()
+      cities.append(data[0])
+      rows.append([int(x) for x in data[1:]])
+  temps = np.array(rows)
+
+  avg = temps.mean(axis=1)
+  hottest = temps.argmax(axis=1)
+  for i in range(n):
+      warm = len(temps[i][temps[i] > avg[i]])
+      d = hottest[i]
+      print(f"{cities[i]}: 평균 {avg[i]:.1f}도, 가장 더운 날 {days[d]}({temps[i, d]}도), 평균보다 더운 날 {warm}일")
+
+  print("요일별 최고:", temps.max(axis=0))
+
+  gap = temps.max(axis=1) - temps.min(axis=1)
+  g = gap.argmax()
+  print(f"일교차가 가장 큰 도시: {cities[g]} ({gap[g]}도)")
+
+  k = temps.argmax()
+  row, col = k // 7, k % 7
+  print(f"이번 주 최고 기온: {cities[row]} {days[col]}요일 {temps[row, col]}도")
+alt_solutions:
+  - |
+    import numpy as np
+
+    days = ["월", "화", "수", "목", "금", "토", "일"]
+    n = int(input())
+    cities = []
+    temps = np.zeros((n, 7), dtype=int)
+    for i in range(n):
+        line = input().split()
+        cities.append(line[0])
+        temps[i] = [int(x) for x in line[1:]]
+    for i in range(n):
+        row = temps[i]
+        a = np.mean(row)
+        d = int(np.argmax(row))
+        warm = int(np.sum(row > a))
+        print("%s: 평균 %.1f도, 가장 더운 날 %s(%d도), 평균보다 더운 날 %d일" % (cities[i], a, days[d], row[d], warm))
+    print("요일별 최고:", np.max(temps, axis=0))
+    best_city, best_gap = 0, -1
+    for i in range(n):
+        g = int(temps[i].max() - temps[i].min())
+        if g > best_gap:
+            best_city, best_gap = i, g
+    print("일교차가 가장 큰 도시: %s (%d도)" % (cities[best_city], best_gap))
+    top = temps.max()
+    done = False
+    for i in range(n):
+        for j in range(7):
+            if temps[i, j] == top and not done:
+                print("이번 주 최고 기온: %s %s요일 %d도" % (cities[i], days[j], top))
+                done = True
+mutants:
+  - name: 펼친 인덱스를 // n, % n으로 나눔
+    code: |
+      import numpy as np
+
+      days = ["월", "화", "수", "목", "금", "토", "일"]
+      n = int(input())
+      cities, rows = [], []
+      for _ in range(n):
+          data = input().split()
+          cities.append(data[0])
+          rows.append([int(x) for x in data[1:]])
+      temps = np.array(rows)
+      avg = temps.mean(axis=1)
+      hottest = temps.argmax(axis=1)
+      for i in range(n):
+          warm = len(temps[i][temps[i] > avg[i]])
+          d = hottest[i]
+          print(f"{cities[i]}: 평균 {avg[i]:.1f}도, 가장 더운 날 {days[d]}({temps[i, d]}도), 평균보다 더운 날 {warm}일")
+      print("요일별 최고:", temps.max(axis=0))
+      gap = temps.max(axis=1) - temps.min(axis=1)
+      g = gap.argmax()
+      print(f"일교차가 가장 큰 도시: {cities[g]} ({gap[g]}도)")
+      k = temps.argmax()
+      row, col = k // n % n, k % 7
+      print(f"이번 주 최고 기온: {cities[row]} {days[col]}요일 {temps[row, col]}도")
+  - name: 요일별 최고에 axis=1 사용
+    code: |
+      import numpy as np
+
+      days = ["월", "화", "수", "목", "금", "토", "일"]
+      n = int(input())
+      cities, rows = [], []
+      for _ in range(n):
+          data = input().split()
+          cities.append(data[0])
+          rows.append([int(x) for x in data[1:]])
+      temps = np.array(rows)
+      avg = temps.mean(axis=1)
+      hottest = temps.argmax(axis=1)
+      for i in range(n):
+          warm = len(temps[i][temps[i] > avg[i]])
+          d = hottest[i]
+          print(f"{cities[i]}: 평균 {avg[i]:.1f}도, 가장 더운 날 {days[d]}({temps[i, d]}도), 평균보다 더운 날 {warm}일")
+      print("요일별 최고:", temps.max(axis=1))
+      gap = temps.max(axis=1) - temps.min(axis=1)
+      g = gap.argmax()
+      print(f"일교차가 가장 큰 도시: {cities[g]} ({gap[g]}도)")
+      k = temps.argmax()
+      print(f"이번 주 최고 기온: {cities[k // 7]} {days[k % 7]}요일 {temps[k // 7, k % 7]}도")
+  - name: 평균 이상(>=)인 날을 셈
+    code: |
+      import numpy as np
+
+      days = ["월", "화", "수", "목", "금", "토", "일"]
+      n = int(input())
+      cities, rows = [], []
+      for _ in range(n):
+          data = input().split()
+          cities.append(data[0])
+          rows.append([int(x) for x in data[1:]])
+      temps = np.array(rows)
+      avg = temps.mean(axis=1)
+      hottest = temps.argmax(axis=1)
+      for i in range(n):
+          warm = len(temps[i][temps[i] >= avg[i]])
+          d = hottest[i]
+          print(f"{cities[i]}: 평균 {avg[i]:.1f}도, 가장 더운 날 {days[d]}({temps[i, d]}도), 평균보다 더운 날 {warm}일")
+      print("요일별 최고:", temps.max(axis=0))
+      gap = temps.max(axis=1) - temps.min(axis=1)
+      g = gap.argmax()
+      print(f"일교차가 가장 큰 도시: {cities[g]} ({gap[g]}도)")
+      k = temps.argmax()
+      print(f"이번 주 최고 기온: {cities[k // 7]} {days[k % 7]}요일 {temps[k // 7, k % 7]}도")
+tests:
+  - stdin: "3\n서울 20 22 19 18 24 25 21\n부산 23 24 24 22 26 28 23\n대구 16 27 20 15 25 27 22\n"
+    public: true
+  - stdin: "1\n제주 20 20 20 20 20 20 20\n"
+    note: 모두 같은 기온
+  - stdin: "2\nA 10 30 10 10 10 10 10\nB 30 10 10 10 10 10 10\n"
+    note: 최고 기온 동점 — 위쪽 행이 먼저
+  - stdin: "4\n춘천 5 7 9 11 13 15 17\n강릉 17 15 13 11 9 7 5\n광주 12 12 12 30 12 12 12\n인천 8 9 10 11 12 13 14\n"
+hints:
+  - "도시마다는 `axis=1`, 요일마다는 `axis=0`입니다."
+  - "`temps[i][temps[i] > avg[i]]`처럼 한 행에서 조건에 맞는 값만 골라 개수를 셉니다."
+  - "펼친 인덱스 `k`에서 행은 `k // 열개수`, 열은 `k % 열개수`입니다."
+explanation: |
+  2차원 배열의 `argmax()`를 axis 없이 쓰면 한 줄로 펼친 배열 기준 위치가 나옵니다. 열이 7개이므로 `k // 7`이 행, `k % 7`이 열입니다.
+  `max(axis=1) - min(axis=1)`처럼 같은 모양의 1차원 배열끼리 빼면 도시마다 일교차가 한 번에 계산됩니다.

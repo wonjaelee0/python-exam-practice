@@ -101,6 +101,15 @@ def main() -> None:
         n = extract(data, mode, ROOT / dest_rel, files, dirs)
         print(f"✓ {name} {version} → {dest_rel} ({n}개 파일)")
 
+    # Pyodide 추가 패키지(NumPy 등) — wheel 하나씩, 압축을 풀지 않고 그대로 둔다
+    for fname, sha in (py.get("packages") or {}).items():
+        rel = safe_rel(fname)
+        data = download(py["packages_base"] + fname, cache_dir / "pyodide-packages" / rel.name, sha)
+        out = ROOT / py["dest"] / rel
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(data)
+        print(f"✓ {fname} → {py['dest']}")
+
 
 if __name__ == "__main__":
     sys.exit(main())

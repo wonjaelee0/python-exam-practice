@@ -1,0 +1,97 @@
+id: b09-kwargs-profile-005
+title: "**kwargs로 받는 회원 정보"
+unit: b09
+difficulty: 2
+tags: [func.kwargs, dict.items]
+statement: |
+  이름과 여러 개의 추가 정보를 받아 출력하는 함수 `show_profile(name, **info)`를 만드시오.
+
+  - 첫 줄에 `[이름] 회원 정보`를 출력한다.
+  - 추가 정보가 있으면 **넘겨받은 순서대로** `- 항목: 값` 형식으로 한 줄씩 출력한다.
+  - 추가 정보가 없으면 `- 추가 정보 없음`을 출력한다.
+
+  입력(프롬프트 없음): 첫 줄은 이름, 둘째 줄은 정보 개수 `n`, 다음 `n`줄은 `항목 값`(공백 하나로 구분, 값에는 공백 없음)이다.
+  입력받은 정보를 딕셔너리로 모은 뒤 `show_profile(이름, **딕셔너리)`로 호출하시오.
+starter: |
+  def show_profile(name, **info):
+      pass
+solution: |
+  def show_profile(name, **info):
+      print(f"[{name}] 회원 정보")
+      if len(info) == 0:
+          print("- 추가 정보 없음")
+      for key, value in info.items():
+          print(f"- {key}: {value}")
+
+
+  name = input()
+  n = int(input())
+  data = {}
+  for _ in range(n):
+      key, value = input().split()
+      data[key] = value
+  show_profile(name, **data)
+alt_solutions:
+  - |
+    def show_profile(name, **info):
+        print("[" + name + "] 회원 정보")
+        if not info:
+            print("- 추가 정보 없음")
+        else:
+            for key in info:
+                print("- " + key + ": " + info[key])
+
+
+    name = input()
+    data = {}
+    for _ in range(int(input())):
+        line = input().split()
+        data[line[0]] = line[1]
+    show_profile(name, **data)
+mutants:
+  - name: 정보가 없을 때 안내를 출력하지 않음
+    code: |
+      def show_profile(name, **info):
+          print(f"[{name}] 회원 정보")
+          for key, value in info.items():
+              print(f"- {key}: {value}")
+
+
+      name = input()
+      n = int(input())
+      data = {}
+      for _ in range(n):
+          key, value = input().split()
+          data[key] = value
+      show_profile(name, **data)
+  - name: 항목을 이름순으로 정렬해 출력
+    code: |
+      def show_profile(name, **info):
+          print(f"[{name}] 회원 정보")
+          if len(info) == 0:
+              print("- 추가 정보 없음")
+          for key in sorted(info):
+              print(f"- {key}: {info[key]}")
+
+
+      name = input()
+      n = int(input())
+      data = {}
+      for _ in range(n):
+          key, value = input().split()
+          data[key] = value
+      show_profile(name, **data)
+tests:
+  - stdin: "Alice\n3\nage 25\ncity Seoul\njob designer\n"
+    public: true
+  - stdin: "Bob\n0\n"
+    note: 추가 정보 없음
+  - stdin: "민수\n2\nmbti INTJ\nhobby 축구\n"
+  - stdin: "Kim\n4\nzodiac rat\nblood A\nage 30\ncity Busan\n"
+    note: 넘겨받은 순서 그대로
+hints:
+  - "`**info`로 받은 값은 **딕셔너리**입니다. `info.items()`로 항목과 값을 함께 꺼냅니다."
+  - "딕셔너리를 키워드 인자들로 풀어서 넘길 때는 `show_profile(name, **data)`처럼 `**`를 붙입니다."
+explanation: |
+  `**info`는 `age=25, city='Seoul'`처럼 이름을 붙여 넘긴 인자를 모두 모아 딕셔너리로 만듭니다.
+  Python 3.6 이후로 딕셔너리는 넣은 순서를 기억하므로 넘긴 순서대로 출력됩니다.

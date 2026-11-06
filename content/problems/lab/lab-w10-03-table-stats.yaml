@@ -1,0 +1,110 @@
+id: lab-w10-03-table-stats
+title: "[10주차 3번] 곱셈표 배열의 통계와 열 추가"
+unit: lab
+difficulty: 3
+tags: [lab.w10, numpy.broadcast, numpy.axis, numpy.append]
+statement: |
+  > 엘리스 10주차 실습 3번(5×5 배열 생성, 전체·행·열 통계, 행 평균을 새 열로 추가)과 같은 유형입니다.
+
+  정수 `n`(2 이상 8 이하)을 입력받아(프롬프트 없음) 다음을 차례로 출력하시오.
+
+  1. `i`번째 행(1부터)이 `i × [0, 1, 2, …, n-1]`인 `n × n` **실수(float)** 배열 (예: n=3이면 `[[0, 1, 2], [0, 2, 4], [0, 3, 6]]`)
+  2. 빈 줄, 그리고 `[전체] 평균=4.0, 합계=36.0, 중간값=3.0` (값은 넘파이가 돌려준 그대로)
+  3. 빈 줄, 그리고 `열 평균: 배열`, `행 평균: 배열`
+  4. 빈 줄, 그리고 **행 평균을 오른쪽 새 열로 붙인** `n × (n+1)` 배열
+
+  배열은 `print(배열)`로 출력한다.
+starter: |
+  import numpy as np
+
+  n = int(input())
+solution: |
+  import numpy as np
+
+  n = int(input())
+  arr = np.arange(n) * np.arange(1, n + 1).reshape(n, 1)
+  arr = arr.astype(float)
+  print(arr)
+  print()
+  print(f"[전체] 평균={arr.mean()}, 합계={arr.sum()}, 중간값={np.median(arr)}")
+  print()
+  col_mean = arr.mean(axis=0)
+  row_mean = arr.mean(axis=1)
+  print("열 평균:", col_mean)
+  print("행 평균:", row_mean)
+  print()
+  print(np.append(arr, row_mean.reshape(n, 1), axis=1))
+alt_solutions:
+  - |
+    import numpy as np
+
+    n = int(input())
+    arr = np.zeros((n, n))
+    for i in range(n):
+        arr[i] = np.arange(n) * (i + 1)
+    print(arr)
+    print()
+    print("[전체] 평균=" + str(np.mean(arr)) + ", 합계=" + str(np.sum(arr)) + ", 중간값=" + str(np.median(arr)))
+    print()
+    print("열 평균:", np.mean(arr, axis=0))
+    rm = np.mean(arr, axis=1)
+    print("행 평균:", rm)
+    print()
+    print(np.concatenate((arr, rm.reshape(-1, 1)), axis=1))
+mutants:
+  - name: 열 평균과 행 평균의 axis를 바꿈
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = (np.arange(n) * np.arange(1, n + 1).reshape(n, 1)).astype(float)
+      print(arr)
+      print()
+      print(f"[전체] 평균={arr.mean()}, 합계={arr.sum()}, 중간값={np.median(arr)}")
+      print()
+      print("열 평균:", arr.mean(axis=1))
+      print("행 평균:", arr.mean(axis=0))
+      print()
+      print(np.append(arr, arr.mean(axis=1).reshape(n, 1), axis=1))
+  - name: 정수 배열로 만듦
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = np.arange(n) * np.arange(1, n + 1).reshape(n, 1)
+      print(arr)
+      print()
+      print(f"[전체] 평균={arr.mean()}, 합계={arr.sum()}, 중간값={np.median(arr)}")
+      print()
+      print("열 평균:", arr.mean(axis=0))
+      print("행 평균:", arr.mean(axis=1))
+      print()
+      print(np.append(arr, arr.mean(axis=1).reshape(n, 1), axis=1))
+  - name: 새 열 대신 새 행으로 붙임
+    code: |
+      import numpy as np
+
+      n = int(input())
+      arr = (np.arange(n) * np.arange(1, n + 1).reshape(n, 1)).astype(float)
+      print(arr)
+      print()
+      print(f"[전체] 평균={arr.mean()}, 합계={arr.sum()}, 중간값={np.median(arr)}")
+      print()
+      print("열 평균:", arr.mean(axis=0))
+      print("행 평균:", arr.mean(axis=1))
+      print()
+      print(np.append(arr, [arr.mean(axis=1)], axis=0))
+tests:
+  - stdin: "5\n"
+    public: true
+  - stdin: "2\n"
+  - stdin: "3\n"
+  - stdin: "4\n"
+  - stdin: "8\n"
+hints:
+  - "`np.arange(n)`(가로 한 줄)과 `np.arange(1, n + 1).reshape(n, 1)`(세로 한 줄)을 곱하면 **브로드캐스팅**으로 곱셈표가 만들어집니다."
+  - "`axis=0`은 같은 열끼리(세로로), `axis=1`은 같은 행끼리(가로로) 계산합니다."
+  - "1차원 행 평균을 열로 붙이려면 `reshape(n, 1)`로 세로 모양을 만든 뒤 `np.append(..., axis=1)`합니다."
+explanation: |
+  `(n,)` 모양과 `(n, 1)` 모양을 연산하면 둘 다 `(n, n)`으로 늘어나(브로드캐스팅) 곱셈표가 됩니다. 반복문으로 한 행씩 채워도 됩니다.
+  `np.append(arr, 값, axis=1)`은 열 방향으로 이어 붙이므로 붙일 값의 행 수가 같아야 합니다. 1차원 `(n,)`는 `(n, 1)`로 바꿔 붙입니다.

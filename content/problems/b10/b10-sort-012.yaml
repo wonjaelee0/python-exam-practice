@@ -1,0 +1,109 @@
+id: b10-sort-012
+title: np.sort와 arr.sort()의 차이
+unit: b10
+difficulty: 3
+tags: [numpy.sort, numpy.axis, numpy.slicing]
+statement: |
+  첫 줄에 `r`, 다음 `r`줄에 같은 개수의 정수가 입력된다(프롬프트 없음). 2차원 배열 `arr`을 만들어 다음을 차례로 출력하시오.
+
+  1. `행마다 정렬` 다음 줄: `np.sort(arr)` (axis 생략 = 각 행 안에서 정렬)
+  2. `열마다 정렬` 다음 줄: `np.sort(arr, axis=0)`
+  3. `원본` 다음 줄: `arr` — 위 두 번은 새 배열을 만들었으므로 그대로다
+  4. `전체 내림차순: ` 뒤에 모든 원소를 1차원으로 펼쳐 **큰 수부터** 정렬한 배열
+  5. `sort() 반환값: ` 뒤에 `arr.sort()`의 반환값, 그리고 다음 줄에 `arr.sort()` 이후의 `arr`
+starter: |
+  import numpy as np
+
+  r = int(input())
+  arr = np.array([list(map(int, input().split())) for _ in range(r)])
+solution: |
+  import numpy as np
+
+  r = int(input())
+  arr = np.array([list(map(int, input().split())) for _ in range(r)])
+  print("행마다 정렬")
+  print(np.sort(arr))
+  print("열마다 정렬")
+  print(np.sort(arr, axis=0))
+  print("원본")
+  print(arr)
+  print("전체 내림차순:", np.sort(arr.flatten())[::-1])
+  print("sort() 반환값:", arr.sort())
+  print(arr)
+alt_solutions:
+  - |
+    import numpy as np
+
+    r = int(input())
+    arr = np.array([list(map(int, input().split())) for _ in range(r)])
+    print("행마다 정렬")
+    print(np.sort(arr, axis=1))
+    print("열마다 정렬")
+    print(np.sort(arr.T).T)
+    print("원본")
+    print(arr)
+    flat = arr.flatten()
+    flat.sort()
+    print("전체 내림차순:", flat[::-1])
+    result = arr.sort()
+    print("sort() 반환값:", result)
+    print(arr)
+mutants:
+  - name: 열마다 정렬에 axis=1
+    code: |
+      import numpy as np
+
+      r = int(input())
+      arr = np.array([list(map(int, input().split())) for _ in range(r)])
+      print("행마다 정렬")
+      print(np.sort(arr))
+      print("열마다 정렬")
+      print(np.sort(arr, axis=1))
+      print("원본")
+      print(arr)
+      print("전체 내림차순:", np.sort(arr.flatten())[::-1])
+      print("sort() 반환값:", arr.sort())
+      print(arr)
+  - name: 먼저 arr.sort()를 해서 원본이 바뀜
+    code: |
+      import numpy as np
+
+      r = int(input())
+      arr = np.array([list(map(int, input().split())) for _ in range(r)])
+      arr.sort()
+      print("행마다 정렬")
+      print(arr)
+      print("열마다 정렬")
+      print(np.sort(arr, axis=0))
+      print("원본")
+      print(arr)
+      print("전체 내림차순:", np.sort(arr.flatten())[::-1])
+      print("sort() 반환값:", arr.sort())
+      print(arr)
+  - name: 내림차순 대신 오름차순
+    code: |
+      import numpy as np
+
+      r = int(input())
+      arr = np.array([list(map(int, input().split())) for _ in range(r)])
+      print("행마다 정렬")
+      print(np.sort(arr))
+      print("열마다 정렬")
+      print(np.sort(arr, axis=0))
+      print("원본")
+      print(arr)
+      print("전체 내림차순:", np.sort(arr.flatten()))
+      print("sort() 반환값:", arr.sort())
+      print(arr)
+tests:
+  - stdin: "2\n3 5 4\n6 3 2\n"
+    public: true
+  - stdin: "3\n9 1\n4 7\n2 8\n"
+  - stdin: "1\n5 3 9 1\n"
+  - stdin: "3\n1 2 3\n1 2 3\n3 2 1\n"
+hints:
+  - "`np.sort(arr)`는 정렬된 **새 배열**을 돌려주고, `arr.sort()`는 원본을 바꾸고 `None`을 돌려줍니다."
+  - "내림차순은 오름차순으로 정렬한 뒤 `[::-1]`로 뒤집습니다."
+explanation: |
+  2차원 배열에서 axis를 생략하면 마지막 축(행 안)에서 정렬합니다. `axis=0`은 열마다 위에서 아래로 정렬합니다.
+  리스트의 `sort()`처럼 넘파이 배열의 `sort()`도 반환값이 `None`이라, 결과를 변수에 받으면 None이 됩니다.

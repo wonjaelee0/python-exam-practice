@@ -1,0 +1,69 @@
+id: b10-arange-linspace-002
+title: arange와 linspace 비교
+unit: b10
+difficulty: 1
+tags: [numpy.arange, numpy.linspace]
+statement: |
+  정수 `start`, `stop`, `step`을 한 줄에 입력받아(프롬프트 없음, step은 양수) 다음 세 줄을 출력하시오.
+
+  1. `arange: ` 뒤에 `np.arange(start, stop, step)` — stop은 **포함하지 않는다**
+  2. `linspace: ` 뒤에 `np.linspace(start, stop, 5)` — stop을 **포함**해 같은 간격으로 5개
+  3. `개수: 3, 5` — 두 배열의 원소 개수(`len` 또는 `.size`)
+
+  (`print("arange:", 배열)`처럼 출력한다.)
+starter: |
+  import numpy as np
+
+  start, stop, step = map(int, input().split())
+solution: |
+  import numpy as np
+
+  start, stop, step = map(int, input().split())
+  a = np.arange(start, stop, step)
+  b = np.linspace(start, stop, 5)
+  print("arange:", a)
+  print("linspace:", b)
+  print(f"개수: {a.size}, {b.size}")
+alt_solutions:
+  - |
+    import numpy as np
+
+    start, stop, step = map(int, input().split())
+    a = np.arange(start=start, stop=stop, step=step)
+    b = np.linspace(start, stop, num=5)
+    print("arange:", a)
+    print("linspace:", b)
+    print("개수:", str(len(a)) + ",", len(b))
+mutants:
+  - name: arange에 stop을 포함하려고 +1
+    code: |
+      import numpy as np
+
+      start, stop, step = map(int, input().split())
+      a = np.arange(start, stop + 1, step)
+      b = np.linspace(start, stop, 5)
+      print("arange:", a)
+      print("linspace:", b)
+      print(f"개수: {a.size}, {b.size}")
+  - name: linspace 세 번째 인자를 간격으로 착각
+    code: |
+      import numpy as np
+
+      start, stop, step = map(int, input().split())
+      a = np.arange(start, stop, step)
+      b = np.arange(start, stop, 5)
+      print("arange:", a)
+      print("linspace:", b)
+      print(f"개수: {a.size}, {b.size}")
+tests:
+  - stdin: "0 10 3\n"
+    public: true
+  - stdin: "1 9 2\n"
+  - stdin: "-4 4 4\n"
+  - stdin: "5 25 5\n"
+    note: stop이 간격에 딱 맞음
+hints:
+  - "`np.arange`는 `range`처럼 끝값을 빼고, `np.linspace(a, b, n)`은 a와 b를 **모두 포함**해 n개로 나눕니다."
+explanation: |
+  `np.arange(0, 10, 3)`은 `[0 3 6 9]`, `np.linspace(0, 10, 5)`는 `[ 0.   2.5  5.   7.5 10. ]`입니다.
+  linspace는 간격을 계산해야 해서 결과가 실수 배열입니다. 세 번째 인자는 간격이 아니라 **개수**입니다.

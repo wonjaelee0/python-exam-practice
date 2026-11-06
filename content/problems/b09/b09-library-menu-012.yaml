@@ -1,0 +1,298 @@
+id: b09-library-menu-012
+title: 함수로 나눈 도서 대출 관리
+unit: b09
+difficulty: 4
+tags: [func.global, func.default-param, dict.update, loop.while-menu]
+statement: |
+  전역 딕셔너리 `books = {}`(`{제목: 남은 권수}`)를 관리하는 함수들을 만들고, 명령을 처리하는 프로그램을 작성하시오.
+  (제목은 공백 없는 한 단어다.)
+
+  | 명령 | 처리할 함수 | 출력 |
+  |---|---|---|
+  | `add 제목` / `add 제목 권수` | `add_book(title, count=1)` — 없으면 등록, 있으면 권수를 더함 | `파이썬 2권 추가` |
+  | `borrow 제목` | `borrow(title)` — 1권 빌려 줌 | `파이썬 대출 완료 (남은 권수: 1)` |
+  | `return 제목` | `give_back(title)` — 1권 돌려받음 | `파이썬 반납 완료 (남은 권수: 2)` |
+  | `list` | `show()` | 등록 순서대로 `- 파이썬: 2권`, 하나도 없으면 `- 비어 있음` |
+  | `quit` | — | `종료`를 출력하고 끝 |
+
+  - `borrow`, `return`에서 등록되지 않은 책이면 `없는 책입니다: 제목`을 출력한다.
+  - `borrow`에서 남은 권수가 0이면 `대출 불가: 제목`을 출력한다.
+  - `add`에서 권수를 생략하면 **기본값 1권**이다.
+  - 입력 프롬프트: `명령: `
+starter: |
+  books = {}
+
+
+  def add_book(title, count=1):
+      pass
+
+
+  def borrow(title):
+      pass
+
+
+  def give_back(title):
+      pass
+
+
+  def show():
+      pass
+solution: |
+  books = {}
+
+
+  def add_book(title, count=1):
+      books[title] = books.get(title, 0) + count
+      print(f"{title} {count}권 추가")
+
+
+  def borrow(title):
+      if title not in books:
+          print(f"없는 책입니다: {title}")
+      elif books[title] == 0:
+          print(f"대출 불가: {title}")
+      else:
+          books[title] -= 1
+          print(f"{title} 대출 완료 (남은 권수: {books[title]})")
+
+
+  def give_back(title):
+      if title not in books:
+          print(f"없는 책입니다: {title}")
+      else:
+          books[title] += 1
+          print(f"{title} 반납 완료 (남은 권수: {books[title]})")
+
+
+  def show():
+      if len(books) == 0:
+          print("- 비어 있음")
+      for title, count in books.items():
+          print(f"- {title}: {count}권")
+
+
+  while True:
+      cmd = input("명령: ").split()
+      if cmd[0] == "quit":
+          print("종료")
+          break
+      elif cmd[0] == "add":
+          if len(cmd) == 3:
+              add_book(cmd[1], int(cmd[2]))
+          else:
+              add_book(cmd[1])
+      elif cmd[0] == "borrow":
+          borrow(cmd[1])
+      elif cmd[0] == "return":
+          give_back(cmd[1])
+      elif cmd[0] == "list":
+          show()
+alt_solutions:
+  - |
+    books = {}
+
+
+    def add_book(title, count=1):
+        if title in books:
+            books[title] += count
+        else:
+            books[title] = count
+        print(title, str(count) + "권 추가")
+
+
+    def borrow(title):
+        if title not in books:
+            print("없는 책입니다: " + title)
+            return
+        if books[title] <= 0:
+            print("대출 불가: " + title)
+            return
+        books[title] = books[title] - 1
+        print(title + " 대출 완료 (남은 권수: " + str(books[title]) + ")")
+
+
+    def give_back(title):
+        if title in books:
+            books[title] = books[title] + 1
+            print(title + " 반납 완료 (남은 권수: " + str(books[title]) + ")")
+        else:
+            print("없는 책입니다: " + title)
+
+
+    def show():
+        if not books:
+            print("- 비어 있음")
+        else:
+            for title in books:
+                print("- " + title + ": " + str(books[title]) + "권")
+
+
+    line = input("명령: ")
+    while line != "quit":
+        parts = line.split()
+        if parts[0] == "add":
+            add_book(*([parts[1]] + [int(x) for x in parts[2:]]))
+        elif parts[0] == "borrow":
+            borrow(parts[1])
+        elif parts[0] == "return":
+            give_back(parts[1])
+        else:
+            show()
+        line = input("명령: ")
+    print("종료")
+mutants:
+  - name: 남은 권수가 0이어도 빌려 줌 (음수)
+    code: |
+      books = {}
+
+
+      def add_book(title, count=1):
+          books[title] = books.get(title, 0) + count
+          print(f"{title} {count}권 추가")
+
+
+      def borrow(title):
+          if title not in books:
+              print(f"없는 책입니다: {title}")
+          else:
+              books[title] -= 1
+              print(f"{title} 대출 완료 (남은 권수: {books[title]})")
+
+
+      def give_back(title):
+          if title not in books:
+              print(f"없는 책입니다: {title}")
+          else:
+              books[title] += 1
+              print(f"{title} 반납 완료 (남은 권수: {books[title]})")
+
+
+      def show():
+          if len(books) == 0:
+              print("- 비어 있음")
+          for title, count in books.items():
+              print(f"- {title}: {count}권")
+
+
+      while True:
+          cmd = input("명령: ").split()
+          if cmd[0] == "quit":
+              print("종료")
+              break
+          elif cmd[0] == "add":
+              add_book(cmd[1], int(cmd[2]) if len(cmd) == 3 else 1)
+          elif cmd[0] == "borrow":
+              borrow(cmd[1])
+          elif cmd[0] == "return":
+              give_back(cmd[1])
+          else:
+              show()
+  - name: 이미 있는 책을 추가하면 권수를 덮어씀
+    code: |
+      books = {}
+
+
+      def add_book(title, count=1):
+          books[title] = count
+          print(f"{title} {count}권 추가")
+
+
+      def borrow(title):
+          if title not in books:
+              print(f"없는 책입니다: {title}")
+          elif books[title] == 0:
+              print(f"대출 불가: {title}")
+          else:
+              books[title] -= 1
+              print(f"{title} 대출 완료 (남은 권수: {books[title]})")
+
+
+      def give_back(title):
+          if title not in books:
+              print(f"없는 책입니다: {title}")
+          else:
+              books[title] += 1
+              print(f"{title} 반납 완료 (남은 권수: {books[title]})")
+
+
+      def show():
+          if len(books) == 0:
+              print("- 비어 있음")
+          for title, count in books.items():
+              print(f"- {title}: {count}권")
+
+
+      while True:
+          cmd = input("명령: ").split()
+          if cmd[0] == "quit":
+              print("종료")
+              break
+          elif cmd[0] == "add":
+              add_book(cmd[1], int(cmd[2]) if len(cmd) == 3 else 1)
+          elif cmd[0] == "borrow":
+              borrow(cmd[1])
+          elif cmd[0] == "return":
+              give_back(cmd[1])
+          else:
+              show()
+  - name: 없는 책을 반납하면 새로 등록
+    code: |
+      books = {}
+
+
+      def add_book(title, count=1):
+          books[title] = books.get(title, 0) + count
+          print(f"{title} {count}권 추가")
+
+
+      def borrow(title):
+          if title not in books:
+              print(f"없는 책입니다: {title}")
+          elif books[title] == 0:
+              print(f"대출 불가: {title}")
+          else:
+              books[title] -= 1
+              print(f"{title} 대출 완료 (남은 권수: {books[title]})")
+
+
+      def give_back(title):
+          books[title] = books.get(title, 0) + 1
+          print(f"{title} 반납 완료 (남은 권수: {books[title]})")
+
+
+      def show():
+          if len(books) == 0:
+              print("- 비어 있음")
+          for title, count in books.items():
+              print(f"- {title}: {count}권")
+
+
+      while True:
+          cmd = input("명령: ").split()
+          if cmd[0] == "quit":
+              print("종료")
+              break
+          elif cmd[0] == "add":
+              add_book(cmd[1], int(cmd[2]) if len(cmd) == 3 else 1)
+          elif cmd[0] == "borrow":
+              borrow(cmd[1])
+          elif cmd[0] == "return":
+              give_back(cmd[1])
+          else:
+              show()
+tests:
+  - stdin: "add 파이썬 2\nadd 자료구조\nborrow 파이썬\nborrow 자료구조\nborrow 자료구조\nlist\nquit\n"
+    public: true
+  - stdin: "list\nquit\n"
+    note: 빈 도서관
+  - stdin: "borrow 수학\nreturn 수학\nadd 수학\nadd 수학 3\nlist\nquit\n"
+    note: 없는 책, 같은 책 다시 추가
+  - stdin: "add 소설\nborrow 소설\nborrow 소설\nreturn 소설\nborrow 소설\nlist\nquit\n"
+  - stdin: "quit\n"
+hints:
+  - "딕셔너리의 값만 바꿀 때는 `global` 없이도 함수 밖의 `books`가 바뀝니다."
+  - "`add`는 입력이 2개인지 3개인지에 따라 `add_book(제목)` 또는 `add_book(제목, 권수)`로 호출합니다."
+explanation: |
+  명령마다 함수를 나누면 메인 반복문은 '어떤 함수를 부를지'만 정하면 됩니다.
+  `books[title] = books.get(title, 0) + count`는 '없으면 0에서 시작'을 한 줄로 쓴 것입니다.
+  빌릴 때는 '등록 여부 → 남은 권수' 순서로 검사해야 KeyError 없이 안내 문구를 고를 수 있습니다.

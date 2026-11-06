@@ -1,0 +1,83 @@
+id: b10-transpose-flatten-005
+title: 전치(T)와 flatten
+unit: b10
+difficulty: 2
+tags: [numpy.transpose, numpy.flatten, numpy.reshape]
+statement: |
+  정수 `r`, `c`를 한 줄에 입력받아(프롬프트 없음) 0부터 시작하는 `r × c` 배열(`np.arange` + `reshape`)을 만들고 다음을 차례로 출력하시오.
+
+  1. `원본` 다음 줄에 배열
+  2. `전치` 다음 줄에 전치 배열(`.T`)
+  3. `원본 펼치기: ` 뒤에 원본을 `flatten()`한 1차원 배열
+  4. `전치 펼치기: ` 뒤에 전치 배열을 `flatten()`한 1차원 배열
+  5. `전치 shape: (3, 2)`처럼 전치 배열의 shape
+starter: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+solution: |
+  import numpy as np
+
+  r, c = map(int, input().split())
+  arr = np.arange(r * c).reshape(r, c)
+  print("원본")
+  print(arr)
+  print("전치")
+  print(arr.T)
+  print("원본 펼치기:", arr.flatten())
+  print("전치 펼치기:", arr.T.flatten())
+  print("전치 shape:", arr.T.shape)
+alt_solutions:
+  - |
+    import numpy as np
+
+    r, c = map(int, input().split())
+    arr = np.arange(r * c).reshape(r, c)
+    t = np.transpose(arr)
+    print("원본")
+    print(arr)
+    print("전치")
+    print(t)
+    print("원본 펼치기:", arr.reshape(-1))
+    print("전치 펼치기:", t.reshape(r * c))
+    print("전치 shape:", (c, r))
+mutants:
+  - name: 전치 대신 reshape(c, r)
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      arr = np.arange(r * c).reshape(r, c)
+      t = arr.reshape(c, r)
+      print("원본")
+      print(arr)
+      print("전치")
+      print(t)
+      print("원본 펼치기:", arr.flatten())
+      print("전치 펼치기:", t.flatten())
+      print("전치 shape:", t.shape)
+  - name: 전치를 펼치면 원본과 같다고 생각
+    code: |
+      import numpy as np
+
+      r, c = map(int, input().split())
+      arr = np.arange(r * c).reshape(r, c)
+      print("원본")
+      print(arr)
+      print("전치")
+      print(arr.T)
+      print("원본 펼치기:", arr.flatten())
+      print("전치 펼치기:", arr.flatten())
+      print("전치 shape:", arr.T.shape)
+tests:
+  - stdin: "2 3\n"
+    public: true
+  - stdin: "3 4\n"
+  - stdin: "1 4\n"
+  - stdin: "4 2\n"
+hints:
+  - "`arr.T`는 행과 열을 맞바꿉니다. `(r, c)` → `(c, r)`"
+  - "`flatten()`은 **행 순서대로** 한 줄로 펼칩니다."
+explanation: |
+  전치는 `arr[i, j]`가 `arr.T[j, i]`로 가는 연산이라, 펼치면 **열 순서**로 읽은 것과 같습니다.
+  `reshape(c, r)`은 모양만 `(c, r)`로 같을 뿐 원소 배치는 원본 순서 그대로라 전치와 다릅니다.

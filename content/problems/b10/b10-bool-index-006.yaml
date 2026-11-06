@@ -1,0 +1,98 @@
+id: b10-bool-index-006
+title: 논리 인덱싱으로 점수 걸러 내기
+unit: b10
+difficulty: 2
+tags: [numpy.bool-index]
+statement: |
+  점수 여러 개를 한 줄에 입력받아(프롬프트 없음) 넘파이 배열로 만들고 다음을 출력하시오.
+
+  ```
+  80점 이상인가: [ True False  True False]
+  80점 이상: [92 85]
+  80점 이상 인원: 2
+  짝수 점수: [92 58]
+  60점 미만을 0으로: [92 74 85  0]
+  ```
+
+  - 마지막 줄은 원래 배열에서 60점 **미만**인 값을 0으로 바꾼 뒤 출력한다.
+  - 조건에 맞는 값이 없으면 `[]`가 출력된다.
+starter: |
+  import numpy as np
+
+  scores = np.array(list(map(int, input().split())))
+solution: |
+  import numpy as np
+
+  scores = np.array(list(map(int, input().split())))
+  high = scores >= 80
+  print("80점 이상인가:", high)
+  print("80점 이상:", scores[high])
+  print("80점 이상 인원:", len(scores[high]))
+  print("짝수 점수:", scores[scores % 2 == 0])
+  scores[scores < 60] = 0
+  print("60점 미만을 0으로:", scores)
+alt_solutions:
+  - |
+    import numpy as np
+
+    scores = np.array([int(x) for x in input().split()])
+    mask = scores >= 80
+    print("80점 이상인가:", mask)
+    print("80점 이상:", scores[mask])
+    print("80점 이상 인원:", mask.sum())
+    print("짝수 점수:", scores[scores % 2 == 0])
+    fixed = scores.copy()
+    fixed[fixed < 60] = 0
+    print("60점 미만을 0으로:", fixed)
+mutants:
+  - name: 80점 초과(>)로 거름
+    code: |
+      import numpy as np
+
+      scores = np.array(list(map(int, input().split())))
+      high = scores > 80
+      print("80점 이상인가:", high)
+      print("80점 이상:", scores[high])
+      print("80점 이상 인원:", len(scores[high]))
+      print("짝수 점수:", scores[scores % 2 == 0])
+      scores[scores < 60] = 0
+      print("60점 미만을 0으로:", scores)
+  - name: 60점 이하도 0으로 바꿈
+    code: |
+      import numpy as np
+
+      scores = np.array(list(map(int, input().split())))
+      high = scores >= 80
+      print("80점 이상인가:", high)
+      print("80점 이상:", scores[high])
+      print("80점 이상 인원:", len(scores[high]))
+      print("짝수 점수:", scores[scores % 2 == 0])
+      scores[scores <= 60] = 0
+      print("60점 미만을 0으로:", scores)
+  - name: 인원 대신 True/False 배열 길이를 출력
+    code: |
+      import numpy as np
+
+      scores = np.array(list(map(int, input().split())))
+      high = scores >= 80
+      print("80점 이상인가:", high)
+      print("80점 이상:", scores[high])
+      print("80점 이상 인원:", len(high))
+      print("짝수 점수:", scores[scores % 2 == 0])
+      scores[scores < 60] = 0
+      print("60점 미만을 0으로:", scores)
+tests:
+  - stdin: "92 74 85 58\n"
+    public: true
+  - stdin: "80 60 59 100 81\n"
+    note: 경계값 80, 60
+  - stdin: "10 30 55\n"
+    note: 80점 이상이 없음
+  - stdin: "99 87 93\n"
+  - stdin: "60 61 62 79 80\n"
+hints:
+  - "`scores >= 80`은 같은 크기의 True/False 배열입니다. 이것을 `scores[...]` 안에 넣으면 True인 값만 나옵니다."
+  - "`scores[scores < 60] = 0`처럼 조건으로 고른 칸에 값을 한 번에 넣을 수 있습니다."
+explanation: |
+  넘파이 배열에 조건식을 쓰면 원소마다 비교한 **불리언 배열**이 생기고, 이것을 인덱스로 쓰면 True인 원소만 골라집니다(논리 인덱싱).
+  True는 1로 계산되므로 `mask.sum()`으로도 개수를 셀 수 있습니다.
