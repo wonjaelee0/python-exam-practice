@@ -79,7 +79,7 @@ export function QuizHome({ manifest, route }) {
     <section class="hero quiz-hero">
       <div>
         <h1>이론 퀴즈</h1>
-        <p class="lead">중간고사 유형(객관식 · O/X · 단답형 · 출력 예측 · 코드 빈칸 · 서술형)으로 1~7주차 이론을 점검합니다. 출력 예측과 코드 빈칸의 정답은 시험장과 같은 Python 3.6으로 실행해 만들었습니다.</p>
+        <p class="lead">객관식 · O/X · 단답형 · 출력 예측 · 코드 빈칸 · 서술형으로 주차별 이론을 점검합니다. 출력 예측과 코드 빈칸의 정답은 시험장과 같은 Python 3.6(판다스는 pandas 1.1.5)으로 실행해 만들었습니다. 판다스 표 출력은 줄 안의 공백 개수를 따지지 않습니다.</p>
       </div>
       <div class="hero-stats">
         <div class="stat"><b>${answered} / ${allItems.length || '…'}</b><span>푼 문항</span></div>
@@ -93,6 +93,9 @@ export function QuizHome({ manifest, route }) {
       <h2>주차 <small class="muted">(여러 개 선택 가능)</small></h2>
       <div class="chip-row">
         <button type="button" class="chip ghost" onClick=${() => update({ sets: sets.map((s) => s.id) })}>전체 선택</button>
+        ${sets.some((s) => s.exam === 'final')
+          ? html`<button type="button" class="chip ghost" onClick=${() => update({ sets: sets.filter((s) => s.exam === 'final').map((s) => s.id) })}>기말 범위만</button>`
+          : null}
         <button type="button" class="chip ghost" onClick=${() => update({ sets: [] })}>모두 해제</button>
       </div>
       <div class="quiz-set-grid">

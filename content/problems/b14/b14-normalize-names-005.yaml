@@ -1,0 +1,89 @@
+id: b14-normalize-names-005
+title: 같은 지역, 다른 표기 — strip + replace(사전)
+unit: b14
+difficulty: 3
+tags: [pandas.str-strip, pandas.replace-dict, pandas.nunique, pandas.unique]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 시도 이름이 한 줄씩 입력된다. `서울특별시`, ` 서울특별시 `, `서울`처럼 같은 지역이 여러 형태로 들어 있고,
+  `강원도`는 2023년에 `강원특별자치도`로 이름이 바뀌었다. starter가 시리즈 `sido`를 만든다.
+
+  1. `정제 전 고유값: 7개`
+  2. 앞뒤 공백을 지운 뒤(`str.strip()`), 아래 사전으로 `replace` 한다(사전에 없는 값은 그대로).
+     `{'서울': '서울특별시', '부산': '부산광역시', '경기': '경기도', '강원도': '강원특별자치도'}`
+  3. `정제 후 고유값: 3개`
+  4. `print(정제한 시리즈.unique())` — 처음 나온 순서
+  5. `[개수]` 다음 줄에 정제한 값의 `value_counts()` (입력에서 개수가 같은 값은 나오지 않는다)
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  sido = pd.Series([input() for _ in range(n)])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  sido = pd.Series([input() for _ in range(n)])
+
+  sido_map = {'서울': '서울특별시', '부산': '부산광역시', '경기': '경기도', '강원도': '강원특별자치도'}
+  print(f"정제 전 고유값: {sido.nunique()}개")
+  clean = sido.str.strip().replace(sido_map)
+  print(f"정제 후 고유값: {clean.nunique()}개")
+  print(clean.unique())
+  print("[개수]")
+  print(clean.value_counts())
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    sido = pd.Series([input() for _ in range(n)])
+    m = {'서울': '서울특별시', '부산': '부산광역시', '경기': '경기도', '강원도': '강원특별자치도'}
+    print("정제 전 고유값: " + str(len(sido.unique())) + "개")
+    clean = sido.apply(lambda s: m.get(s.strip(), s.strip()))
+    print("정제 후 고유값: " + str(len(clean.unique())) + "개")
+    print(clean.unique())
+    print("[개수]")
+    print(clean.value_counts())
+mutants:
+  - name: strip을 replace 뒤에 함
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      sido = pd.Series([input() for _ in range(n)])
+      sido_map = {'서울': '서울특별시', '부산': '부산광역시', '경기': '경기도', '강원도': '강원특별자치도'}
+      print(f"정제 전 고유값: {sido.nunique()}개")
+      clean = sido.replace(sido_map).str.strip()
+      print(f"정제 후 고유값: {clean.nunique()}개")
+      print(clean.unique())
+      print("[개수]")
+      print(clean.value_counts())
+  - name: str.replace로 부분 문자열까지 바꿈
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      sido = pd.Series([input() for _ in range(n)])
+      sido_map = {'서울': '서울특별시', '부산': '부산광역시', '경기': '경기도', '강원도': '강원특별자치도'}
+      print(f"정제 전 고유값: {sido.nunique()}개")
+      clean = sido.str.strip()
+      for k in sido_map:
+          clean = clean.str.replace(k, sido_map[k])
+      print(f"정제 후 고유값: {clean.nunique()}개")
+      print(clean.unique())
+      print("[개수]")
+      print(clean.value_counts())
+tests:
+  - stdin: "9\n서울특별시\n 서울특별시 \n서울\n부산광역시\n부산\n 강원도\n서울특별시\n강원특별자치도\n부산\n"
+    public: true
+  - stdin: "3\n경기\n 경기도\n경기도 \n"
+  - stdin: "5\n대전광역시\n 대전광역시\n강원도\n강원도\n강원특별자치도 \n"
+  - stdin: "1\n제주특별자치도\n"
+  - stdin: "4\n 부산\n부산광역시\n부산광역시\n서울\n"
+    note: 공백이 붙은 약칭
+hints:
+  - "`replace(사전)`은 값 전체가 사전의 키와 **완전히 같을 때만** 바꿉니다 (부분 문자열이 아님)."
+  - "공백이 남아 있으면 `' 서울 '`은 `'서울'`과 다른 값이라 사전에 걸리지 않습니다 → strip 먼저."
+explanation: |
+  `Series.replace({옛 값: 새 값})`은 셀 값 전체를 비교해 바꾸고, `str.replace`는 문자열 안의 일부를 바꿉니다.
+  `str.replace('서울', '서울특별시')`를 쓰면 이미 `서울특별시`인 값이 `서울특별시특별시`가 되어 버립니다.

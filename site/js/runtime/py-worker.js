@@ -1,7 +1,8 @@
 // Pyodide 실행 워커 (module worker)
 //  - 계층 A: SharedArrayBuffer가 있으면 input()이 Atomics.wait로 진짜 블록되고, Stop은 interrupt buffer로 처리
 //  - 계층 B: 없으면 bridge.run_interactive가 입력 큐 소진 시 need-input으로 멈춘다(재실행 방식)
-//  - 'prepare': 코드가 import하는 NumPy 등은 실행 전에 따로 불러온다 (채점 시간 제한에 내려받는 시간이 섞이지 않게)
+//  - 'prepare': 코드가 import하는 NumPy·pandas는 실행 전에 따로 불러온다 (채점 시간 제한에 내려받는 시간이 섞이지 않게)
+//  - files: 문제에 딸린 데이터 파일(CSV 등)을 실행마다 작업 폴더에 새로 써 둔다
 
 let py = null;
 let bridge = null;
@@ -25,17 +26,20 @@ self.onmessage = async (ev) => {
       const readLine = ctrl ? () => readLineBlocking(m.runId) : () => undefined;
       const inputs = Array.isArray(m.inputs) ? JSON.stringify(m.inputs) : undefined;
       const seed = Number.isInteger(m.seed) ? m.seed : undefined;
-      const res = JSON.parse(bridge.run_interactive(m.code, emit, readLine, inputs, seed));
+      const files = m.files ? JSON.stringify(m.files) : undefined;
+      const res = JSON.parse(bridge.run_interactive(m.code, emit, readLine, inputs, seed, 1000000, files));
       self.postMessage({ kind: 'done', runId: m.runId, ...res });
     } else if (m.kind === 'grade-one') {
       if (interrupt) interrupt[0] = 0;
-      const result = JSON.parse(bridge.grade_one(m.code, m.stdin ?? '', m.expected ?? ''));
+      const files = m.files ? JSON.stringify(m.files) : undefined;
+      const result = JSON.parse(bridge.grade_one(m.code, m.stdin ?? '', m.expected ?? '', files));
       self.postMessage({ kind: 'graded', runId: m.runId, result });
     } else if (m.kind === 'prepare') {
       // import하는 패키지(NumPy 등)를 같은 출처의 wheel에서 미리 불러온다 (이미 불러왔으면 바로 끝난다)
       let error;
       try {
         await py.loadPackagesFromImports(m.code, { messageCallback: () => {}, errorCallback: () => {} });
+        bridge.warm(m.code); // import해 두고 elice(pandas 1.x) 출력 맞춤 적용 — 채점 시간에 import가 섞이지 않게
       } catch (e) {
         error = String((e && e.message) || e);
       }
@@ -44,7 +48,8 @@ self.onmessage = async (ev) => {
       self.postMessage({ kind: 'checked', runId: m.runId, warnings: JSON.parse(bridge.check(m.code)) });
     } else if (m.kind === 'trace') {
       if (interrupt) interrupt[0] = 0;
-      const result = JSON.parse(bridge.trace_run(m.code, m.stdin ?? '', m.maxSteps ?? 1000));
+      const files = m.files ? JSON.stringify(m.files) : undefined;
+      const result = JSON.parse(bridge.trace_run(m.code, m.stdin ?? '', m.maxSteps ?? 1000, undefined, files));
       self.postMessage({ kind: 'traced', runId: m.runId, result });
     } else if (m.kind === 'repl') {
       if (interrupt) interrupt[0] = 0;

@@ -1,0 +1,97 @@
+id: b14-loc-assign-008
+title: loc + 조건으로 범주 열 만들기 (지역유형)
+unit: b14
+difficulty: 3
+tags: [pandas.loc-assign, pandas.isin, pandas.str-endswith, pandas.value_counts]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `시도 시군구`가 입력된다. `지역유형` 열을 다음 순서로 만든다.
+
+  1. 모든 행을 `시`로 채운 열을 만든다.
+  2. 시도가 특별시·광역시 목록 `metro`에 있고(`isin`) 시군구 이름이 `구`로 끝나면(`str.endswith`) `자치구`로 바꾼다 — `loc[조건, '지역유형'] = '자치구'`
+  3. 시군구 이름이 `군`으로 끝나면 `군`으로 바꾼다 (광역시 안의 군도 군).
+
+  `print(df)` 후 `[지역유형별 개수]` 다음 줄에 `value_counts().sort_index()`를 출력하시오.
+starter: |
+  import pandas as pd
+
+  metro = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시']
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['시도', '시군구'])
+solution: |
+  import pandas as pd
+
+  metro = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시']
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['시도', '시군구'])
+
+  df['지역유형'] = '시'
+  df.loc[df['시도'].isin(metro) & df['시군구'].str.endswith('구'), '지역유형'] = '자치구'
+  df.loc[df['시군구'].str.endswith('군'), '지역유형'] = '군'
+  print(df)
+  print("[지역유형별 개수]")
+  print(df['지역유형'].value_counts().sort_index())
+alt_solutions:
+  - |
+    import pandas as pd
+
+    metro = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시']
+    n = int(input())
+    rows = [input().split() for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['시도', '시군구'])
+
+
+    def kind(row):
+        if row['시군구'].endswith('군'):
+            return '군'
+        if row['시도'] in metro and row['시군구'].endswith('구'):
+            return '자치구'
+        return '시'
+
+
+    df['지역유형'] = df.apply(kind, axis=1)
+    print(df)
+    print("[지역유형별 개수]")
+    print(df['지역유형'].value_counts().sort_index())
+mutants:
+  - name: 군 조건을 먼저 적용 (자치구가 덮어씀 없음 — 순서만 바뀜)
+    code: |
+      import pandas as pd
+
+      metro = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시']
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['시도', '시군구'])
+      df['지역유형'] = '시'
+      df.loc[df['시군구'].str.endswith('군'), '지역유형'] = '군'
+      df.loc[df['시도'].isin(metro), '지역유형'] = '자치구'
+      print(df)
+      print("[지역유형별 개수]")
+      print(df['지역유형'].value_counts().sort_index())
+  - name: 광역시 조건 없이 '구'로 끝나면 자치구
+    code: |
+      import pandas as pd
+
+      metro = ['서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시']
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['시도', '시군구'])
+      df['지역유형'] = '시'
+      df.loc[df['시군구'].str.endswith('구'), '지역유형'] = '자치구'
+      df.loc[df['시군구'].str.endswith('군'), '지역유형'] = '군'
+      print(df)
+      print("[지역유형별 개수]")
+      print(df['지역유형'].value_counts().sort_index())
+tests:
+  - stdin: "5\n서울특별시 종로구\n부산광역시 기장군\n경기도 수원시\n경기도 수원시장안구\n전라남도 완도군\n"
+    public: true
+    note: 일반시 안의 구(수원시장안구)는 자치구가 아님
+  - stdin: "3\n대구광역시 중구\n대구광역시 달성군\n세종특별자치시 세종시\n"
+  - stdin: "4\n인천광역시 강화군\n인천광역시 미추홀구\n경상북도 울릉군\n충청북도 청주시상당구\n"
+  - stdin: "2\n제주특별자치도 제주시\n울산광역시 울주군\n"
+hints:
+  - "`df.loc[조건, '열'] = 값` — 조건이 True인 행의 그 열만 바꿉니다."
+  - "덮어쓰기 순서가 중요합니다: '군' 조건을 마지막에 적용하면 광역시 안의 군도 군이 됩니다."
+explanation: |
+  기본값으로 채운 뒤 조건마다 `loc`로 덮어쓰는 방식은 범주를 나누는 가장 흔한 패턴입니다. 뒤에 적용한 조건이 앞의 결과를 덮으므로 적용 순서를 문제 조건에 맞춰야 합니다.

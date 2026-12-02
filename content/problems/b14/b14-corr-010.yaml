@@ -1,0 +1,107 @@
+id: b14-corr-010
+title: 상관계수 표 (corr)
+unit: b14
+difficulty: 3
+tags: [pandas.corr, pandas.groupby, pandas.round, pandas.new-column]
+files:
+  checkup.csv: |
+    시도,시군구,생애주기,대상자수,수검자수,수검률
+    서울특별시,강남구,청년층,52000,33800,65.0
+    서울특별시,강남구,노년층,18000,12100,67.2
+    서울특별시,노원구,청년층,41000,30300,73.9
+    서울특별시,노원구,노년층,21000,15600,74.3
+    경상북도,울릉군,청년층,900,640,71.1
+    경상북도,울릉군,노년층,1400,770,55.0
+    경상북도,포항시,청년층,38000,29100,76.6
+    경상북도,포항시,노년층,26000,19800,76.2
+    전라남도,완도군,청년층,3100,2350,75.8
+    전라남도,완도군,노년층,6900,4300,62.3
+    전라남도,여수시,청년층,22000,17000,77.3
+    전라남도,여수시,노년층,15000,11300,75.3
+statement: |
+  `checkup.csv`를 읽은 `df`가 있다. 시군구별로 대상자수·수검자수를 합친 표 `sgg`를 만들고 다음 열을 추가한다.
+
+  - `수검률` = 수검자수 합 ÷ 대상자수 합 × 100
+  - `노년층비율` = 그 시군구의 **노년층 대상자수** ÷ 전체 대상자수 × 100
+
+  입력으로 열 이름 두 개가 주어지면(예: `노년층비율 수검률`)
+
+  1. `sgg[['대상자수', '노년층비율', '수검률']].corr().round(2)` 출력
+  2. `노년층비율-수검률 상관계수: -0.45 (음의 상관)` — 입력한 두 열의 상관계수(소수 둘째 자리)와, 0보다 크면 `양의 상관`, 작으면 `음의 상관`
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('checkup.csv')
+  a, b = input().split()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('checkup.csv')
+  a, b = input().split()
+
+  sgg = df.groupby('시군구')[['대상자수', '수검자수']].sum()
+  sgg['수검률'] = sgg['수검자수'] / sgg['대상자수'] * 100
+  old = df[df['생애주기'] == '노년층'].groupby('시군구')['대상자수'].sum()
+  sgg['노년층비율'] = old / sgg['대상자수'] * 100
+  corr = sgg[['대상자수', '노년층비율', '수검률']].corr()
+  print(corr.round(2))
+  r = corr.loc[a, b]
+  kind = '양의 상관' if r > 0 else '음의 상관'
+  print(f"{a}-{b} 상관계수: {r:.2f} ({kind})")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('checkup.csv')
+    a, b = input().split()
+    sgg = df.groupby('시군구').sum(numeric_only=True)[['대상자수', '수검자수']]
+    sgg['수검률'] = sgg['수검자수'] / sgg['대상자수'] * 100
+    old = df.loc[df['생애주기'] == '노년층'].set_index('시군구')['대상자수']
+    sgg['노년층비율'] = old / sgg['대상자수'] * 100
+    r = sgg[a].corr(sgg[b])
+    print(sgg[['대상자수', '노년층비율', '수검률']].corr().round(2))
+    print("%s-%s 상관계수: %.2f (%s)" % (a, b, r, '양의 상관' if r > 0 else '음의 상관'))
+mutants:
+  - name: 노년층비율 분모를 노년층 대상자로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('checkup.csv')
+      a, b = input().split()
+      sgg = df.groupby('시군구')[['대상자수', '수검자수']].sum()
+      sgg['수검률'] = sgg['수검자수'] / sgg['대상자수'] * 100
+      old = df[df['생애주기'] == '노년층'].groupby('시군구')['대상자수'].sum()
+      young = df[df['생애주기'] == '청년층'].groupby('시군구')['대상자수'].sum()
+      sgg['노년층비율'] = old / young * 100
+      corr = sgg[['대상자수', '노년층비율', '수검률']].corr()
+      print(corr.round(2))
+      r = corr.loc[a, b]
+      kind = '양의 상관' if r > 0 else '음의 상관'
+      print(f"{a}-{b} 상관계수: {r:.2f} ({kind})")
+  - name: 수검률을 행별 평균으로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('checkup.csv')
+      a, b = input().split()
+      sgg = df.groupby('시군구')[['대상자수', '수검자수']].sum()
+      sgg['수검률'] = df.groupby('시군구')['수검률'].mean()
+      old = df[df['생애주기'] == '노년층'].groupby('시군구')['대상자수'].sum()
+      sgg['노년층비율'] = old / sgg['대상자수'] * 100
+      corr = sgg[['대상자수', '노년층비율', '수검률']].corr()
+      print(corr.round(2))
+      r = corr.loc[a, b]
+      kind = '양의 상관' if r > 0 else '음의 상관'
+      print(f"{a}-{b} 상관계수: {r:.2f} ({kind})")
+tests:
+  - stdin: "노년층비율 수검률\n"
+    public: true
+  - stdin: "대상자수 수검률\n"
+  - stdin: "대상자수 노년층비율\n"
+  - stdin: "수검률 노년층비율\n"
+hints:
+  - "시리즈끼리 나누면 인덱스(시군구)가 같은 행끼리 계산됩니다."
+  - "`df.corr()`는 열 사이의 상관계수 표, 한 칸은 `corr.loc['열1', '열2']`"
+explanation: |
+  상관계수는 -1~1 사이로, 1에 가까우면 함께 커지고 -1에 가까우면 반대로 움직입니다. 대각선은 자기 자신과의 상관이라 1입니다.
+  상관관계는 '함께 움직이는 경향'일 뿐 원인과 결과를 뜻하지 않습니다.

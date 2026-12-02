@@ -1,0 +1,109 @@
+id: b12-debug-inplace-014
+title: "[디버깅] 열을 지웠더니 None이 됐다"
+unit: b12
+difficulty: 2
+format: debug
+tags: [pandas.drop, pandas.inplace, pandas.fillna, pandas.reset_index]
+statement: |
+  아래 코드는 정수 `k`를 입력받아
+
+  1. `메모` 열을 지우고,
+  2. `점수`가 없는 학생은 `k`점으로 채운 다음,
+  3. 점수 `k` 미만인 학생을 지우고 번호를 0부터 다시 매겨 출력하려 했다.
+
+  그런데 실행하면 `AttributeError: 'NoneType' object has no attribute ...`가 나고, 고쳐도 원하는 결과가 나오지 않는 곳이 더 있다.
+  코드를 고쳐 결과 표를 출력한 뒤 `남은 학생: 4명`을 출력하시오.
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '이름': ['가람', '나래', '다온', '라희', '마루'],
+      '점수': [72, np.nan, 55, 90, np.nan],
+      '메모': ['', '결석', '', '', '전학']
+  })
+  k = int(input())
+
+  df = df.drop(columns='메모', inplace=True)
+  df['점수'].fillna(k)
+  df = df[df['점수'] >= k].reset_index()
+  print(df)
+  print(f"남은 학생: {len(df)}명")
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '이름': ['가람', '나래', '다온', '라희', '마루'],
+      '점수': [72, np.nan, 55, 90, np.nan],
+      '메모': ['', '결석', '', '', '전학']
+  })
+  k = int(input())
+
+  df = df.drop(columns='메모')
+  df['점수'] = df['점수'].fillna(k)
+  df = df[df['점수'] >= k].reset_index(drop=True)
+  print(df)
+  print(f"남은 학생: {len(df)}명")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.DataFrame({
+        '이름': ['가람', '나래', '다온', '라희', '마루'],
+        '점수': [72, np.nan, 55, 90, np.nan],
+        '메모': ['', '결석', '', '', '전학']
+    })
+    k = int(input())
+    df.drop(columns='메모', inplace=True)
+    df = df.fillna({'점수': k})
+    df = df.loc[df['점수'] >= k]
+    df = df.reset_index(drop=True)
+    print(df)
+    print("남은 학생: " + str(len(df)) + "명")
+mutants:
+  - name: fillna 결과를 다시 넣지 않음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.DataFrame({
+          '이름': ['가람', '나래', '다온', '라희', '마루'],
+          '점수': [72, np.nan, 55, 90, np.nan],
+          '메모': ['', '결석', '', '', '전학']
+      })
+      k = int(input())
+      df = df.drop(columns='메모')
+      df['점수'].fillna(k)
+      df = df[df['점수'] >= k].reset_index(drop=True)
+      print(df)
+      print(f"남은 학생: {len(df)}명")
+  - name: reset_index에 drop=True를 빼먹음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.DataFrame({
+          '이름': ['가람', '나래', '다온', '라희', '마루'],
+          '점수': [72, np.nan, 55, 90, np.nan],
+          '메모': ['', '결석', '', '', '전학']
+      })
+      k = int(input())
+      df = df.drop(columns='메모')
+      df['점수'] = df['점수'].fillna(k)
+      df = df[df['점수'] >= k].reset_index()
+      print(df)
+      print(f"남은 학생: {len(df)}명")
+tests:
+  - stdin: "60\n"
+    public: true
+  - stdin: "0\n"
+  - stdin: "95\n"
+  - stdin: "72\n"
+hints:
+  - "`inplace=True`는 원본을 바꾸고 `None`을 돌려줍니다 → `df = ...`로 받으면 df가 None이 됩니다."
+  - "`fillna`는 새 시리즈를 돌려줄 뿐이라 다시 열에 할당해야 합니다."
+explanation: |
+  판다스 메서드는 대부분 원본을 바꾸지 않고 결과를 **돌려줍니다**. 그래서 `df = df.drop(...)`, `df['점수'] = df['점수'].fillna(k)`처럼 다시 받아야 합니다.
+  `inplace=True`를 쓸 거라면 할당하지 말아야 합니다. 번호를 0부터 다시 매기면서 옛 번호 열을 남기지 않으려면 `reset_index(drop=True)`입니다.

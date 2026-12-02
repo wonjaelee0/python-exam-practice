@@ -1,0 +1,96 @@
+id: b12-dropna-002
+title: dropna의 how·subset·thresh
+unit: b12
+difficulty: 2
+tags: [pandas.dropna, pandas.thresh, pandas.subset]
+files:
+  members.csv: |
+    이름,나이,점수,등급
+    Kim,25,88,A
+    Lee,,92,
+    Park,31,,B
+    Choi,,,
+    Jung,28,79,C
+    ,,,
+statement: |
+  `members.csv`를 읽은 데이터프레임 `df`가 있다(빈 칸은 자동으로 `NaN`). 정수 `k`(1~4)가 입력된다.
+  다음 네 결과를 제목 줄과 함께 출력하시오.
+
+  1. `[how=any]` — 결측치가 하나라도 있는 행 삭제
+  2. `[how=all]` — 모든 값이 결측치인 행만 삭제
+  3. `[subset=점수]` — `점수`가 빠진 행 삭제
+  4. `[thresh=k]` — 결측치가 아닌 값이 **k개 이상**인 행만 유지 (제목의 k는 입력값으로)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('members.csv')
+  k = int(input())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('members.csv')
+  k = int(input())
+
+  print("[how=any]")
+  print(df.dropna())
+  print("[how=all]")
+  print(df.dropna(how='all'))
+  print("[subset=점수]")
+  print(df.dropna(subset=['점수']))
+  print(f"[thresh={k}]")
+  print(df.dropna(thresh=k))
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('members.csv')
+    k = int(input())
+    print("[how=any]")
+    print(df[df.notna().all(axis=1)])
+    print("[how=all]")
+    print(df[df.notna().any(axis=1)])
+    print("[subset=점수]")
+    print(df[df['점수'].notna()])
+    print("[thresh=" + str(k) + "]")
+    print(df[df.notna().sum(axis=1) >= k])
+mutants:
+  - name: thresh를 결측치 개수로 착각
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('members.csv')
+      k = int(input())
+      print("[how=any]")
+      print(df.dropna())
+      print("[how=all]")
+      print(df.dropna(how='all'))
+      print("[subset=점수]")
+      print(df.dropna(subset=['점수']))
+      print(f"[thresh={k}]")
+      print(df[df.isna().sum(axis=1) <= k])
+  - name: how=all 대신 axis=1
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('members.csv')
+      k = int(input())
+      print("[how=any]")
+      print(df.dropna())
+      print("[how=all]")
+      print(df.dropna(axis=1))
+      print("[subset=점수]")
+      print(df.dropna(subset=['점수']))
+      print(f"[thresh={k}]")
+      print(df.dropna(thresh=k))
+tests:
+  - stdin: "3\n"
+    public: true
+  - stdin: "1\n"
+  - stdin: "4\n"
+  - stdin: "2\n"
+hints:
+  - "`how='any'`가 기본값입니다."
+  - "`thresh=3`은 '값이 있는 칸이 3개 이상인 행만 남긴다'는 뜻입니다."
+explanation: |
+  `dropna()`는 원본을 바꾸지 않고 새 데이터프레임을 돌려줍니다. 인덱스 번호가 그대로 남아 어떤 행이 지워졌는지 알 수 있습니다.
+  숫자 열에 결측치가 섞이면 정수 열도 실수(`25.0`)로 바뀐다는 점도 확인하세요.

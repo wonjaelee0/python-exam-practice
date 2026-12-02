@@ -1,0 +1,111 @@
+id: pdlab-w13-01-salary
+title: "[13주차 오늘의 문제] 급여 정렬·부서별 평균·인원"
+unit: pdlab
+difficulty: 2
+tags: [lab.w13, pandas.sort_values, pandas.groupby, pandas.mean, pandas.count]
+statement: |
+  > 13주차 '오늘의 문제'(직원 자료 정렬·그룹화)와 같은 유형입니다.
+
+  첫 줄에 `n`, 다음 `n`줄에 `이름 부서 급여`가 입력된다(급여는 모두 다르다). starter가 `employees`를 만든다.
+
+  1. `[급여 내림차순]` — `Salary` 기준 내림차순 정렬 결과
+  2. `[부서별 평균 급여]` — 부서별 평균 급여를 `round(1)`
+  3. `[부서별 직원 수]` — 부서별 `Name` 개수
+  4. `최고 평균 부서: Sales` — 평균 급여가 가장 높은 부서 (같으면 부서 이름 알파벳 순으로 앞)
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, dept, salary = input().split()
+      rows.append([name, dept, int(salary)])
+  employees = pd.DataFrame(rows, columns=['Name', 'Department', 'Salary'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, dept, salary = input().split()
+      rows.append([name, dept, int(salary)])
+  employees = pd.DataFrame(rows, columns=['Name', 'Department', 'Salary'])
+
+  print("[급여 내림차순]")
+  print(employees.sort_values('Salary', ascending=False))
+  avg = employees.groupby('Department')['Salary'].mean().round(1)
+  print("[부서별 평균 급여]")
+  print(avg)
+  print("[부서별 직원 수]")
+  print(employees.groupby('Department')['Name'].count())
+  print(f"최고 평균 부서: {avg.idxmax()}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        name, dept, salary = input().split()
+        rows.append([name, dept, int(salary)])
+    employees = pd.DataFrame(rows, columns=['Name', 'Department', 'Salary'])
+    print("[급여 내림차순]")
+    print(employees.sort_values(by=['Salary'], ascending=[False]))
+    g = employees.groupby('Department')
+    avg = g['Salary'].mean().round(1)
+    print("[부서별 평균 급여]")
+    print(avg)
+    print("[부서별 직원 수]")
+    print(g['Name'].count())
+    best = avg[avg == avg.max()].index[0]
+    print("최고 평균 부서:", best)
+mutants:
+  - name: 직원 수에 sum 사용 (문자열 이어 붙이기)
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, dept, salary = input().split()
+          rows.append([name, dept, int(salary)])
+      employees = pd.DataFrame(rows, columns=['Name', 'Department', 'Salary'])
+      print("[급여 내림차순]")
+      print(employees.sort_values('Salary', ascending=False))
+      avg = employees.groupby('Department')['Salary'].mean().round(1)
+      print("[부서별 평균 급여]")
+      print(avg)
+      print("[부서별 직원 수]")
+      print(employees.groupby('Department')['Name'].sum())
+      print(f"최고 평균 부서: {avg.idxmax()}")
+  - name: 최고 '합계' 부서를 출력
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, dept, salary = input().split()
+          rows.append([name, dept, int(salary)])
+      employees = pd.DataFrame(rows, columns=['Name', 'Department', 'Salary'])
+      print("[급여 내림차순]")
+      print(employees.sort_values('Salary', ascending=False))
+      avg = employees.groupby('Department')['Salary'].mean().round(1)
+      print("[부서별 평균 급여]")
+      print(avg)
+      print("[부서별 직원 수]")
+      print(employees.groupby('Department')['Name'].count())
+      print(f"최고 평균 부서: {employees.groupby('Department')['Salary'].sum().idxmax()}")
+tests:
+  - stdin: "5\nKim Sales 4200\nLee HR 3900\nPark Sales 4800\nChoi HR 4100\nJung IT 4500\n"
+    public: true
+  - stdin: "1\nSolo IT 5000\n"
+  - stdin: "6\nA HR 3000\nB HR 3100\nC HR 3200\nD IT 9000\nE Ops 4000\nF Ops 4500\n"
+    note: 인원이 많은 부서와 평균이 높은 부서가 다름
+  - stdin: "4\nW Ops 5000\nX Dev 4100\nY Dev 5900\nZ Ops 4999\n"
+hints:
+  - "`sort_values('Salary', ascending=False)`"
+  - "`groupby('Department')['Salary'].mean()`, 개수는 `['Name'].count()`"
+explanation: |
+  `count()`는 결측치가 아닌 값의 개수, `size()`는 행 수입니다. 이 데이터에는 결측치가 없어 둘의 결과가 같습니다.
+  `idxmax()`는 가장 큰 값의 인덱스(첫 번째)를 돌려줍니다. groupby 결과의 인덱스는 정렬되어 있으므로 동점이면 알파벳 순으로 앞인 부서가 나옵니다.

@@ -1,0 +1,106 @@
+id: b14-outlier-003
+title: 말이 안 되는 값(이상치) 걸러내기
+unit: b14
+difficulty: 3
+tags: [pandas.describe, pandas.boolean-index, pandas.and-or-not, pandas.shape]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `시군구 대상자수 수검자수`(정수)가 입력된다. 입력 오류로
+
+  - 대상자수가 0 이하이거나,
+  - 수검자수가 대상자수보다 많은(수검률이 100%를 넘는)
+
+  행이 섞여 있다. starter가 만든 `df`에서
+
+  1. `필터링 전: (6, 3)`
+  2. 정상 범위(대상자수 **> 0** 이고 수검자수 **≤** 대상자수)인 행만 남긴 뒤 `필터링 후: (4, 3)`
+  3. `[제거된 시군구] ['B구', 'D군']` — 걸러진 행의 시군구 (원래 순서)
+  4. 남은 표의 `[['대상자수', '수검자수']].describe()`의 `min`·`max` 두 행만 출력 (`.loc[['min', 'max']]`)
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b = input().split()
+      rows.append([name, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b = input().split()
+      rows.append([name, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+
+  print(f"필터링 전: {df.shape}")
+  ok = (df['대상자수'] > 0) & (df['수검자수'] <= df['대상자수'])
+  clean = df[ok]
+  print(f"필터링 후: {clean.shape}")
+  print(f"[제거된 시군구] {df.loc[~ok, '시군구'].tolist()}")
+  print(clean[['대상자수', '수검자수']].describe().loc[['min', 'max']])
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        name, a, b = input().split()
+        rows.append([name, int(a), int(b)])
+    df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+    print("필터링 전:", df.shape)
+    bad = (df['대상자수'] <= 0) | (df['수검자수'] > df['대상자수'])
+    clean = df[~bad]
+    print("필터링 후:", clean.shape)
+    print("[제거된 시군구]", list(df[bad]['시군구']))
+    d = clean[['대상자수', '수검자수']].describe()
+    print(d.loc[['min', 'max'], :])
+mutants:
+  - name: 대상자수 0을 정상으로 둠 (>= 0)
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, a, b = input().split()
+          rows.append([name, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+      print(f"필터링 전: {df.shape}")
+      ok = (df['대상자수'] >= 0) & (df['수검자수'] <= df['대상자수'])
+      clean = df[ok]
+      print(f"필터링 후: {clean.shape}")
+      print(f"[제거된 시군구] {df.loc[~ok, '시군구'].tolist()}")
+      print(clean[['대상자수', '수검자수']].describe().loc[['min', 'max']])
+  - name: 수검자 = 대상자인 행까지 제거 (<)
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, a, b = input().split()
+          rows.append([name, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+      print(f"필터링 전: {df.shape}")
+      ok = (df['대상자수'] > 0) & (df['수검자수'] < df['대상자수'])
+      clean = df[ok]
+      print(f"필터링 후: {clean.shape}")
+      print(f"[제거된 시군구] {df.loc[~ok, '시군구'].tolist()}")
+      print(clean[['대상자수', '수검자수']].describe().loc[['min', 'max']])
+tests:
+  - stdin: "6\nA시 1200 900\nB구 -50 10\nC군 300 300\nD군 200 260\nE구 5000 3900\nF시 1 0\n"
+    public: true
+  - stdin: "3\n가 10 5\n나 20 20\n다 30 1\n"
+    note: 모두 정상 (같은 값 포함)
+  - stdin: "4\n가 0 0\n나 100 101\n다 50 49\n라 70 7\n"
+    note: 대상자수 0
+  - stdin: "5\nP 9 9\nQ -1 -1\nR 400 399\nS 400 401\nT 12 3\n"
+hints:
+  - "두 조건을 `&`로: `(df['대상자수'] > 0) & (df['수검자수'] <= df['대상자수'])`"
+  - "열끼리도 같은 행끼리 비교됩니다 (`df['수검자수'] <= df['대상자수']`)."
+explanation: |
+  `describe()`로 최솟값·최댓값을 보면 음수 인원이나 100% 넘는 비율 같은 이상치가 드러납니다. 정상 범위 조건을 만든 뒤 `df[조건]`으로 남기고,
+  `~조건`으로 지워진 행을 확인하는 습관을 들이세요.

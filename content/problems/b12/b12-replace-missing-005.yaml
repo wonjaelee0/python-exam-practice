@@ -1,0 +1,100 @@
+id: b12-replace-missing-005
+title: "'-', '?'처럼 숨은 결측치 찾기"
+unit: b12
+difficulty: 3
+tags: [pandas.replace, pandas.isna, pandas.astype, numpy.nan]
+files:
+  income.csv: |
+    이름,나이,소득
+    가람,23,3000
+    나래,NA,2500
+    다온,19,?
+    라희,,2000
+    마루,25,N/A
+    바다,-,4100
+    사랑,34,-
+statement: |
+  `income.csv`를 `pd.read_csv('income.csv')`로 읽었다. 빈 칸·`NA`·`N/A`는 판다스가 자동으로 결측치로 읽지만 `-`, `?`는 그냥 문자열로 남는다.
+  한 줄에 열 이름(`나이` 또는 `소득`)과 기준값(정수)이 입력되면 다음을 출력하시오.
+
+  1. `처리 전 결측치: 3` — 읽은 그대로의 전체 결측치 수
+  2. `-`와 `?`를 `np.nan`으로 바꾼(`replace`) 뒤 `처리 후 결측치: 6`
+  3. 바꾼 표의 입력한 열을 실수로 바꿔(`astype(float)`) `나이 평균: 25.25` (소수 둘째 자리, 결측치 제외)
+  4. `기준 이상: 2명` — 그 열 값이 기준값 이상인 사람 수 (결측치는 세지 않음)
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('income.csv')
+  col, t = input().split()
+  t = int(t)
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('income.csv')
+  col, t = input().split()
+  t = int(t)
+
+  print(f"처리 전 결측치: {df.isna().sum().sum()}")
+  clean = df.replace(['-', '?'], np.nan)
+  print(f"처리 후 결측치: {clean.isna().sum().sum()}")
+  values = clean[col].astype(float)
+  print(f"{col} 평균: {values.mean():.2f}")
+  print(f"기준 이상: {(values >= t).sum()}명")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv('income.csv')
+    col, t = input().split()
+    t = int(t)
+    print("처리 전 결측치:", df.isnull().sum().sum())
+    clean = df.replace('-', np.nan).replace('?', np.nan)
+    print("처리 후 결측치:", clean.isnull().sum().sum())
+    v = clean[col].astype(float)
+    print("%s 평균: %.2f" % (col, v.mean()))
+    print("기준 이상: " + str(len(v[v >= t])) + "명")
+mutants:
+  - name: "'?'를 빼먹음"
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('income.csv')
+      col, t = input().split()
+      t = int(t)
+      print(f"처리 전 결측치: {df.isna().sum().sum()}")
+      clean = df.replace('-', np.nan)
+      print(f"처리 후 결측치: {clean.isna().sum().sum()}")
+      values = pd.to_numeric(clean[col], errors='coerce')
+      print(f"{col} 평균: {values.mean():.2f}")
+      print(f"기준 이상: {(values >= t).sum()}명")
+  - name: 결측치를 0으로 바꿔 평균
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('income.csv')
+      col, t = input().split()
+      t = int(t)
+      print(f"처리 전 결측치: {df.isna().sum().sum()}")
+      clean = df.replace(['-', '?'], np.nan)
+      print(f"처리 후 결측치: {clean.isna().sum().sum()}")
+      values = clean[col].astype(float).fillna(0)
+      print(f"{col} 평균: {values.mean():.2f}")
+      print(f"기준 이상: {(values >= t).sum()}명")
+tests:
+  - stdin: "나이 24\n"
+    public: true
+  - stdin: "소득 2500\n"
+  - stdin: "나이 0\n"
+    note: 결측치는 기준 비교에서 빠진다
+  - stdin: "소득 5000\n"
+hints:
+  - "`df.replace(['-', '?'], np.nan)` — 리스트 안의 값을 모두 NaN으로 바꿉니다."
+  - "`-`가 섞인 열은 문자열(object) 열이라 바로 평균을 낼 수 없습니다 → `astype(float)`."
+explanation: |
+  공공데이터에는 `-`, `?`, `.` 같은 기호가 결측치 뜻으로 들어 있는 경우가 많습니다. 판다스는 이를 결측치로 모르므로 직접 `np.nan`으로 통일해야 합니다.
+  이렇게 바꾼 뒤에야 숫자로 변환하고 평균(결측치 제외)을 구할 수 있습니다.

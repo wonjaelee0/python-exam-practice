@@ -1,0 +1,71 @@
+id: b11-describe-012
+title: describe로 한눈에 보는 통계
+unit: b11
+difficulty: 2
+tags: [pandas.describe, pandas.column-select, pandas.max-min]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`가 있다. 한 줄에 과목 이름들이 공백으로 구분되어 입력된다(1~3개).
+
+  1. 입력한 과목 열만 골라 `describe()` 결과를 출력한다.
+  2. 이어서 과목마다(입력 순서대로) `국어: 최고 95, 최저 60, 범위 35` 한 줄씩 출력한다.
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cols = input().split()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cols = input().split()
+
+  print(df[cols].describe())
+  for c in cols:
+      hi = df[c].max()
+      lo = df[c].min()
+      print(f"{c}: 최고 {hi}, 최저 {lo}, 범위 {hi - lo}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    cols = input().split()
+    d = df[cols].describe()
+    print(d)
+    for c in cols:
+        print("%s: 최고 %d, 최저 %d, 범위 %d" % (c, d.loc['max', c], d.loc['min', c], d.loc['max', c] - d.loc['min', c]))
+mutants:
+  - name: 전체 열의 describe
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      cols = input().split()
+      print(df.describe())
+      for c in cols:
+          hi = df[c].max()
+          lo = df[c].min()
+          print(f"{c}: 최고 {hi}, 최저 {lo}, 범위 {hi - lo}")
+tests:
+  - stdin: "국어 수학\n"
+    public: true
+  - stdin: "영어\n"
+  - stdin: "수학 영어 국어\n"
+  - stdin: "국어 영어 수학\n"
+hints:
+  - "여러 열은 `df[['국어', '수학']]`처럼 리스트로 고릅니다. 입력을 `split()`한 결과가 이미 리스트입니다."
+  - "`describe()`는 count·mean·std·min·25%·50%·75%·max를 보여 줍니다."
+explanation: |
+  `describe()`는 수치형 열의 요약 통계를 표로 보여 줍니다. 25%·50%·75%는 사분위수이고 50%가 중앙값입니다.
+  열 목록 순서대로 결과 열이 배치되므로 입력 순서가 그대로 표에 반영됩니다.

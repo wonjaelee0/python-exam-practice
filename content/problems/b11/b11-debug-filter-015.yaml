@@ -1,0 +1,105 @@
+id: b11-debug-filter-015
+title: "[디버깅] 조건 필터가 오류를 낸다"
+unit: b11
+difficulty: 3
+format: debug
+tags: [pandas.boolean-index, pandas.and-or-not, pandas.column-select]
+statement: |
+  아래 코드는 **나이가 `a` 이상이고 도시가 `c`인 회원의 이름과 포인트**를 출력하려 했지만 오류가 난다. 첫 줄에 `a`, 둘째 줄에 `c`가 입력된다.
+  코드를 고쳐 다음처럼 출력하시오.
+
+  1. 조건에 맞는 회원의 `이름`·`포인트` 열 (데이터프레임 그대로 `print`)
+  2. `포인트 합계: 3100`
+
+  조건에 맞는 회원이 없어도 1번은 빈 데이터프레임을 그대로 출력하고, 합계는 0이다.
+starter: |
+  import pandas as pd
+
+  members = pd.DataFrame({
+      '이름': ['하준', '서윤', '지민', '도현', '유나', '시아'],
+      '나이': [23, 31, 27, 35, 19, 42],
+      '도시': ['서울', '부산', '서울', '서울', '부산', '대구'],
+      '포인트': [1200, 3400, 800, 2300, 500, 4100]
+  })
+  a = int(input())
+  c = input()
+
+  result = members[members['나이'] >= a and members['도시'] == c]
+  print(result['이름', '포인트'])
+  print("포인트 합계:", result['포인트'].sum)
+solution: |
+  import pandas as pd
+
+  members = pd.DataFrame({
+      '이름': ['하준', '서윤', '지민', '도현', '유나', '시아'],
+      '나이': [23, 31, 27, 35, 19, 42],
+      '도시': ['서울', '부산', '서울', '서울', '부산', '대구'],
+      '포인트': [1200, 3400, 800, 2300, 500, 4100]
+  })
+  a = int(input())
+  c = input()
+
+  result = members[(members['나이'] >= a) & (members['도시'] == c)]
+  print(result[['이름', '포인트']])
+  print("포인트 합계:", result['포인트'].sum())
+alt_solutions:
+  - |
+    import pandas as pd
+
+    members = pd.DataFrame({
+        '이름': ['하준', '서윤', '지민', '도현', '유나', '시아'],
+        '나이': [23, 31, 27, 35, 19, 42],
+        '도시': ['서울', '부산', '서울', '서울', '부산', '대구'],
+        '포인트': [1200, 3400, 800, 2300, 500, 4100]
+    })
+    a = int(input())
+    c = input()
+    mask = (members['나이'] >= a) & (members['도시'] == c)
+    result = members.loc[mask, ['이름', '포인트']]
+    print(result)
+    print("포인트 합계: " + str(result['포인트'].sum()))
+mutants:
+  - name: 나이 조건을 초과로
+    code: |
+      import pandas as pd
+
+      members = pd.DataFrame({
+          '이름': ['하준', '서윤', '지민', '도현', '유나', '시아'],
+          '나이': [23, 31, 27, 35, 19, 42],
+          '도시': ['서울', '부산', '서울', '서울', '부산', '대구'],
+          '포인트': [1200, 3400, 800, 2300, 500, 4100]
+      })
+      a = int(input())
+      c = input()
+      result = members[(members['나이'] > a) & (members['도시'] == c)]
+      print(result[['이름', '포인트']])
+      print("포인트 합계:", result['포인트'].sum())
+  - name: 도시 조건을 빼먹음
+    code: |
+      import pandas as pd
+
+      members = pd.DataFrame({
+          '이름': ['하준', '서윤', '지민', '도현', '유나', '시아'],
+          '나이': [23, 31, 27, 35, 19, 42],
+          '도시': ['서울', '부산', '서울', '서울', '부산', '대구'],
+          '포인트': [1200, 3400, 800, 2300, 500, 4100]
+      })
+      a = int(input())
+      c = input()
+      result = members[members['나이'] >= a]
+      print(result[['이름', '포인트']])
+      print("포인트 합계:", result['포인트'].sum())
+tests:
+  - stdin: "25\n서울\n"
+    public: true
+  - stdin: "31\n부산\n"
+    note: 기준과 같은 나이
+  - stdin: "50\n서울\n"
+    note: 해당 없음
+  - stdin: "0\n대구\n"
+hints:
+  - "시리즈끼리 `and`를 쓰면 `ValueError: The truth value of a Series is ambiguous`가 납니다 → `&`와 괄호."
+  - "여러 열은 리스트로: `result[['이름', '포인트']]`. `sum` 뒤에는 괄호가 필요합니다."
+explanation: |
+  버그 세 가지: ① `and` → `&` + 조건마다 괄호, ② `result['이름', '포인트']`는 열 이름이 튜플 `('이름', '포인트')`인 열을 찾다가 KeyError → 대괄호 두 겹,
+  ③ `sum`은 메서드라 `sum()`으로 호출해야 값이 나옵니다(괄호가 없으면 메서드 객체가 출력됨).

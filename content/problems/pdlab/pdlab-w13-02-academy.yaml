@@ -1,0 +1,158 @@
+id: pdlab-w13-02-academy
+title: "[13주차 종합 실습] 마법 학교 등장인물 데이터 분석"
+unit: pdlab
+difficulty: 5
+tags: [lab.w13, pandas.isna, pandas.fillna, pandas.median, pandas.drop, pandas.sort_values, pandas.value_counts, pandas.groupby]
+files:
+  academy.csv: |
+    Id,Name,Gender,Job,House,Wand,Birth,SkillCount,LoyaltyCount
+    1,Aron Vale,Male,Student,청룡관,oak 11in,2008,3,4
+    2,Bella Moss,Female,Student,백호관,ash 12in,2007,5,2
+    3,Cyril Dane,Male,Professor,주작관,elm 13in,1971,4,5
+    4,Dora Finch,Female,Student,청룡관,,2008,2,5
+    5,Evan Hale,Male,Student,,yew 10in,,1,1
+    6,Fiona Reed,Female,Headmaster,현무관,holly 15in,1950,6,4
+    7,Gus Byrne,Male,Student,백호관,pine 11in,2009,2,3
+    8,Hana Lowe,Female,Professor,청룡관,birch 12in,,5,6
+    9,Ivo Stone,Male,Student,주작관,,2007,3,2
+    10,Jade Pike,Female,Student,백호관,oak 9in,2008,4,4
+    11,Kurt Ames,Male,Caretaker,,cedar 14in,1960,1,6
+    12,Lena Holt,Female,Student,주작관,maple 10in,2009,6,1
+statement: |
+  > 13주차 종합 실습(호그와트 등장인물 데이터 분석)과 같은 흐름입니다.
+
+  `academy.csv`를 읽어 `hogwarts = df.copy()`로 분석용 사본을 만든다. 기숙사 이름(`청룡관`·`백호관`·`주작관`·`현무관`·`Unknown` 중 하나)이 입력된다.
+
+  1. `크기: (12, 9)` — 처음 `shape`
+  2. `[결측치]` 다음 줄에 결측치가 있는 열만의 결측치 개수 (`isna().sum()` 결과에서 0보다 큰 것만)
+  3. `House` 결측치는 `'Unknown'`, `Birth` 결측치는 `Birth`의 **중앙값**으로 채운다.
+  4. `Id`·`Wand` 열을 삭제한다(원본 `df`는 그대로).
+  5. `Age` = 2026 − `Birth` 열을 정수로 추가한다 (`astype(int)`).
+  6. `[입력 기숙사]` — 입력한 기숙사 인물의 `Name`·`Job`·`Age`를 `SkillCount` 내림차순, 같으면 `Name` 오름차순으로 (`by=['SkillCount', 'Name'], ascending=[False, True]`)
+  7. `[기숙사별 인원]` — `House`별 인원 `groupby().size()`
+  8. `[기숙사별 평균 LoyaltyCount]` — 높은 순, `round(2)`
+  9. `여성 평균 나이: 27.7, 남성 평균 나이: 32.2` — 성별 평균 나이(소수 첫째 자리)
+  10. `원본 열 수: 9`
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('academy.csv')
+  hogwarts = df.copy()
+  house = input()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('academy.csv')
+  hogwarts = df.copy()
+  house = input()
+
+  print(f"크기: {hogwarts.shape}")
+  miss = hogwarts.isna().sum()
+  print("[결측치]")
+  print(miss[miss > 0])
+  hogwarts['House'] = hogwarts['House'].fillna('Unknown')
+  hogwarts['Birth'] = hogwarts['Birth'].fillna(hogwarts['Birth'].median())
+  hogwarts = hogwarts.drop(columns=['Id', 'Wand'])
+  hogwarts['Age'] = (2026 - hogwarts['Birth']).astype(int)
+  part = hogwarts[hogwarts['House'] == house]
+  print("[입력 기숙사]")
+  print(part.sort_values(by=['SkillCount', 'Name'], ascending=[False, True])[['Name', 'Job', 'Age']])
+  print("[기숙사별 인원]")
+  print(hogwarts.groupby('House').size())
+  print("[기숙사별 평균 LoyaltyCount]")
+  print(hogwarts.groupby('House')['LoyaltyCount'].mean().round(2).sort_values(ascending=False))
+  age = hogwarts.groupby('Gender')['Age'].mean()
+  print(f"여성 평균 나이: {age['Female']:.1f}, 남성 평균 나이: {age['Male']:.1f}")
+  print(f"원본 열 수: {df.shape[1]}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('academy.csv')
+    hogwarts = df.copy()
+    house = input()
+    print("크기:", hogwarts.shape)
+    miss = hogwarts.isnull().sum()
+    print("[결측치]")
+    print(miss[miss != 0])
+    hogwarts = hogwarts.fillna({'House': 'Unknown', 'Birth': df['Birth'].median()})
+    hogwarts.drop(columns=['Id', 'Wand'], inplace=True)
+    hogwarts['Age'] = hogwarts['Birth'].apply(lambda b: int(2026 - b))
+    print("[입력 기숙사]")
+    part = hogwarts.loc[hogwarts['House'] == house, ['Name', 'Job', 'Age', 'SkillCount']]
+    part = part.sort_values(['SkillCount', 'Name'], ascending=[False, True])
+    print(part[['Name', 'Job', 'Age']])
+    print("[기숙사별 인원]")
+    print(hogwarts.groupby('House').size())
+    print("[기숙사별 평균 LoyaltyCount]")
+    loy = hogwarts.groupby('House')['LoyaltyCount'].mean().round(2)
+    print(loy.sort_values(ascending=False))
+    f = hogwarts[hogwarts['Gender'] == 'Female']['Age'].mean()
+    m = hogwarts[hogwarts['Gender'] == 'Male']['Age'].mean()
+    print("여성 평균 나이: %.1f, 남성 평균 나이: %.1f" % (f, m))
+    print("원본 열 수:", len(df.columns))
+mutants:
+  - name: Birth를 평균으로 채움
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('academy.csv')
+      hogwarts = df.copy()
+      house = input()
+      print(f"크기: {hogwarts.shape}")
+      miss = hogwarts.isna().sum()
+      print("[결측치]")
+      print(miss[miss > 0])
+      hogwarts['House'] = hogwarts['House'].fillna('Unknown')
+      hogwarts['Birth'] = hogwarts['Birth'].fillna(hogwarts['Birth'].mean())
+      hogwarts = hogwarts.drop(columns=['Id', 'Wand'])
+      hogwarts['Age'] = (2026 - hogwarts['Birth']).astype(int)
+      part = hogwarts[hogwarts['House'] == house]
+      print("[입력 기숙사]")
+      print(part.sort_values(by=['SkillCount', 'Name'], ascending=[False, True])[['Name', 'Job', 'Age']])
+      print("[기숙사별 인원]")
+      print(hogwarts.groupby('House').size())
+      print("[기숙사별 평균 LoyaltyCount]")
+      print(hogwarts.groupby('House')['LoyaltyCount'].mean().round(2).sort_values(ascending=False))
+      age = hogwarts.groupby('Gender')['Age'].mean()
+      print(f"여성 평균 나이: {age['Female']:.1f}, 남성 평균 나이: {age['Male']:.1f}")
+      print(f"원본 열 수: {df.shape[1]}")
+  - name: 원본 df에서 열을 삭제함
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('academy.csv')
+      hogwarts = df
+      house = input()
+      print(f"크기: {hogwarts.shape}")
+      miss = hogwarts.isna().sum()
+      print("[결측치]")
+      print(miss[miss > 0])
+      hogwarts['House'] = hogwarts['House'].fillna('Unknown')
+      hogwarts['Birth'] = hogwarts['Birth'].fillna(hogwarts['Birth'].median())
+      hogwarts.drop(columns=['Id', 'Wand'], inplace=True)
+      hogwarts['Age'] = (2026 - hogwarts['Birth']).astype(int)
+      part = hogwarts[hogwarts['House'] == house]
+      print("[입력 기숙사]")
+      print(part.sort_values(by=['SkillCount', 'Name'], ascending=[False, True])[['Name', 'Job', 'Age']])
+      print("[기숙사별 인원]")
+      print(hogwarts.groupby('House').size())
+      print("[기숙사별 평균 LoyaltyCount]")
+      print(hogwarts.groupby('House')['LoyaltyCount'].mean().round(2).sort_values(ascending=False))
+      age = hogwarts.groupby('Gender')['Age'].mean()
+      print(f"여성 평균 나이: {age['Female']:.1f}, 남성 평균 나이: {age['Male']:.1f}")
+      print(f"원본 열 수: {df.shape[1]}")
+tests:
+  - stdin: "청룡관\n"
+    public: true
+  - stdin: "Unknown\n"
+  - stdin: "백호관\n"
+  - stdin: "주작관\n"
+  - stdin: "현무관\n"
+hints:
+  - "`miss[miss > 0]` — 시리즈도 불리언 인덱싱이 됩니다."
+  - "`fillna(df['Birth'].median())`, `drop(columns=[...])`, `(2026 - 열).astype(int)`"
+  - "`groupby('House').size()`는 기숙사별 행 수, `['LoyaltyCount'].mean()`은 평균"
+explanation: |
+  13주차 종합 실습의 단계를 한 문제로 묶었습니다. 원본을 지키려면 처음에 `copy()`로 사본을 만들고 사본에서만 작업합니다.
+  결측치를 중앙값으로 채운 `Birth`는 실수 열이므로 나이를 정수로 보이려면 `astype(int)`가 필요합니다.

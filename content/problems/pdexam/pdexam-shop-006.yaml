@@ -1,0 +1,162 @@
+id: pdexam-shop-006
+title: 쇼핑몰 주문 로그 전처리와 카테고리 매출 비중
+unit: pdexam
+difficulty: 5
+tags: [exam.final, pandas.str-replace, pandas.replace, pandas.dropna, pandas.str-strip, pandas.concat, pandas.loc-assign, pandas.groupby]
+files:
+  shop.csv: |
+    주문,카테고리,가격,수량
+    o1,  의류,"12,000",2
+    o2,잡화,8000,-
+    o3,의류 ,"35,000",1
+    o4,식품,4500,12
+    o5,  잡화,"1,500",20
+    o6,식품 ,9900,3
+    o7,도서,"18,000",-
+    o8,도서,"22,000",1
+statement: |
+  `shop.csv`를 `df`로 읽었다. 첫 줄에 정정 주문 수 `m`, 다음 `m`줄에 `주문 카테고리 가격 수량`(정수, 쉼표 없음)이 입력된다.
+
+  1. `수량`의 `-`(미확정) 행을 삭제하고 정수로, `가격`은 쉼표 제거 후 정수로, `카테고리`는 앞뒤 공백 제거
+  2. 정정 주문들을 같은 열 구조로 만들어 `concat`으로 붙이고 인덱스를 새로 매김
+  3. `매출` = 가격 × 수량, `구분` 열: 기본 `일반`, 수량 10 이상이면 `대량` (`loc` 조건 대입)
+  4. `print(df)`
+  5. `[카테고리별 매출 비중]` — 카테고리별 매출 합계와 전체 대비 `비중`(%, `round(1)`) 두 열 표, 매출 많은 순 (같은 매출은 없다)
+  6. `대량 주문: 2건, 대량 매출 합계: 84000원`
+
+  > **사용할 수 있는 함수**: `read_csv` `replace` `dropna` `str.replace` `str.strip` `astype` `DataFrame` `concat` `loc` `groupby` `sum` `round` `sort_values` `len`
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('shop.csv')
+  m = int(input())
+  rows = []
+  for _ in range(m):
+      oid, cat, price, qty = input().split()
+      rows.append([oid, cat, int(price), int(qty)])
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('shop.csv')
+  m = int(input())
+  rows = []
+  for _ in range(m):
+      oid, cat, price, qty = input().split()
+      rows.append([oid, cat, int(price), int(qty)])
+
+  df['수량'] = df['수량'].replace('-', np.nan)
+  df = df.dropna(subset=['수량'])
+  df['수량'] = df['수량'].astype(int)
+  df['가격'] = df['가격'].str.replace(',', '').astype(int)
+  df['카테고리'] = df['카테고리'].str.strip()
+  fix = pd.DataFrame(rows, columns=df.columns)
+  df = pd.concat([df, fix], ignore_index=True)
+  df['매출'] = df['가격'] * df['수량']
+  df['구분'] = '일반'
+  df.loc[df['수량'] >= 10, '구분'] = '대량'
+  print(df)
+  sales = df.groupby('카테고리')['매출'].sum()
+  table = pd.DataFrame({'매출': sales, '비중': (sales / sales.sum() * 100).round(1)})
+  print("[카테고리별 매출 비중]")
+  print(table.sort_values('매출', ascending=False))
+  bulk = df[df['구분'] == '대량']
+  print(f"대량 주문: {len(bulk)}건, 대량 매출 합계: {bulk['매출'].sum()}원")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv('shop.csv')
+    m = int(input())
+    rows = []
+    for _ in range(m):
+        oid, cat, price, qty = input().split()
+        rows.append([oid, cat, int(price), int(qty)])
+    df = df[df['수량'] != '-'].copy()
+    df['수량'] = df['수량'].apply(int)
+    df['가격'] = df['가격'].apply(lambda s: int(str(s).replace(',', '')))
+    df['카테고리'] = df['카테고리'].apply(lambda s: s.strip())
+    for r in rows:
+        df.loc[len(df) + 100] = r
+    df = df.reset_index(drop=True)
+    df['매출'] = df['가격'] * df['수량']
+    df['구분'] = df['수량'].apply(lambda q: '대량' if q >= 10 else '일반')
+    print(df)
+    sales = df.groupby('카테고리')['매출'].sum()
+    share = (sales / sales.sum() * 100).round(1)
+    table = pd.DataFrame({'매출': sales, '비중': share}).sort_values(by='매출', ascending=False)
+    print("[카테고리별 매출 비중]")
+    print(table)
+    b = df.loc[df['수량'] >= 10]
+    print("대량 주문: " + str(len(b)) + "건, 대량 매출 합계: " + str(b['매출'].sum()) + "원")
+mutants:
+  - name: 공백 제거를 빼먹음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('shop.csv')
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          oid, cat, price, qty = input().split()
+          rows.append([oid, cat, int(price), int(qty)])
+      df['수량'] = df['수량'].replace('-', np.nan)
+      df = df.dropna(subset=['수량'])
+      df['수량'] = df['수량'].astype(int)
+      df['가격'] = df['가격'].str.replace(',', '').astype(int)
+      fix = pd.DataFrame(rows, columns=df.columns)
+      df = pd.concat([df, fix], ignore_index=True)
+      df['매출'] = df['가격'] * df['수량']
+      df['구분'] = '일반'
+      df.loc[df['수량'] >= 10, '구분'] = '대량'
+      print(df)
+      sales = df.groupby('카테고리')['매출'].sum()
+      table = pd.DataFrame({'매출': sales, '비중': (sales / sales.sum() * 100).round(1)})
+      print("[카테고리별 매출 비중]")
+      print(table.sort_values('매출', ascending=False))
+      bulk = df[df['구분'] == '대량']
+      print(f"대량 주문: {len(bulk)}건, 대량 매출 합계: {bulk['매출'].sum()}원")
+  - name: 대량 기준을 초과(> 10)로
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('shop.csv')
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          oid, cat, price, qty = input().split()
+          rows.append([oid, cat, int(price), int(qty)])
+      df['수량'] = df['수량'].replace('-', np.nan)
+      df = df.dropna(subset=['수량'])
+      df['수량'] = df['수량'].astype(int)
+      df['가격'] = df['가격'].str.replace(',', '').astype(int)
+      df['카테고리'] = df['카테고리'].str.strip()
+      fix = pd.DataFrame(rows, columns=df.columns)
+      df = pd.concat([df, fix], ignore_index=True)
+      df['매출'] = df['가격'] * df['수량']
+      df['구분'] = '일반'
+      df.loc[df['수량'] > 10, '구분'] = '대량'
+      print(df)
+      sales = df.groupby('카테고리')['매출'].sum()
+      table = pd.DataFrame({'매출': sales, '비중': (sales / sales.sum() * 100).round(1)})
+      print("[카테고리별 매출 비중]")
+      print(table.sort_values('매출', ascending=False))
+      bulk = df[df['구분'] == '대량']
+      print(f"대량 주문: {len(bulk)}건, 대량 매출 합계: {bulk['매출'].sum()}원")
+tests:
+  - stdin: "1\no2 잡화 8000 3\n"
+    public: true
+  - stdin: "0\n"
+  - stdin: "2\no7 도서 18000 2\no9 식품 1000 10\n"
+    note: 수량이 정확히 10
+  - stdin: "3\no10 의류 5000 15\no11 잡화 2000 1\no12 식품 3000 4\n"
+hints:
+  - "`-`행을 지운 뒤에 `astype(int)`. `\"12,000\"`처럼 따옴표 안의 쉼표 값은 문자열이라 `str.replace`가 됩니다."
+  - "기본값으로 열을 채우고 `df.loc[조건, '구분'] = '대량'`으로 덮어씁니다."
+explanation: |
+  전처리 순서(결측 행 삭제 → 자료형 변환 → 표기 통일 → 정정 행 추가)를 지켜야 이후 계산이 안전합니다.
+  비중은 `카테고리 매출 ÷ 전체 매출 × 100`이며, 같은 인덱스(카테고리)를 가진 시리즈 둘로 표를 만들면 열이 나란히 맞춰집니다.

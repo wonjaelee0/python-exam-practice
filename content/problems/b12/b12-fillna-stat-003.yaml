@@ -1,0 +1,101 @@
+id: b12-fillna-stat-003
+title: 평균·중앙값·특정값으로 결측치 채우기
+unit: b12
+difficulty: 2
+tags: [pandas.fillna, pandas.mean, pandas.median, pandas.copy]
+files:
+  grades.csv: |
+    이름,국어,영어
+    홍길동,88,85
+    김철수,,90
+    박미미,95,
+    이영희,70,
+    최민호,81,77
+statement: |
+  `grades.csv`를 읽은 데이터프레임 `grades`가 있다. 채우는 방법이 한 줄로 입력된다: `평균`, `중앙값`, 또는 정수.
+
+  - `평균`이면 각 열의 결측치를 **그 열의 평균**으로, `중앙값`이면 **그 열의 중앙값**으로, 정수면 그 값으로 채운다 (`국어`·`영어` 두 열 모두).
+  - 원본은 그대로 두고 `filled = grades.copy()`에서 작업한다.
+  - `print(filled)` 후 `원본 결측치: 3, 처리 후: 0`을 출력한다.
+starter: |
+  import pandas as pd
+
+  grades = pd.read_csv('grades.csv')
+  how = input()
+solution: |
+  import pandas as pd
+
+  grades = pd.read_csv('grades.csv')
+  how = input()
+
+  filled = grades.copy()
+  for col in ['국어', '영어']:
+      if how == '평균':
+          value = filled[col].mean()
+      elif how == '중앙값':
+          value = filled[col].median()
+      else:
+          value = int(how)
+      filled[col] = filled[col].fillna(value)
+  print(filled)
+  print(f"원본 결측치: {grades.isna().sum().sum()}, 처리 후: {filled.isna().sum().sum()}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    grades = pd.read_csv('grades.csv')
+    how = input()
+    cols = ['국어', '영어']
+    if how == '평균':
+        values = grades[cols].mean()
+    elif how == '중앙값':
+        values = grades[cols].median()
+    else:
+        values = {c: int(how) for c in cols}
+    filled = grades.fillna(values)
+    print(filled)
+    print("원본 결측치: " + str(grades.isna().sum().sum()) + ", 처리 후: " + str(filled.isna().sum().sum()))
+mutants:
+  - name: 원본을 직접 바꿈 (copy 안 함)
+    code: |
+      import pandas as pd
+
+      grades = pd.read_csv('grades.csv')
+      how = input()
+      filled = grades
+      for col in ['국어', '영어']:
+          if how == '평균':
+              value = filled[col].mean()
+          elif how == '중앙값':
+              value = filled[col].median()
+          else:
+              value = int(how)
+          filled[col] = filled[col].fillna(value)
+      print(filled)
+      print(f"원본 결측치: {grades.isna().sum().sum()}, 처리 후: {filled.isna().sum().sum()}")
+  - name: 중앙값 대신 평균
+    code: |
+      import pandas as pd
+
+      grades = pd.read_csv('grades.csv')
+      how = input()
+      filled = grades.copy()
+      for col in ['국어', '영어']:
+          if how == '평균' or how == '중앙값':
+              value = filled[col].mean()
+          else:
+              value = int(how)
+          filled[col] = filled[col].fillna(value)
+      print(filled)
+      print(f"원본 결측치: {grades.isna().sum().sum()}, 처리 후: {filled.isna().sum().sum()}")
+tests:
+  - stdin: "평균\n"
+    public: true
+  - stdin: "중앙값\n"
+  - stdin: "0\n"
+  - stdin: "100\n"
+hints:
+  - "`df['국어'].fillna(df['국어'].mean())` — 평균은 결측치를 빼고 계산됩니다."
+  - "`b = a`는 복사가 아니라 같은 표를 가리킵니다. `a.copy()`로 복사하세요."
+explanation: |
+  `mean()`·`median()`은 결측치를 제외하고 계산합니다. 대입(`filled = grades`)은 같은 객체를 가리킬 뿐이라 원본도 같이 바뀝니다 — 원본을 보존하려면 `copy()`가 필요합니다.

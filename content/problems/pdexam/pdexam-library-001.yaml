@@ -1,0 +1,134 @@
+id: pdexam-library-001
+title: 도서관 대출 기록 정리와 분류별 통계
+unit: pdexam
+difficulty: 4
+tags: [exam.final, pandas.replace, pandas.dropna, pandas.fillna, pandas.str-strip, pandas.groupby, pandas.sort_values]
+files:
+  loans.csv: |
+    대출번호,회원,도서,분류,대출일수,연체료
+    L01,민지,별의 시간, 소설,14,200
+    L02,하준,파이썬 입문,IT,7,500
+    L03,서연,세계사 산책,역사 ,21,1500
+    L04,민지,데이터 과학,IT,-,
+    L05,도윤,여름의 끝,소설,10,100
+    L06,하준,조선의 왕들,역사,28,3000
+    L07,예린,판다스 실전,IT ,12,
+    L08,서연,밤의 정원,소설 ,30,4000
+    L09,도윤,알고리즘,IT,5,300
+    L10,예린,고대 문명,역사,-,1000
+statement: |
+  도서관 대출 기록 `loans.csv`가 있다. 첫 줄에 분류 이름, 둘째 줄에 정수 `k`가 입력된다. 다음 순서로 처리해 출력하시오.
+
+  1. `대출일수`의 `-`는 반납 전이라 값을 모르는 것이다 → 결측치로 바꾸고 그 행을 삭제한 뒤 정수로 변환
+  2. `연체료` 결측치는 연체가 없다는 뜻 → `0`으로 채우고 정수로 변환
+  3. `분류`의 앞뒤 공백 제거
+  4. `[분류별 통계]` — 분류별 `대출건수`(행 수)와 `평균일수`(대출일수 평균, `round(1)`) 두 열의 표 (분류 이름 순)
+  5. `[입력 분류 목록]` — 입력한 분류의 `도서`·`대출일수`를 대출일수 **내림차순**으로
+  6. `[연체료 상위 k명]` — 회원별 연체료 합계를 많은 순으로 위에서 `k`명 (합계가 같은 회원은 없다)
+
+  > **사용할 수 있는 함수**: `read_csv` `replace` `dropna` `astype` `fillna` `str.strip` `groupby` `size` `mean` `round` `sum` `sort_values` `head` `DataFrame`
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('loans.csv')
+  cat = input()
+  k = int(input())
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('loans.csv')
+  cat = input()
+  k = int(input())
+
+  df['대출일수'] = df['대출일수'].replace('-', np.nan)
+  df = df.dropna(subset=['대출일수'])
+  df['대출일수'] = df['대출일수'].astype(int)
+  df['연체료'] = df['연체료'].fillna(0).astype(int)
+  df['분류'] = df['분류'].str.strip()
+
+  g = df.groupby('분류')
+  stats = pd.DataFrame({'대출건수': g.size(), '평균일수': g['대출일수'].mean().round(1)})
+  print("[분류별 통계]")
+  print(stats)
+  print("[입력 분류 목록]")
+  print(df[df['분류'] == cat].sort_values('대출일수', ascending=False)[['도서', '대출일수']])
+  print(f"[연체료 상위 {k}명]")
+  print(df.groupby('회원')['연체료'].sum().sort_values(ascending=False).head(k))
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv('loans.csv')
+    cat = input()
+    k = int(input())
+    df = df[df['대출일수'] != '-'].copy()
+    df['대출일수'] = df['대출일수'].astype(int)
+    df['연체료'] = df['연체료'].fillna(0).astype(int)
+    df['분류'] = df['분류'].apply(lambda s: s.strip())
+    cnt = df.groupby('분류')['대출번호'].count()
+    avg = df.groupby('분류')['대출일수'].mean().round(1)
+    stats = pd.DataFrame({'대출건수': cnt, '평균일수': avg})
+    print("[분류별 통계]")
+    print(stats)
+    print("[입력 분류 목록]")
+    part = df.loc[df['분류'] == cat, ['도서', '대출일수']]
+    print(part.sort_values(by='대출일수', ascending=False))
+    print("[연체료 상위 " + str(k) + "명]")
+    fee = df.groupby('회원')['연체료'].sum()
+    print(fee.sort_values(ascending=False)[:k])
+mutants:
+  - name: "'-' 행을 지우지 않고 0일로 채움"
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('loans.csv')
+      cat = input()
+      k = int(input())
+      df['대출일수'] = df['대출일수'].replace('-', 0).astype(int)
+      df['연체료'] = df['연체료'].fillna(0).astype(int)
+      df['분류'] = df['분류'].str.strip()
+      g = df.groupby('분류')
+      stats = pd.DataFrame({'대출건수': g.size(), '평균일수': g['대출일수'].mean().round(1)})
+      print("[분류별 통계]")
+      print(stats)
+      print("[입력 분류 목록]")
+      print(df[df['분류'] == cat].sort_values('대출일수', ascending=False)[['도서', '대출일수']])
+      print(f"[연체료 상위 {k}명]")
+      print(df.groupby('회원')['연체료'].sum().sort_values(ascending=False).head(k))
+  - name: 분류 공백을 지우지 않음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('loans.csv')
+      cat = input()
+      k = int(input())
+      df['대출일수'] = df['대출일수'].replace('-', np.nan)
+      df = df.dropna(subset=['대출일수'])
+      df['대출일수'] = df['대출일수'].astype(int)
+      df['연체료'] = df['연체료'].fillna(0).astype(int)
+      g = df.groupby('분류')
+      stats = pd.DataFrame({'대출건수': g.size(), '평균일수': g['대출일수'].mean().round(1)})
+      print("[분류별 통계]")
+      print(stats)
+      print("[입력 분류 목록]")
+      print(df[df['분류'] == cat].sort_values('대출일수', ascending=False)[['도서', '대출일수']])
+      print(f"[연체료 상위 {k}명]")
+      print(df.groupby('회원')['연체료'].sum().sort_values(ascending=False).head(k))
+tests:
+  - stdin: "소설\n2\n"
+    public: true
+  - stdin: "IT\n3\n"
+  - stdin: "역사\n1\n"
+  - stdin: "만화\n5\n"
+    note: 없는 분류 → 빈 표
+hints:
+  - "`-`가 섞인 `대출일수`는 문자열 열입니다. 결측 행을 지운 **뒤에** `astype(int)`."
+  - "두 시리즈로 표 만들기: `pd.DataFrame({'대출건수': 시리즈1, '평균일수': 시리즈2})` — 같은 인덱스끼리 맞춰집니다."
+explanation: |
+  결측치의 '의미'에 따라 처리가 다릅니다. 반납 전이라 모르는 일수는 지우고, 연체가 없어 비어 있는 연체료는 0이 맞습니다.
+  공백이 남은 `' 소설'`, `'소설 '`은 서로 다른 그룹이 되므로 그룹화 전에 반드시 `str.strip()`을 합니다.

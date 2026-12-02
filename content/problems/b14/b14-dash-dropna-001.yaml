@@ -1,0 +1,105 @@
+id: b14-dash-dropna-001
+title: 비공개 '-'를 결측치로 바꾸고 행 삭제
+unit: b14
+difficulty: 2
+tags: [pandas.replace, numpy.nan, pandas.dropna, pandas.shape]
+statement: |
+  공공데이터에서는 인원이 적은 칸을 개인정보 보호를 위해 `-`로 가린다. 첫 줄에 `n`, 다음 `n`줄에 `지역 연령대 대상자수 수검자수`가 입력된다(인원은 숫자 또는 `-`).
+  starter가 모든 값을 문자열 그대로 담은 `df`를 만든다.
+
+  1. `처리 전 결측치: 0` — `isna().sum().sum()`
+  2. `대상자수`·`수검자수` 열의 `-`를 `np.nan`으로 바꾼 뒤 `처리 후 결측치: 4`
+  3. `[비공개 행]` — 두 열 중 하나라도 결측인 행의 `지역`·`연령대`
+  4. 그런 행을 `dropna(subset=...)`로 지우고 `삭제 전: (5, 4) → 삭제 후: (3, 4)`
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['지역', '연령대', '대상자수', '수검자수'])
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['지역', '연령대', '대상자수', '수검자수'])
+
+  print(f"처리 전 결측치: {df.isna().sum().sum()}")
+  df['대상자수'] = df['대상자수'].replace('-', np.nan)
+  df['수검자수'] = df['수검자수'].replace('-', np.nan)
+  print(f"처리 후 결측치: {df.isna().sum().sum()}")
+  missing = df[df['대상자수'].isna() | df['수검자수'].isna()]
+  print("[비공개 행]")
+  print(missing[['지역', '연령대']])
+  before = df.shape
+  df = df.dropna(subset=['대상자수', '수검자수'])
+  print(f"삭제 전: {before} → 삭제 후: {df.shape}")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    n = int(input())
+    rows = [input().split() for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['지역', '연령대', '대상자수', '수검자수'])
+    print("처리 전 결측치:", df.isnull().sum().sum())
+    cols = ['대상자수', '수검자수']
+    df[cols] = df[cols].replace('-', np.nan)
+    print("처리 후 결측치:", df.isnull().sum().sum())
+    bad = df[cols].isnull().any(axis=1)
+    print("[비공개 행]")
+    print(df.loc[bad, ['지역', '연령대']])
+    print("삭제 전: " + str(df.shape) + " → 삭제 후: " + str(df[~bad].shape))
+mutants:
+  - name: 둘 다 결측인 행만 비공개로 봄
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['지역', '연령대', '대상자수', '수검자수'])
+      print(f"처리 전 결측치: {df.isna().sum().sum()}")
+      df['대상자수'] = df['대상자수'].replace('-', np.nan)
+      df['수검자수'] = df['수검자수'].replace('-', np.nan)
+      print(f"처리 후 결측치: {df.isna().sum().sum()}")
+      missing = df[df['대상자수'].isna() & df['수검자수'].isna()]
+      print("[비공개 행]")
+      print(missing[['지역', '연령대']])
+      before = df.shape
+      df = df.dropna(subset=['대상자수', '수검자수'], how='all')
+      print(f"삭제 전: {before} → 삭제 후: {df.shape}")
+  - name: replace 결과를 저장하지 않음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['지역', '연령대', '대상자수', '수검자수'])
+      print(f"처리 전 결측치: {df.isna().sum().sum()}")
+      df['대상자수'].replace('-', np.nan)
+      df['수검자수'].replace('-', np.nan)
+      print(f"처리 후 결측치: {df.isna().sum().sum()}")
+      missing = df[df['대상자수'].isna() | df['수검자수'].isna()]
+      print("[비공개 행]")
+      print(missing[['지역', '연령대']])
+      before = df.shape
+      df = df.dropna(subset=['대상자수', '수검자수'])
+      print(f"삭제 전: {before} → 삭제 후: {df.shape}")
+tests:
+  - stdin: "5\n종로구 19세이하 - -\n종로구 20-24세 306 223\n중구 19세이하 - -\n중구 20-24세 412 287\n용산구 19세이하 12 9\n"
+    public: true
+  - stdin: "2\n가 A 10 5\n나 B 20 15\n"
+    note: 가린 칸 없음
+  - stdin: "4\n울릉군 19세이하 - 3\n울릉군 85세이상 120 -\n강남구 30-34세 9000 7100\n완도군 19세이하 - -\n"
+    note: 한쪽만 가려진 행
+  - stdin: "1\n세종시 19세이하 - -\n"
+hints:
+  - "`replace('-', np.nan)`의 결과를 다시 열에 넣어야 합니다."
+  - "`dropna(subset=['대상자수', '수검자수'])` — 두 열 중 하나라도 결측이면 그 행 삭제 (how='any' 기본)"
+explanation: |
+  판다스는 `-`를 결측치로 모르기 때문에 처음에는 결측치가 0개로 나옵니다. 의미상 결측인 표시를 `np.nan`으로 통일한 뒤에야 `isna`·`dropna`가 제대로 동작합니다.
+  인원을 모르는 칸은 평균이나 0으로 채우면 사실과 다른 값이 되므로 **행 삭제**가 알맞습니다.

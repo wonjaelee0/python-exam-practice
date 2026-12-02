@@ -1,0 +1,6 @@
+id: b14
+short: 14주차
+title: 판다스 데이터 전처리 종합 (14주차 실습)
+order: 14
+exam: final
+summary: 공공데이터처럼 지저분한 표 정리 — '-'→NaN, 천 단위 쉼표 제거 후 astype, 이상치 필터, 계산으로 결측 채우기, strip + replace(사전), concat 정정 행, map·apply 파생 변수, loc 조건 대입, groupby 합계로 비율 다시 계산, corr

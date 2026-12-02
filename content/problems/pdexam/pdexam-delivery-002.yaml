@@ -1,0 +1,151 @@
+id: pdexam-delivery-002
+title: 배달 주문 병합 분석 — 지역별 매출과 늦은 배달
+unit: pdexam
+difficulty: 4
+tags: [exam.final, pandas.merge, pandas.groupby, pandas.idxmax, pandas.boolean-index, pandas.round]
+statement: |
+  가게 정보표 `stores`가 있고, 첫 줄에 주문 수 `n`, 다음 `n`줄에 `주문ID 가게ID 금액 배달시간(분)`이 입력된다. 마지막 줄에 기준 시간 `t`가 입력된다.
+
+  1. 주문표 `orders`를 만들고 `stores`와 `가게ID`로 **inner** 병합한다 (주문표가 왼쪽). 가게 정보에 없는 주문은 빠진다.
+  2. `[지역별 요약]` — 지역별 `매출`(금액 합계)·`주문수`·`평균배달`(배달시간 평균, `round(1)`) 표, 매출 많은 순 (매출이 같은 지역은 없다)
+  3. `최고 매출 가게: 한솥밥 (45000원)` — 가게명별 금액 합계가 가장 큰 가게 (같으면 가게명 가나다 순으로 앞)
+  4. `늦은 배달(40분 이상): 3건 (42.9%)` — 병합된 주문 중 배달시간이 `t` 이상인 건수와 비율(소수 첫째 자리)
+
+  > **사용할 수 있는 함수**: `DataFrame` `merge` `groupby` `sum` `count` `size` `mean` `round` `sort_values` `idxmax` `len`
+starter: |
+  import pandas as pd
+
+  stores = pd.DataFrame({
+      '가게ID': [1, 2, 3, 4, 5],
+      '가게명': ['한솥밥', '피자왕', '분식천국', '치킨마을', '초밥집'],
+      '지역': ['강남', '강남', '홍대', '홍대', '잠실']
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      oid, sid, amount, minutes = map(int, input().split())
+      rows.append([oid, sid, amount, minutes])
+  t = int(input())
+solution: |
+  import pandas as pd
+
+  stores = pd.DataFrame({
+      '가게ID': [1, 2, 3, 4, 5],
+      '가게명': ['한솥밥', '피자왕', '분식천국', '치킨마을', '초밥집'],
+      '지역': ['강남', '강남', '홍대', '홍대', '잠실']
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      oid, sid, amount, minutes = map(int, input().split())
+      rows.append([oid, sid, amount, minutes])
+  t = int(input())
+
+  orders = pd.DataFrame(rows, columns=['주문ID', '가게ID', '금액', '배달시간'])
+  m = pd.merge(orders, stores, on='가게ID', how='inner')
+  g = m.groupby('지역')
+  summary = pd.DataFrame({'매출': g['금액'].sum(), '주문수': g.size(), '평균배달': g['배달시간'].mean().round(1)})
+  print("[지역별 요약]")
+  print(summary.sort_values('매출', ascending=False))
+  shop = m.groupby('가게명')['금액'].sum()
+  best = shop.idxmax()
+  print(f"최고 매출 가게: {best} ({shop[best]}원)")
+  late = m[m['배달시간'] >= t]
+  print(f"늦은 배달({t}분 이상): {len(late)}건 ({len(late) / len(m) * 100:.1f}%)")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    stores = pd.DataFrame({
+        '가게ID': [1, 2, 3, 4, 5],
+        '가게명': ['한솥밥', '피자왕', '분식천국', '치킨마을', '초밥집'],
+        '지역': ['강남', '강남', '홍대', '홍대', '잠실']
+    })
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        oid, sid, amount, minutes = map(int, input().split())
+        rows.append([oid, sid, amount, minutes])
+    t = int(input())
+    orders = pd.DataFrame(rows, columns=['주문ID', '가게ID', '금액', '배달시간'])
+    m = orders.merge(stores, on='가게ID')
+    s = m.groupby('지역')['금액'].sum()
+    c = m.groupby('지역')['주문ID'].count()
+    a = m.groupby('지역')['배달시간'].mean().round(1)
+    summary = pd.DataFrame({'매출': s, '주문수': c, '평균배달': a}).sort_values(by='매출', ascending=False)
+    print("[지역별 요약]")
+    print(summary)
+    shop = m.groupby('가게명')['금액'].sum()
+    top = shop.max()
+    best = sorted(shop[shop == top].index)[0]
+    print("최고 매출 가게: %s (%d원)" % (best, top))
+    cnt = (m['배달시간'] >= t).sum()
+    print("늦은 배달(%d분 이상): %d건 (%.1f%%)" % (t, cnt, cnt / len(m) * 100))
+mutants:
+  - name: 병합하지 않은 주문 수로 비율 계산
+    code: |
+      import pandas as pd
+
+      stores = pd.DataFrame({
+          '가게ID': [1, 2, 3, 4, 5],
+          '가게명': ['한솥밥', '피자왕', '분식천국', '치킨마을', '초밥집'],
+          '지역': ['강남', '강남', '홍대', '홍대', '잠실']
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          oid, sid, amount, minutes = map(int, input().split())
+          rows.append([oid, sid, amount, minutes])
+      t = int(input())
+      orders = pd.DataFrame(rows, columns=['주문ID', '가게ID', '금액', '배달시간'])
+      m = pd.merge(orders, stores, on='가게ID', how='inner')
+      g = m.groupby('지역')
+      summary = pd.DataFrame({'매출': g['금액'].sum(), '주문수': g.size(), '평균배달': g['배달시간'].mean().round(1)})
+      print("[지역별 요약]")
+      print(summary.sort_values('매출', ascending=False))
+      shop = m.groupby('가게명')['금액'].sum()
+      best = shop.idxmax()
+      print(f"최고 매출 가게: {best} ({shop[best]}원)")
+      late = orders[orders['배달시간'] >= t]
+      print(f"늦은 배달({t}분 이상): {len(late)}건 ({len(late) / len(orders) * 100:.1f}%)")
+  - name: left 병합으로 없는 가게 주문까지 셈
+    code: |
+      import pandas as pd
+
+      stores = pd.DataFrame({
+          '가게ID': [1, 2, 3, 4, 5],
+          '가게명': ['한솥밥', '피자왕', '분식천국', '치킨마을', '초밥집'],
+          '지역': ['강남', '강남', '홍대', '홍대', '잠실']
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          oid, sid, amount, minutes = map(int, input().split())
+          rows.append([oid, sid, amount, minutes])
+      t = int(input())
+      orders = pd.DataFrame(rows, columns=['주문ID', '가게ID', '금액', '배달시간'])
+      m = pd.merge(orders, stores, on='가게ID', how='left')
+      g = m.groupby('지역')
+      summary = pd.DataFrame({'매출': g['금액'].sum(), '주문수': g.size(), '평균배달': g['배달시간'].mean().round(1)})
+      print("[지역별 요약]")
+      print(summary.sort_values('매출', ascending=False))
+      shop = m.groupby('가게명')['금액'].sum()
+      best = shop.idxmax()
+      print(f"최고 매출 가게: {best} ({shop[best]}원)")
+      late = m[m['배달시간'] >= t]
+      print(f"늦은 배달({t}분 이상): {len(late)}건 ({len(late) / len(m) * 100:.1f}%)")
+tests:
+  - stdin: "8\n101 1 15000 25\n102 3 12000 45\n103 2 23000 38\n104 1 30000 52\n105 5 41000 30\n106 4 18000 41\n107 9 9000 60\n108 3 8000 20\n40\n"
+    public: true
+    note: 가게ID 9는 가게 정보에 없음
+  - stdin: "3\n1 2 10000 10\n2 2 5000 50\n3 5 20000 35\n35\n"
+  - stdin: "4\n11 4 7000 15\n12 3 9000 15\n13 1 17000 44\n14 8 3000 70\n15\n"
+    note: 기준과 같은 시간
+  - stdin: "5\n21 1 10000 30\n22 2 10000 31\n23 3 4000 29\n24 4 3000 50\n25 5 6000 22\n31\n"
+    note: 가게 매출 동점 → 가나다 순
+hints:
+  - "`pd.merge(orders, stores, on='가게ID')` — how를 안 쓰면 inner입니다."
+  - "`pd.DataFrame({'매출': 시리즈, '주문수': 시리즈, ...})`로 여러 집계를 한 표로 모읍니다."
+explanation: |
+  병합 방식에 따라 '가게 정보가 없는 주문'의 포함 여부가 달라집니다. 분석 대상(병합된 표)과 비율의 분모를 일치시키는 것도 중요합니다.
+  `idxmax()`는 최댓값이 여럿이면 인덱스 순서상 첫 번째를 돌려주는데, groupby 결과는 이름 순으로 정렬되어 있으므로 가나다 순으로 앞인 가게가 나옵니다.

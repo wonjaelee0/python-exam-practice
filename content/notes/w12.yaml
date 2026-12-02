@@ -1,0 +1,97 @@
+id: w12
+short: 12주차
+title: 판다스 전처리 — 결측치·행열 추가삭제·문자열
+order: 12
+exam: final
+summary: 결측치 확인·숨은 결측 표시 통일·삭제(dropna)·채우기(fillna), 원본과 copy, 열·행 추가(loc·concat), drop·inplace·reset_index, str 접근자 메서드
+quiz: w12
+units: [b12, pdlab]
+body: |
+  ## 결측치 확인
+
+  | 코드 | 결과 |
+  |---|---|
+  | `df.isna()` = `df.isnull()` | 결측이면 True인 표 (`notna()`는 반대) |
+  | `df.isna().sum()` | **열별** 결측치 개수 |
+  | `df.isna().sum(axis=1)` | **행별** 결측치 개수 |
+  | `df.isna().sum().sum()` | 전체 결측치 개수 |
+  | `df.select_dtypes(include='number')` | 수치형 열만 |
+
+  - 결측으로 인식: `np.nan`, `None`, `pd.NA` (문자열 열에서는 `None`, 숫자 열에서는 `NaN`으로 보인다)
+  - `read_csv`는 빈 칸·`NA`·`N/A` 등을 자동으로 결측 처리하지만 **`-`, `?`, `--`는 그냥 문자열**
+    ```python
+    df = raw.replace(['', 'NA', 'N/A', '-', '--', '?'], np.nan)
+    s.replace(r'^\s*$', np.nan, regex=True)     # (참고) 공백만 있는 칸까지
+    ```
+  - 숫자 열에 NaN이 섞이면 정수 열도 **실수**(25 → 25.0)가 된다
+
+  ## 결측치 삭제 — `dropna`
+
+  | 코드 | 동작 |
+  |---|---|
+  | `df.dropna()` | 하나라도 결측이면 그 **행** 삭제 (`how='any'` 기본) |
+  | `df.dropna(how='all')` | 모든 값이 결측인 행만 |
+  | `df.dropna(subset=['점수'])` | 지정한 열에 결측이 있는 행 |
+  | `df.dropna(axis=1)` | 결측이 있는 **열** 삭제 |
+  | `df.dropna(thresh=2)` | 결측 아닌 값이 **2개 이상**인 행만 유지 |
+
+  ## 결측치 채우기 — `fillna`
+
+  | 방법 | 예 | 주의 |
+  |---|---|---|
+  | 특정값 | `df['점수'].fillna(0)` | 0이 실제 의미가 있을 때만 (평균이 달라짐) |
+  | 열별 값 | `df.fillna({'나이': 0, '이름': '미상'})` | 사전 하나로 |
+  | 평균·중앙값 | `s.fillna(s.mean())`, `s.fillna(s.median())` | 수치형. 평균은 극단값 영향 |
+  | 최빈값 | `s.fillna(s.mode()[0])` | 범주형. `mode()`는 시리즈(동률이면 여러 개, 정렬됨) |
+  | 계산값 | `s.fillna(다른열 / 다른열 * 100)` | 같은 행 값으로 정확히 계산 가능할 때 (14주차) |
+
+  > ⚠️ 처리 메서드는 **새 객체를 돌려준다** → `df['점수'] = df['점수'].fillna(0)`처럼 다시 할당
+  > ⚠️ `b = a`는 같은 표를 가리킬 뿐 → 원본 보존은 `b = a.copy()`
+
+  ## 열·행 추가
+
+  ```python
+  df['평균'] = df[['국어', '영어', '수학']].mean(axis=1)      # 계산으로 새 열
+  df.loc[len(df)] = ['최예린', 100, 100, 100, 100.0]           # 맨 아래 새 행 (열 순서대로)
+  new_row = pd.DataFrame([['이수정', 80, 85, 75, 80.0]], columns=df.columns)   # 같은 열 구조!
+  df = pd.concat([df, new_row], ignore_index=True)             # 이어 붙이고 0부터 새 번호
+  ```
+
+  - `concat`에 `ignore_index`가 없으면 인덱스가 겹친다(`0, 1, 2, 0`)
+
+  ## 행·열 삭제
+
+  | 코드 | 동작 |
+  |---|---|
+  | `df.drop(columns='평균')`, `df.drop(columns=['평균', '수학'])` | 열 삭제 |
+  | `df.drop(index=4)`, `df.drop(index=[2, 4])` | 행 삭제 (레이블 기준) |
+  | `df.drop(..., inplace=True)` | 원본을 바꾸고 **None 반환** → `df = df.drop(..., inplace=True)`는 df가 None! |
+  | `reset_index()` | 옛 인덱스를 `index` 열로 남기고 새 번호 |
+  | `reset_index(drop=True)` | 옛 인덱스를 버리고 새 번호 |
+
+  ## 문자열 — `시리즈.str.메서드()`
+
+  | 분류 | 메서드 |
+  |---|---|
+  | 대소문자 | `str.upper()` `str.lower()` `str.title()`(단어 첫 글자) |
+  | 공백 | `str.strip()` `str.lstrip()` `str.rstrip()` |
+  | 검색(→ True/False) | `str.contains('a')` `str.startswith('A')` `str.endswith('.com')` |
+  | 추출 | `str.get(i)` = `str[i]`, `str.slice(s, e)` = `str[s:e]` |
+  | 치환 | `str.replace('-', '')` (부분 문자열) |
+  | 분리 | `str.split('-')` → 리스트들, `.str[0]` 첫 조각, `expand=True` → 여러 열 |
+  | 결합·길이 | `str.cat(sep='-')` 전체를 하나로, `str.len()` 글자 수 |
+  | (참고) 정규식 | `str.findall(r'\d+')`, `str.extract(r'(\d+)')` |
+
+  > 💡 이 사이트·elice(pandas 1.x)에서 `str.replace`의 첫 인자는 정규식으로도 해석될 수 있다. `.` `|` `(` 같은 특수 문자를 지울 때는 `regex=False`를 함께 쓰면 안전하다.
+
+  ## 12주차 '오늘의 문제' 9단계 (employees.csv)
+
+  1. `isna().sum()` 확인, `Salary` 결측 → 평균
+  2. `df.loc[len(df)] = [...]` 새 직원 (열 순서대로)
+  3. `Name` → `str.strip()`, `City` → `str.title()`
+  4. `Email` → `str.split('@').str[0]` → `Username`
+  5. `Username` → `str.replace('-', '').str.replace('_', '')` → `CleanUser`
+  6. `df[df['City'].str.startswith('New')]` (Title Case **후에**)
+  7. `df['AnnualSalary'] = df['Salary'] * 12`
+  8. `df[df['Department'] != 'HR']`, `drop(columns='City')`
+  9. `set_index('Name')`

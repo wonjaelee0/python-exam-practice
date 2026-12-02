@@ -1,0 +1,91 @@
+id: b11-filter-008
+title: 기준 점수 이상인 학생 고르기
+unit: b11
+difficulty: 2
+tags: [pandas.boolean-index, pandas.loc, pandas.empty]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`가 있다. 첫 줄에 과목(`국어`·`영어`·`수학`), 둘째 줄에 기준 점수 `t`가 입력된다.
+
+  - 그 과목 점수가 `t` **이상**인 학생의 `이름`과 그 과목 열만 `loc[조건, 열 목록]`으로 골라 출력하고, 다음 줄에 `인원: 3명`을 출력한다.
+  - 해당하는 학생이 없으면 `조건에 맞는 학생이 없습니다.` 한 줄만 출력한다 (`.empty` 활용).
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  subject = input()
+  t = int(input())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  subject = input()
+  t = int(input())
+
+  result = df.loc[df[subject] >= t, ['이름', subject]]
+  if result.empty:
+      print("조건에 맞는 학생이 없습니다.")
+  else:
+      print(result)
+      print(f"인원: {len(result)}명")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    subject = input()
+    t = int(input())
+    mask = df[subject] >= t
+    if mask.sum() == 0:
+        print("조건에 맞는 학생이 없습니다.")
+    else:
+        print(df[mask][['이름', subject]])
+        print("인원: " + str(mask.sum()) + "명")
+mutants:
+  - name: 초과(>)로 비교
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      subject = input()
+      t = int(input())
+      result = df.loc[df[subject] > t, ['이름', subject]]
+      if result.empty:
+          print("조건에 맞는 학생이 없습니다.")
+      else:
+          print(result)
+          print(f"인원: {len(result)}명")
+  - name: 빈 결과를 처리하지 않음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      subject = input()
+      t = int(input())
+      result = df.loc[df[subject] >= t, ['이름', subject]]
+      print(result)
+      print(f"인원: {len(result)}명")
+tests:
+  - stdin: "국어\n85\n"
+    public: true
+  - stdin: "영어\n99\n"
+    note: 기준과 같은 점수
+  - stdin: "수학\n100\n"
+    note: 아무도 없음
+  - stdin: "수학\n0\n"
+hints:
+  - "조건식 `df[subject] >= t`는 True/False 시리즈입니다. 이걸 `loc[조건, 열]`의 행 자리에 넣습니다."
+  - "결과 데이터프레임에 행이 없으면 `result.empty`가 True입니다."
+explanation: |
+  불리언 인덱싱은 조건이 True인 행만 남깁니다. 행을 고르면서 특정 열만 보고 싶을 때는 `df.loc[조건, ['이름', '국어']]`가 편합니다.
+  남은 행의 원래 인덱스 번호가 그대로 보인다는 점도 확인하세요.

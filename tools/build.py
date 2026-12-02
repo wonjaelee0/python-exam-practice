@@ -43,13 +43,16 @@ import lint_rules  # noqa: E402
 import quizbuild  # noqa: E402  (tools/quizbuild.py — 이론 퀴즈)
 import notesbuild  # noqa: E402  (tools/notesbuild.py — 요약 노트)
 
-# elice와 같은 Python 3.6 + NumPy(3.6을 지원하는 마지막 판 1.19.5). 실행할 때는 --network none
+# elice와 같은 Python 3.6 + NumPy·Pandas(3.6을 지원하는 마지막 판 1.19.5·1.1.5). 실행할 때는 --network none
 NUMPY_36 = "1.19.5"
-DOCKER_IMAGE = f"python-exam-py36:numpy-{NUMPY_36}"
-DOCKERFILE = f"FROM python:3.6-slim\nRUN pip install --no-cache-dir numpy=={NUMPY_36}\n"
+PANDAS_36 = "1.1.5"
+DOCKER_IMAGE = f"python-exam-py36:numpy-{NUMPY_36}-pandas-{PANDAS_36}"
+DOCKERFILE = (f"FROM python:3.6-slim\n"
+              f"RUN pip install --no-cache-dir numpy=={NUMPY_36} pandas=={PANDAS_36}\n")
 FORMATS = {"write", "fill", "debug"}
 STYLES = {"elice-main", "elice-pre", "elice-extra"}
 REQUIRED = ["id", "title", "unit", "difficulty", "statement", "solution", "tests"]
+FILE_NAME = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_.-]{0,60}$")  # 문제에 딸린 데이터 파일(CSV 등)
 EXTERNAL_IMG = re.compile(r"!\[[^\]]*\]\(\s*(https?:)?//|<img[^>]+src=[\"']\s*(https?:)?//", re.I)
 STRICT_RULES = {1, 2, 4, 5}  # 정답 코드가 어기면 빌드 실패
 
@@ -166,6 +169,16 @@ def validate_schema(p: dict, path: Path, units: dict, seen: set, errors: list, w
         errors.append("빈칸형(fill)은 starter에 _____가 있어야 합니다")
     if EXTERNAL_IMG.search(p["statement"]):
         errors.append("지문에 외부 이미지 링크 금지 (GitHub Pages 교차 출처 격리·저작권)")
+    files = p.get("files")
+    if files is not None:
+        if not isinstance(files, dict) or not files:
+            errors.append("files는 {파일이름: 내용} 사전")
+        else:
+            for name, text in files.items():
+                if not isinstance(name, str) or not FILE_NAME.match(name):
+                    errors.append(f"데이터 파일 이름이 올바르지 않습니다: {name!r} (영문·숫자·_-. 만)")
+                if not isinstance(text, str):
+                    errors.append(f"데이터 파일 {name!r}의 내용은 문자열")
     tests = p["tests"]
     if not isinstance(tests, list) or not tests:
         errors.append("tests는 비어 있지 않은 목록")
@@ -275,12 +288,13 @@ def main() -> int:
     for p in problems:
         pid = p["id"]
         for i, t in enumerate(p["tests"]):
-            jobs.append({"key": f"{pid}::sol::{i}", "code": p["solution"], "stdin": t["stdin"], "timeout": build_timeout})
+            fx = {"files": p["files"]} if p.get("files") else {}
+            jobs.append({"key": f"{pid}::sol::{i}", "code": p["solution"], "stdin": t["stdin"], "timeout": build_timeout, **fx})
             jobs2.append(jobs[-1])
             for k, alt in enumerate(p.get("alt_solutions") or []):
-                jobs.append({"key": f"{pid}::alt{k}::{i}", "code": alt, "stdin": t["stdin"], "timeout": build_timeout})
+                jobs.append({"key": f"{pid}::alt{k}::{i}", "code": alt, "stdin": t["stdin"], "timeout": build_timeout, **fx})
             for k, m in enumerate(p.get("mutants") or []):
-                jobs.append({"key": f"{pid}::mut{k}::{i}", "code": m["code"], "stdin": t["stdin"], "timeout": build_timeout})
+                jobs.append({"key": f"{pid}::mut{k}::{i}", "code": m["code"], "stdin": t["stdin"], "timeout": build_timeout, **fx})
     qj1, qj2 = quizbuild.jobs_for(quiz_sets, build_timeout)
     jobs += qj1
     jobs2 += qj2
@@ -390,6 +404,7 @@ def main() -> int:
                 "statement": p["statement"], "starter": p["starter"], "hints": p.get("hints") or [],
                 "explanation": p.get("explanation") or "", "limits": p["limits"], "tests": tests,
                 "solution": b64(p["solution"]),
+                **({"files": p["files"]} if p.get("files") else {}),
             })
             manifest_problems.append({"id": p["id"], "unit": uid, "no": no, "title": p["title"],
                                       "difficulty": p["difficulty"], "tags": p.get("tags") or [], "format": p["format"]})
@@ -401,7 +416,8 @@ def main() -> int:
         (out_dir / fname).write_text(body, encoding="utf-8")
         manifest_units.append({"id": uid, "title": u["title"], "short": u.get("short", uid), "order": u.get("order", 99),
                                "summary": u.get("summary", ""), "file": fname, "count": len(out_problems),
-                               "course": u["course"], "private": u["private"]})
+                               "course": u["course"], "private": u["private"],
+                               **({"exam": str(u["exam"])} if u.get("exam") else {})})
 
     quiz_dir = out_dir / "quiz"
     if quiz_dir.exists():
@@ -428,7 +444,8 @@ def main() -> int:
                    "title": config["site"]["title"], "defaultCourse": default_course},
         "courses": [{"id": c["id"], "title": c["title"], "subtitle": c.get("subtitle", ""),
                      "examLabel": c.get("exam_label", "시험"),
-                     "examDate": str(c["exam_date"]) if c.get("exam_date") else None}
+                     "examDate": str(c["exam_date"]) if c.get("exam_date") else None,
+                     "examScope": c.get("exam_scope") or None, "examNotice": c.get("exam_notice") or []}
                     for c in config.get("courses") or [{"id": default_course, "title": config["site"]["title"]}]],
         "units": manifest_units,
         "problems": manifest_problems,

@@ -1,0 +1,90 @@
+id: b14-comma-int-002
+title: 천 단위 쉼표를 지우고 정수로
+unit: b14
+difficulty: 2
+tags: [pandas.str-replace, pandas.astype, pandas.dtypes, pandas.sum]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `시군구 대상자수 수검자수`가 입력된다. 대상자수에는 `12,345`처럼 **천 단위 쉼표**가 섞여 있고, 수검자수는 쉼표 없는 숫자 문자열이다.
+  starter가 모든 값을 문자열로 담은 `df`를 만든다.
+
+  1. `대상자수`는 쉼표를 지운 뒤(`str.replace`) `astype(int)`, `수검자수`는 바로 `astype(int)`로 바꾼다.
+  2. `print(df[['대상자수', '수검자수']].dtypes)`
+  3. `print(df)`
+  4. `합계: 대상자 15651명, 수검자 11804명, 전체 수검률 75.4%` — 수검률은 합계끼리 나눠 소수 첫째 자리
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+
+  df['대상자수'] = df['대상자수'].str.replace(',', '').astype(int)
+  df['수검자수'] = df['수검자수'].astype(int)
+  print(df[['대상자수', '수검자수']].dtypes)
+  print(df)
+  a = df['대상자수'].sum()
+  b = df['수검자수'].sum()
+  print(f"합계: 대상자 {a}명, 수검자 {b}명, 전체 수검률 {b / a * 100:.1f}%")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = [input().split() for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+    df['대상자수'] = df['대상자수'].apply(lambda s: int(s.replace(',', '')))
+    df['수검자수'] = df['수검자수'].apply(int)
+    df = df.astype({'대상자수': 'int64', '수검자수': 'int64'})
+    print(df[['대상자수', '수검자수']].dtypes)
+    print(df)
+    a, b = df['대상자수'].sum(), df['수검자수'].sum()
+    print("합계: 대상자 %d명, 수검자 %d명, 전체 수검률 %.1f%%" % (a, b, b / a * 100))
+mutants:
+  - name: 행별 수검률의 평균을 냄
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+      df['대상자수'] = df['대상자수'].str.replace(',', '').astype(int)
+      df['수검자수'] = df['수검자수'].astype(int)
+      print(df[['대상자수', '수검자수']].dtypes)
+      print(df)
+      a = df['대상자수'].sum()
+      b = df['수검자수'].sum()
+      rate = (df['수검자수'] / df['대상자수'] * 100).mean()
+      print(f"합계: 대상자 {a}명, 수검자 {b}명, 전체 수검률 {rate:.1f}%")
+  - name: 대상자수를 실수로 바꿈
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수'])
+      df['대상자수'] = df['대상자수'].str.replace(',', '').astype(float)
+      df['수검자수'] = df['수검자수'].astype(int)
+      print(df[['대상자수', '수검자수']].dtypes)
+      print(df)
+      a = df['대상자수'].sum()
+      b = df['수검자수'].sum()
+      print(f"합계: 대상자 {a}명, 수검자 {b}명, 전체 수검률 {b / a * 100:.1f}%")
+tests:
+  - stdin: "3\n종로구 1,779 1393\n중구 12,345 9520\n용산구 1,527 891\n"
+    public: true
+  - stdin: "1\n세종시 980 700\n"
+    note: 쉼표 없는 값
+  - stdin: "4\n강남구 218,964 149334\n울릉군 4,273 2848\n완도군 31,020 22001\n부안군 25,410 18003\n"
+  - stdin: "2\n가 1,000 999\n나 100 1\n"
+hints:
+  - "`'12,345'`는 문자열이라 바로 int로 바꿀 수 없습니다 → `str.replace(',', '')` 먼저"
+  - "전체 수검률은 행마다 구한 비율의 평균이 아니라 `수검자 합 ÷ 대상자 합 × 100`입니다."
+explanation: |
+  숫자여야 할 열의 자료형이 `object`라면 숫자가 아닌 글자(쉼표, `-` 등)가 섞여 있다는 신호입니다.
+  비율을 합칠 때 단순 평균을 내면 작은 지역과 큰 지역이 같은 무게로 계산되므로 반드시 합계끼리 나눠야 합니다.

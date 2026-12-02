@@ -20,6 +20,7 @@ const cloneFile = (f) => ({
   code: f.code,
   tests: (f.tests || []).map((t) => ({ stdin: t.stdin || '', expected: t.expected || '' })),
   traceInput: f.traceInput || '',
+  ...(f.data ? { data: { ...f.data } } : {}), // 문제에서 가져온 데이터 파일(CSV 등)
 });
 
 function b64urlEncode(text) {
@@ -465,7 +466,7 @@ export function Ide({ manifest, query }) {
           runner.stop();
         }
       }, 250);
-      res = await runner.run(code, term);
+      res = await runner.run(code, term, { files: file.data });
       if (res.status === 'error' && res.traceback) term.write(res.traceback, 'err');
       else if (res.status === 'output-limit') term.write('\n' + res.traceback + '\n', 'err');
       else if (res.status === 'interrupted') term.write('\n^C 실행을 중단했습니다.\n', 'err');
@@ -511,6 +512,7 @@ export function Ide({ manifest, query }) {
       applyWarnings(await runner.check(code));
       const items = await runner.grade(code, tests, {
         timeoutMs: 5000,
+        files: file.data,
         onProgress: (i) => setGrading({ done: i + 1, total: tests.length }),
       });
       setResults((r) => ({ ...r, [file.id]: { items, tests } }));
@@ -538,7 +540,7 @@ export function Ide({ manifest, query }) {
     tracingRef.current = true;
     setTracing(true);
     try {
-      const res = await runner.trace(code, input, { maxSteps: MAX_STEPS, timeoutMs: 10000 });
+      const res = await runner.trace(code, input, { maxSteps: MAX_STEPS, timeoutMs: 10000, files: file.data });
       if (disposed.current) return;
       setTrace({ ...res, fileId: file.id, index: 0, input });
       if (res.steps?.length && activeIdRef.current === file.id) editorRef.current?.updateOptions({ readOnly: true });

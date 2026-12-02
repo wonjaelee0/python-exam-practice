@@ -1,0 +1,111 @@
+id: b14-fill-pipeline-011
+title: "[빈칸] 14주차 전처리 흐름 한 번에"
+unit: b14
+difficulty: 3
+format: fill
+tags: [pandas.replace, pandas.dropna, pandas.str-replace, pandas.astype, pandas.fillna, pandas.groupby]
+files:
+  raw.csv: |
+    연도,시도,연령대,대상자수,수검자수,수검률,비고
+    2023,서울특별시,20-24세,"1,079",589,54.6,없음
+    2023, 서울특별시 ,25-29세,"1,588",1249,,없음
+    2023,서울,19세 이하,-,-,,없음
+    2023,부산광역시,20-24세,812,503,61.9,없음
+    2023,부산,25-29세,"1,204",-,,정정
+    2023,부산광역시,80-84세,644,331,,없음
+statement: |
+  `raw.csv`를 읽은 `df`를 정리하도록 빈칸을 채우시오. 시도 이름이 입력되면 마지막에 그 시도의 정리된 행을 출력한다.
+
+  1. `비고` 열 삭제
+  2. `대상자수`·`수검자수`의 `-` → `np.nan`, 둘 중 하나라도 비면 행 삭제
+  3. `대상자수`는 쉼표 제거 후 정수, `수검자수`는 정수로
+  4. 빠진 `수검률`은 `수검자수 ÷ 대상자수 × 100`을 `round(1)`해 채움
+  5. `시도`는 앞뒤 공백 제거 후 사전으로 표준 이름 통일
+  6. `시도별 수검률` = 합계로 계산해 `round(1)`, 마지막 줄에 입력한 시도의 행들 출력
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('raw.csv')
+  target = input()
+
+  df = df.drop(columns=_____)
+  df[['대상자수', '수검자수']] = df[['대상자수', '수검자수']].replace('-', _____)
+  df = df.dropna(subset=_____)
+  df['대상자수'] = df['대상자수'].str.replace(',', '').astype(_____)
+  df['수검자수'] = df['수검자수'].astype(int)
+  df['수검률'] = df['수검률'].fillna((df['수검자수'] / df['대상자수'] * 100).round(1))
+  df['시도'] = df['시도'].str._____().replace({'서울': '서울특별시', '부산': '부산광역시'})
+
+  g = df.groupby('시도')[['대상자수', '수검자수']]._____()
+  print((g['수검자수'] / g['대상자수'] * 100).round(1))
+  print(df[df['시도'] == target])
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  df = pd.read_csv('raw.csv')
+  target = input()
+
+  df = df.drop(columns='비고')
+  df[['대상자수', '수검자수']] = df[['대상자수', '수검자수']].replace('-', np.nan)
+  df = df.dropna(subset=['대상자수', '수검자수'])
+  df['대상자수'] = df['대상자수'].str.replace(',', '').astype(int)
+  df['수검자수'] = df['수검자수'].astype(int)
+  df['수검률'] = df['수검률'].fillna((df['수검자수'] / df['대상자수'] * 100).round(1))
+  df['시도'] = df['시도'].str.strip().replace({'서울': '서울특별시', '부산': '부산광역시'})
+
+  g = df.groupby('시도')[['대상자수', '수검자수']].sum()
+  print((g['수검자수'] / g['대상자수'] * 100).round(1))
+  print(df[df['시도'] == target])
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    df = pd.read_csv('raw.csv')
+    target = input()
+    df = df.drop(columns=['비고'])
+    for c in ['대상자수', '수검자수']:
+        df[c] = df[c].replace('-', np.nan)
+    df = df[df['대상자수'].notna() & df['수검자수'].notna()]
+    df['대상자수'] = df['대상자수'].apply(lambda s: int(s.replace(',', '')))
+    df['수검자수'] = df['수검자수'].apply(int)
+    miss = df['수검률'].isna()
+    df.loc[miss, '수검률'] = (df.loc[miss, '수검자수'] / df.loc[miss, '대상자수'] * 100).round(1)
+    m = {'서울': '서울특별시', '부산': '부산광역시'}
+    df['시도'] = df['시도'].apply(lambda s: m.get(s.strip(), s.strip()))
+    a = df.groupby('시도')['대상자수'].sum()
+    b = df.groupby('시도')['수검자수'].sum()
+    print((b / a * 100).round(1))
+    print(df[df['시도'] == target])
+mutants:
+  - name: 공백 제거를 빼먹음
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      df = pd.read_csv('raw.csv')
+      target = input()
+      df = df.drop(columns='비고')
+      df[['대상자수', '수검자수']] = df[['대상자수', '수검자수']].replace('-', np.nan)
+      df = df.dropna(subset=['대상자수', '수검자수'])
+      df['대상자수'] = df['대상자수'].str.replace(',', '').astype(int)
+      df['수검자수'] = df['수검자수'].astype(int)
+      df['수검률'] = df['수검률'].fillna((df['수검자수'] / df['대상자수'] * 100).round(1))
+      df['시도'] = df['시도'].replace({'서울': '서울특별시', '부산': '부산광역시'})
+      g = df.groupby('시도')[['대상자수', '수검자수']].sum()
+      print((g['수검자수'] / g['대상자수'] * 100).round(1))
+      print(df[df['시도'] == target])
+tests:
+  - stdin: "서울특별시\n"
+    public: true
+  - stdin: "부산광역시\n"
+  - stdin: "대구광역시\n"
+    note: 없는 시도 → 빈 표
+hints:
+  - "`replace('-', np.nan)`, `dropna(subset=[...])`, `str.replace(',', '').astype(int)`"
+  - "공백 제거는 `str.strip()`, 그룹 합계는 `sum()`"
+explanation: |
+  14주차 실습의 정리 순서 그대로입니다: 쓸모없는 열 삭제 → 숨은 결측 표시 통일 → 알 수 없는 행 삭제 → 숫자형 변환 → 계산 가능한 결측 채우기 → 범주 표기 통일 → 합계로 비율 계산.
+  CSV에서 `"1,079"`처럼 따옴표로 감싼 값은 쉼표가 든 문자열로 읽힙니다.

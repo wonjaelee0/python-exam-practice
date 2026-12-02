@@ -1,0 +1,73 @@
+id: b11-series-score-001
+title: 과목 점수 시리즈 만들기
+unit: b11
+difficulty: 1
+tags: [pandas.series, pandas.series-name, pandas.mean]
+statement: |
+  첫 줄에 과목 이름들, 둘째 줄에 같은 순서로 점수(정수)가 공백으로 구분되어 입력된다(프롬프트 없음).
+
+  1. 과목 이름을 **인덱스**, 점수를 값으로 하고 이름(`name`)이 `점수`인 시리즈를 만들어 그대로 `print` 한다.
+  2. 이어서 `총점: 255`, `평균: 85.0`을 출력한다. 평균은 소수 첫째 자리까지(`:.1f`).
+
+  > 사용할 함수: `pd.Series(값, index=..., name=...)`, `sum()`, `mean()`
+starter: |
+  import pandas as pd
+
+  subjects = input().split()
+  scores = [int(x) for x in input().split()]
+solution: |
+  import pandas as pd
+
+  subjects = input().split()
+  scores = [int(x) for x in input().split()]
+  s = pd.Series(scores, index=subjects, name='점수')
+  print(s)
+  print(f"총점: {s.sum()}")
+  print(f"평균: {s.mean():.1f}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    subjects = input().split()
+    scores = list(map(int, input().split()))
+    s = pd.Series(dict(zip(subjects, scores)))
+    s.name = '점수'
+    print(s)
+    print("총점:", s.sum())
+    print("평균: %.1f" % s.mean())
+mutants:
+  - name: name을 주지 않음
+    code: |
+      import pandas as pd
+
+      subjects = input().split()
+      scores = [int(x) for x in input().split()]
+      s = pd.Series(scores, index=subjects)
+      print(s)
+      print(f"총점: {s.sum()}")
+      print(f"평균: {s.mean():.1f}")
+  - name: 평균 자릿수를 맞추지 않음
+    code: |
+      import pandas as pd
+
+      subjects = input().split()
+      scores = [int(x) for x in input().split()]
+      s = pd.Series(scores, index=subjects, name='점수')
+      print(s)
+      print(f"총점: {s.sum()}")
+      print(f"평균: {s.mean()}")
+tests:
+  - stdin: "국어 영어 수학\n90 80 85\n"
+    public: true
+  - stdin: "수학\n77\n"
+    note: 과목 하나
+  - stdin: "국어 영어 수학 과학 사회\n88 92 75 64 100\n"
+  - stdin: "Python Java\n95 70\n"
+  - stdin: "국어 영어 수학\n90 80 86\n"
+    note: 평균이 나누어떨어지지 않음
+hints:
+  - "`pd.Series(scores, index=subjects, name='점수')`처럼 값·인덱스·이름을 한 번에 줄 수 있습니다."
+  - "이름을 주면 출력 마지막 줄이 `Name: 점수, dtype: int64`가 됩니다."
+explanation: |
+  시리즈는 **인덱스가 붙은 1차원 배열**입니다. `name`은 시리즈 자체의 이름이라 출력 맨 아래 `Name: 점수`로 보이고,
+  나중에 데이터프레임의 열이 될 때 열 이름이 됩니다. `sum()`은 정수 시리즈면 정수, `mean()`은 항상 실수입니다.

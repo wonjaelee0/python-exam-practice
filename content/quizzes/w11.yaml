@@ -1,0 +1,343 @@
+id: w11
+short: 11주차
+title: 판다스 기초 (Series·DataFrame·선택·필터)
+order: 11
+exam: final
+summary: 시리즈·데이터프레임 구조와 속성, head·info·describe, set_index·reset_index·astype, df[]·loc·iloc, 조건 필터(& | ~), isin·between, 집계와 axis
+items:
+  - id: w11-01
+    type: mc
+    prompt: 판다스의 두 핵심 자료구조로 옳게 짝지은 것은?
+    choices: ["리스트와 딕셔너리", "시리즈(Series)와 데이터프레임(DataFrame)", "ndarray와 matrix", "튜플과 집합"]
+    answer: 2
+    explanation: 1차원은 Series, 2차원 표는 DataFrame입니다.
+
+  - id: w11-02
+    type: short
+    prompt: "판다스를 관례대로 불러오는 문장을 쓰시오. (`import ____ as ____` 형태 전체)"
+    answer: ["import pandas as pd"]
+    explanation: "`import pandas as pd`가 관례입니다. 넘파이는 `import numpy as np`."
+
+  - id: w11-03
+    type: ox
+    prompt: 시리즈는 넘파이 배열처럼 모든 값이 같은 자료형이며, 각 값에 인덱스(레이블)를 붙일 수 있다.
+    answer: O
+    explanation: 시리즈는 '인덱스가 붙은 1차원 배열'입니다.
+
+  - id: w11-04
+    type: predict
+    code: |
+      import pandas as pd
+      sr = pd.Series([10, 20, 30])
+      print(sr)
+    explanation: 인덱스를 지정하지 않으면 0부터 번호가 붙고, 마지막 줄에 자료형이 나옵니다.
+
+  - id: w11-05
+    type: predict
+    code: |
+      import pandas as pd
+      sr = pd.Series({'a': 100, 'b': 200, 'c': 300})
+      print(sr['b'])
+      print(sr.index.tolist())
+    explanation: 딕셔너리로 만들면 키가 인덱스가 됩니다.
+
+  - id: w11-06
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series([90, 85, 77], index=['A', 'B', 'C'], name='score')
+      s += 5
+      print(s)
+    explanation: "`+= 5`는 모든 값에 더해집니다(브로드캐스팅). `name`은 마지막 줄 `Name: score`로 보입니다."
+
+  - id: w11-07
+    type: mc
+    prompt: "Series의 `name` 속성에 대한 설명으로 옳은 것은?"
+    choices:
+      - 인덱스 각각의 이름이다
+      - 시리즈 자체의 이름이며, 데이터프레임의 열이 될 때 열 이름이 된다
+      - 시리즈에 저장된 값들의 자료형이다
+      - 반드시 지정해야 하며 생략하면 오류가 난다
+    answer: 2
+    explanation: "지정하지 않으면 `None`입니다."
+
+  - id: w11-08
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이', '박', '최'],
+                         '국어': [88, 92, 95, 70, 100],
+                         '수학': [90.1, 85.2, 100.0, 75.3, 95.6]})
+      print(df.shape)
+      print(df.size)
+      print(df.ndim)
+    explanation: "shape는 (행, 열), size는 전체 칸 수 5×3=15, 데이터프레임의 ndim은 항상 2입니다."
+
+  - id: w11-09
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김'], '국어': [88, 92], '수학': [90.1, 85.2]})
+      print(df.dtypes)
+    explanation: 문자열 열은 object, 정수는 int64, 실수는 float64입니다.
+
+  - id: w11-10
+    type: mc
+    prompt: "`df.info()`로 확인할 수 **없는** 것은?"
+    choices: ["행·열 개수", "열마다 결측치가 아닌 값의 개수", "열마다 자료형", "열마다 평균과 표준편차"]
+    answer: 4
+    explanation: "평균·표준편차 같은 통계 요약은 `describe()`입니다."
+
+  - id: w11-11
+    type: short
+    prompt: 수치형 열의 개수·평균·표준편차·최솟값·사분위수·최댓값을 한 번에 보여 주는 메서드 이름은? (괄호 없이)
+    answer: ["describe", "df.describe", "describe()", "df.describe()"]
+    explanation: "`df.describe()` — 25%·50%·75%는 사분위수, 50%가 중앙값입니다."
+
+  - id: w11-12
+    type: ox
+    prompt: "`df.head()`처럼 개수를 생략하면 위에서 5개 행을 보여 준다."
+    answer: O
+    explanation: 기본값 n=5. `tail()`도 마찬가지입니다.
+
+  - id: w11-13
+    type: mc
+    prompt: "`df.T`의 결과는?"
+    choices: ["상위 3개 행", "행과 열을 바꾼(전치) 표", "자료형 목록", "결측치 개수"]
+    answer: 2
+    explanation: T는 transpose(전치)입니다.
+
+  - id: w11-14
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이'], '국어': [88, 92, 95]})
+      df = df.set_index('이름')
+      print(df)
+      print(df.columns.tolist())
+    explanation: 인덱스로 설정한 열은 일반 열에서 빠집니다. 인덱스 이름이 열 이름 아래 줄에 따로 보입니다.
+
+  - id: w11-15
+    type: blank
+    prompt: 인덱스로 옮겨 둔 `이름`을 다시 일반 열로 되돌리시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김'], '국어': [88, 92]}).set_index('이름')
+      df = df._____()
+      print(df)
+    blanks: [["reset_index"]]
+    explanation: "`reset_index()`는 인덱스를 다시 열로 돌리고 0부터 새 번호를 매깁니다."
+
+  - id: w11-16
+    type: blank
+    prompt: "`수학` 열의 실수 값을 정수로 바꾸시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'수학': [90.1, 85.7, 100.0]})
+      df['수학'] = df['수학']._____(int)
+      print(df['수학'].tolist())
+    blanks: [["astype"]]
+    explanation: "`astype(int)`는 소수점 아래를 버립니다(반올림 아님) → 85.7은 85."
+
+  - id: w11-17
+    type: mc
+    prompt: "`df['국어']`의 결과 자료형은?"
+    choices: ["DataFrame", "Series", "list", "ndarray"]
+    answer: 2
+    explanation: "열 하나는 Series, `df[['국어']]`처럼 리스트로 고르면 DataFrame입니다."
+
+  - id: w11-18
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [88, 92, 95], '영어': [85, 90, 98]})
+      print(type(df[['국어']]).__name__)
+      print(type(df['국어']).__name__)
+    explanation: 대괄호 두 겹(리스트)이면 데이터프레임, 한 겹(문자열)이면 시리즈입니다.
+
+  - id: w11-19
+    type: ox
+    prompt: "`df[0:3]`은 0, 1, 2번 **열**을 고른다."
+    answer: X
+    explanation: "`df[]`에 슬라이스를 넣으면 **행**을 위치로 자릅니다."
+
+  - id: w11-20
+    type: ox
+    prompt: "`df[1, 2]`처럼 `df[]`에 행·열 두 위치를 함께 쓸 수 있다."
+    answer: X
+    explanation: "`df[]`는 2차원 인덱싱을 지원하지 않습니다. `df.iloc[1, 2]`나 `df.loc[행, 열]`을 씁니다."
+
+  - id: w11-21
+    type: mc
+    prompt: "`loc`와 `iloc`의 설명으로 옳은 것은?"
+    choices:
+      - "`loc`는 정수 위치, `iloc`는 레이블 기준이다"
+      - "`loc`는 레이블 기준이고 슬라이싱 끝을 포함, `iloc`는 정수 위치이고 끝을 제외한다"
+      - "둘 다 슬라이싱 끝을 포함한다"
+      - "둘 다 열만 선택할 수 있다"
+    answer: 2
+    explanation: "`loc['b':'d']`는 d 포함, `iloc[1:3]`은 3 제외."
+
+  - id: w11-22
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [88, 92, 95, 70, 100]}, index=['a', 'b', 'c', 'd', 'e'])
+      print(df.loc['b':'d', '국어'].tolist())
+      print(df.iloc[1:3, 0].tolist())
+    explanation: loc는 끝 레이블 d까지, iloc는 위치 3 직전까지입니다.
+
+  - id: w11-23
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이'], '국어': [88, 92, 95]})
+      print(df.iloc[-1, 0])
+      print(df.loc[1, '국어'])
+    explanation: "`iloc[-1, 0]`은 마지막 행·첫 열, `loc[1, '국어']`는 인덱스 레이블 1의 국어입니다."
+
+  - id: w11-24
+    type: blank
+    prompt: "인덱스가 `c`, `e`인 행의 `이름`과 `수학` 열을 고르시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이', '박', '최'], '수학': [90, 85, 100, 75, 95]},
+                        index=['a', 'b', 'c', 'd', 'e'])
+      print(df._____[['c', 'e'], ['이름', '수학']])
+    blanks: [["loc"]]
+    explanation: 레이블 목록으로 행·열을 함께 고를 때는 loc입니다.
+
+  - id: w11-25
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이', '박'], '국어': [88, 92, 95, 70]})
+      print(df[df['국어'] >= 90])
+    explanation: 조건이 True인 행만 남고, 원래 인덱스 번호가 그대로 보입니다.
+
+  - id: w11-26
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'age': [23, 31, 27], 'city': ['Seoul', 'Busan', 'Seoul']})
+      print(df[(df['age'] > 25) and (df['city'] == 'Seoul')])
+    error: true
+    explanation: "시리즈끼리 `and`를 쓰면 참·거짓이 모호하다는 **ValueError**가 납니다. `&`를 쓰세요."
+
+  - id: w11-27
+    type: blank
+    prompt: 나이가 25 초과이고 도시가 Seoul인 행을 고르시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'age': [23, 31, 27], 'city': ['Seoul', 'Busan', 'Seoul']})
+      print(df[(df['age'] > 25) _____ (df['city'] == 'Seoul')])
+    blanks: [["&"]]
+    explanation: 그리고는 `&`, 또는은 `|`, 부정은 `~`. 조건마다 괄호가 필요합니다.
+
+  - id: w11-28
+    type: ox
+    prompt: "`df[(df['a'] > 1) | (df['b'] < 3)]`에서 괄호를 빼고 `df[df['a'] > 1 | df['b'] < 3]`로 써도 결과가 같다."
+    answer: X
+    explanation: "`|`가 비교 연산자보다 먼저 계산되어 `1 | df['b']`처럼 엉뚱하게 묶입니다(오류 또는 다른 결과)."
+
+  - id: w11-29
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [88, 92, 95], '수학': [90, 85, 100]}, index=['a', 'b', 'c'])
+      mask = df['국어'] >= 90
+      print(df.loc[mask, '수학'])
+    explanation: "`loc[조건, 열]` — 조건에 맞는 행에서 그 열만 꺼냅니다."
+
+  - id: w11-30
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series([15, 22, 30, 41])
+      print(s.between(20, 30).tolist())
+      print(s.isin([15, 41]).sum())
+    explanation: "`between`은 양 끝 포함, `isin`은 목록 안에 있으면 True. True 개수는 sum으로 셉니다."
+
+  - id: w11-31
+    type: mc
+    prompt: "`df.mean()`의 기본 동작으로 옳은 것은?"
+    choices: ["행마다 평균(axis=1)", "열마다 평균(axis=0)", "전체 값 하나의 평균", "결측치가 있으면 오류"]
+    answer: 2
+    explanation: 집계 메서드의 기본은 axis=0으로 각 열의 결과를 구합니다. 결측치는 빼고 계산합니다.
+
+  - id: w11-32
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [90, 80, 70], '영어': [85, 75, 95], '수학': [100, 60, 80]})
+      print(df.sum())
+      print(df.max(axis=1).tolist())
+    explanation: "sum()은 열마다, `max(axis=1)`은 행마다 최댓값입니다."
+
+  - id: w11-33
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [90, 80, 70], '영어': [85, 75, 95]})
+      print(df.mean(axis=1))
+    explanation: 행마다 평균 → (90+85)/2=87.5, (80+75)/2=77.5, (70+95)/2=82.5.
+
+  - id: w11-34
+    type: mc
+    prompt: "`count()`와 `size`의 차이로 옳은 것은?"
+    choices:
+      - 둘 다 결측치를 포함해 센다
+      - "`count()`는 결측치를 빼고 세고, `size`는 결측치를 포함한 전체 개수다"
+      - "`count()`는 열 개수, `size`는 행 개수다"
+      - 차이가 없다
+    answer: 2
+    explanation: 결측치 처리 문제에서 자주 묻는 차이입니다.
+
+  - id: w11-35
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'메뉴': ['아메리카노', '라떼', '아메리카노'], '가격': [4000.0, 4500.0, 4000.0], '수량': [1.0, 2.0, 3.0]})
+      df['수량'] = df['수량'].astype(int)
+      df['총금액'] = df['가격'] * df['수량']
+      print(df['총금액'].sum())
+    explanation: 실수 × 정수는 실수 → 합계도 4000+9000+12000=25000.0.
+
+  - id: w11-36
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'시간': ['08:10', '09:50', '10:20', '11:40']})
+      print(len(df[df['시간'] >= '10:00']))
+    explanation: "'HH:MM' 형식 문자열은 사전 순 비교가 곧 시간 비교입니다 → 2건."
+
+  - id: w11-37
+    type: ox
+    prompt: "`df.values`는 데이터프레임의 값을 넘파이 배열(ndarray)로 돌려준다."
+    answer: O
+    explanation: 판다스는 내부적으로 넘파이를 이용합니다. 문자열과 숫자가 섞이면 object 배열이 됩니다.
+
+  - id: w11-38
+    type: short
+    prompt: "데이터프레임에 데이터가 하나도 없으면 True를 돌려주는 속성 이름은?"
+    answer: ["empty", "df.empty"]
+    explanation: "`df.empty` — 조건 필터 결과가 비었는지 확인할 때 씁니다."
+
+  - id: w11-39
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'a': [1, 2, 3]})
+      print(df[df['a'] > 5].empty)
+      print(len(df[df['a'] > 1]))
+    explanation: 조건을 만족하는 행이 없으면 빈 데이터프레임 → empty는 True.
+
+  - id: w11-40
+    type: essay
+    prompt: "`df.loc[2]`와 `df.iloc[2]`가 서로 다른 행을 돌려줄 수 있는 경우를 예를 들어 설명하시오."
+    answer: |
+      loc는 인덱스 레이블, iloc는 정수 위치로 행을 찾는다. 예를 들어 행을 정렬하거나 일부를 삭제해 인덱스가 [5, 2, 7]처럼 되어 있으면
+      df.loc[2]는 레이블이 2인 행(두 번째 행)을, df.iloc[2]는 위치 2인 행(레이블 7, 세 번째 행)을 돌려준다.
+    points:
+      - "loc = 레이블(인덱스 이름), iloc = 정수 위치"
+      - "정렬·삭제 후 인덱스 번호와 위치가 달라지는 예"

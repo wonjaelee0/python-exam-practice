@@ -1,0 +1,75 @@
+id: b12-str-case-010
+title: 공백 제거와 대소문자 정리 (str 접근자)
+unit: b12
+difficulty: 2
+tags: [pandas.str, pandas.str-strip, pandas.str-title, pandas.nunique]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 고객의 도시 이름이 한 줄씩 입력된다. 앞뒤 공백과 대소문자가 제멋대로다(예: `  new york`, `NEW YORK `).
+  starter가 이 값들로 시리즈 `city`를 만든다.
+
+  1. `정리 전 종류: 5` — 처음 시리즈의 서로 다른 값 개수 (`nunique()`)
+  2. 앞뒤 공백을 없애고 각 단어 첫 글자만 대문자로(`str.strip()`, `str.title()`) 바꾼 시리즈를 `print`
+  3. `정리 후 종류: 2`
+  4. `가장 긴 이름: 8글자` — 정리한 이름의 길이(`str.len()`) 중 최댓값
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  city = pd.Series([input() for _ in range(n)], name='city')
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  city = pd.Series([input() for _ in range(n)], name='city')
+
+  print(f"정리 전 종류: {city.nunique()}")
+  clean = city.str.strip().str.title()
+  print(clean)
+  print(f"정리 후 종류: {clean.nunique()}")
+  print(f"가장 긴 이름: {clean.str.len().max()}글자")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    city = pd.Series([input() for _ in range(n)], name='city')
+    print("정리 전 종류:", len(set(city)))
+    clean = city.apply(lambda s: s.strip().title())
+    print(clean)
+    print("정리 후 종류:", len(set(clean)))
+    print("가장 긴 이름: " + str(max(len(s) for s in clean)) + "글자")
+mutants:
+  - name: strip을 빼먹음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      city = pd.Series([input() for _ in range(n)], name='city')
+      print(f"정리 전 종류: {city.nunique()}")
+      clean = city.str.title()
+      print(clean)
+      print(f"정리 후 종류: {clean.nunique()}")
+      print(f"가장 긴 이름: {clean.str.len().max()}글자")
+  - name: title 대신 capitalize
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      city = pd.Series([input() for _ in range(n)], name='city')
+      print(f"정리 전 종류: {city.nunique()}")
+      clean = city.str.strip().str.capitalize()
+      print(clean)
+      print(f"정리 후 종류: {clean.nunique()}")
+      print(f"가장 긴 이름: {clean.str.len().max()}글자")
+tests:
+  - stdin: "5\n  new york\nNEW YORK \nseoul\n Seoul\nNew York\n"
+    public: true
+  - stdin: "1\nbusan\n"
+  - stdin: "4\nlos angeles  \n  LOS ANGELES\nnewark\nNewark\n"
+  - stdin: "3\n  san francisco  \ntokyo\nTOKYO  \n"
+hints:
+  - "문자열 시리즈의 메서드는 `시리즈.str.메서드()`로 열 전체에 한 번에 적용합니다."
+  - "`str.strip().str.title()`처럼 이어서 쓸 수 있습니다."
+explanation: |
+  `str` 접근자는 파이썬 문자열 메서드를 시리즈의 모든 값에 적용합니다. 표기를 통일한 뒤에야 같은 값끼리 묶여 `nunique()`가 줄어듭니다.
+  `title()`은 각 단어의 첫 글자를 대문자로, `capitalize()`는 문장 첫 글자만 대문자로 바꿉니다.

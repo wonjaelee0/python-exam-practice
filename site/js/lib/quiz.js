@@ -53,6 +53,13 @@ export function squeeze(s) {
   return out;
 }
 
+function looseOutput(s) {
+  return normOutput(s)
+    .split('\n')
+    .map((l) => l.trim().split(/\s+/).join(' '))
+    .join('\n');
+}
+
 /** 출력 비교용: 줄 끝 공백과 앞뒤 빈 줄은 무시 */
 export function normOutput(s) {
   return String(s ?? '')
@@ -84,7 +91,10 @@ export function grade(item, response) {
         const first = normOutput(response).split(/[\s:(]/)[0].toLowerCase();
         return first !== '' && first === String(sec.answer).toLowerCase();
       }
-      return normOutput(response) !== '' && normOutput(response) === normOutput(sec.answer);
+      if (normOutput(response) === '') return false;
+      if (normOutput(response) === normOutput(sec.answer)) return true;
+      // 판다스 표처럼 열 맞춤 공백이 있는 출력: 줄 안의 공백 개수는 따지지 않는다 (줄 나눔·글자는 그대로)
+      return !!item.loose && looseOutput(response) === looseOutput(sec.answer);
     case 'blank':
       return (
         Array.isArray(response) &&

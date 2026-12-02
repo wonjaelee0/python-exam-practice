@@ -1,0 +1,107 @@
+id: b12-concat-008
+title: concat과 ignore_index
+unit: b12
+difficulty: 3
+tags: [pandas.concat, pandas.ignore_index, pandas.index]
+statement: |
+  1월 회원표 `jan`이 있다. 첫 줄에 2월 신규 회원 수 `m`(1 이상), 다음 `m`줄에 `이름 나이`가 입력된다.
+  2월 회원표 `feb`를 `jan`과 **같은 열 구조**로 만든 뒤 다음을 출력하시오.
+
+  1. `[그대로 붙이기]` — `pd.concat([jan, feb])` 결과
+  2. `인덱스: [0, 1, 2, 0, 1]` — 1번 결과의 인덱스를 `tolist()`로
+  3. `[새 번호]` — `ignore_index=True`로 붙인 결과
+  4. `평균 나이: 27.4` — 합친 전체 회원의 평균 나이 (소수 첫째 자리)
+starter: |
+  import pandas as pd
+
+  jan = pd.DataFrame({'이름': ['민준', '서연', '도윤'], '나이': [24, 31, 22]})
+  m = int(input())
+solution: |
+  import pandas as pd
+
+  jan = pd.DataFrame({'이름': ['민준', '서연', '도윤'], '나이': [24, 31, 22]})
+  m = int(input())
+
+  rows = []
+  for _ in range(m):
+      name, age = input().split()
+      rows.append([name, int(age)])
+  feb = pd.DataFrame(rows, columns=jan.columns)
+
+  both = pd.concat([jan, feb])
+  print("[그대로 붙이기]")
+  print(both)
+  print(f"인덱스: {both.index.tolist()}")
+  renum = pd.concat([jan, feb], ignore_index=True)
+  print("[새 번호]")
+  print(renum)
+  print(f"평균 나이: {renum['나이'].mean():.1f}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    jan = pd.DataFrame({'이름': ['민준', '서연', '도윤'], '나이': [24, 31, 22]})
+    m = int(input())
+    names, ages = [], []
+    for _ in range(m):
+        a, b = input().split()
+        names.append(a)
+        ages.append(int(b))
+    feb = pd.DataFrame({'이름': names, '나이': ages})
+    both = pd.concat([jan, feb])
+    print("[그대로 붙이기]")
+    print(both)
+    print("인덱스:", list(both.index))
+    print("[새 번호]")
+    renum = both.reset_index(drop=True)
+    print(renum)
+    print("평균 나이: %.1f" % renum['나이'].mean())
+mutants:
+  - name: ignore_index를 빼먹음
+    code: |
+      import pandas as pd
+
+      jan = pd.DataFrame({'이름': ['민준', '서연', '도윤'], '나이': [24, 31, 22]})
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          name, age = input().split()
+          rows.append([name, int(age)])
+      feb = pd.DataFrame(rows, columns=jan.columns)
+      both = pd.concat([jan, feb])
+      print("[그대로 붙이기]")
+      print(both)
+      print(f"인덱스: {both.index.tolist()}")
+      print("[새 번호]")
+      print(both)
+      print(f"평균 나이: {both['나이'].mean():.1f}")
+  - name: 순서를 [feb, jan]으로 붙임
+    code: |
+      import pandas as pd
+
+      jan = pd.DataFrame({'이름': ['민준', '서연', '도윤'], '나이': [24, 31, 22]})
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          name, age = input().split()
+          rows.append([name, int(age)])
+      feb = pd.DataFrame(rows, columns=jan.columns)
+      both = pd.concat([feb, jan])
+      print("[그대로 붙이기]")
+      print(both)
+      print(f"인덱스: {both.index.tolist()}")
+      renum = pd.concat([feb, jan], ignore_index=True)
+      print("[새 번호]")
+      print(renum)
+      print(f"평균 나이: {renum['나이'].mean():.1f}")
+tests:
+  - stdin: "2\n하준 35\n예린 25\n"
+    public: true
+  - stdin: "1\n지호 19\n"
+  - stdin: "4\n가 20\n나 21\n다 22\n라 23\n"
+hints:
+  - "`pd.concat([df1, df2])`는 각자의 인덱스를 그대로 유지해 번호가 겹칠 수 있습니다."
+  - "`ignore_index=True`를 주면 0부터 새로 번호를 매깁니다."
+explanation: |
+  인덱스가 겹치면 `loc[0]`이 두 행을 돌려주는 등 나중에 헷갈립니다. 행을 이어 붙일 때는 보통 `ignore_index=True`를 함께 씁니다.
+  붙일 데이터프레임은 `columns=jan.columns`처럼 열 이름을 똑같이 맞춰야 같은 열로 합쳐집니다.

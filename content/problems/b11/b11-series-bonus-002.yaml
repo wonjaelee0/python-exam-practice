@@ -1,0 +1,108 @@
+id: b11-series-bonus-002
+title: 전원 보너스 점수와 개인 점수 조회
+unit: b11
+difficulty: 2
+tags: [pandas.series, pandas.broadcast, pandas.series-index]
+statement: |
+  첫 줄에 학생 수 `n`, 다음 `n`줄에 `이름 점수`, 그다음 줄에 보너스 점수 `b`, 마지막 줄에 조회할 학생 이름이 입력된다(프롬프트 없음).
+
+  1. 이름을 인덱스로 하는 시리즈(`name` 없음)를 만든다.
+  2. **모든 학생**에게 `b`점을 더한 뒤(반복문 없이 `+`로) 시리즈를 출력한다. 단, 100점을 넘으면 100점으로 한다.
+  3. 마지막 줄에 `민지: 97점`처럼 조회한 학생의 점수를 출력한다. 없는 이름이면 `민지: 없음`을 출력한다.
+
+  > 힌트: 100점 넘는 값만 바꾸기 — `s[s > 100] = 100`
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  data = {}
+  for _ in range(n):
+      name, score = input().split()
+      data[name] = int(score)
+  b = int(input())
+  who = input()
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  data = {}
+  for _ in range(n):
+      name, score = input().split()
+      data[name] = int(score)
+  b = int(input())
+  who = input()
+
+  s = pd.Series(data)
+  s = s + b
+  s[s > 100] = 100
+  print(s)
+  if who in s.index:
+      print(f"{who}: {s[who]}점")
+  else:
+      print(f"{who}: 없음")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    names, scores = [], []
+    for _ in range(n):
+        name, score = input().split()
+        names.append(name)
+        scores.append(int(score))
+    b = int(input())
+    who = input()
+    s = pd.Series(scores, index=names)
+    s += b
+    s = s.where(s <= 100, 100)
+    print(s)
+    print(f"{who}: {str(s[who]) + '점' if who in s.index else '없음'}")
+mutants:
+  - name: 100점 상한을 빼먹음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      data = {}
+      for _ in range(n):
+          name, score = input().split()
+          data[name] = int(score)
+      b = int(input())
+      who = input()
+      s = pd.Series(data) + b
+      print(s)
+      if who in s.index:
+          print(f"{who}: {s[who]}점")
+      else:
+          print(f"{who}: 없음")
+  - name: in s로 값에서 찾음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      data = {}
+      for _ in range(n):
+          name, score = input().split()
+          data[name] = int(score)
+      b = int(input())
+      who = input()
+      s = pd.Series(data) + b
+      s[s > 100] = 100
+      print(s)
+      if who in list(s.values):
+          print(f"{who}: {s[who]}점")
+      else:
+          print(f"{who}: 없음")
+tests:
+  - stdin: "3\n민지 92\n하준 85\n서연 99\n5\n민지\n"
+    public: true
+  - stdin: "2\nA 50\nB 60\n0\nC\n"
+    note: 없는 이름
+  - stdin: "4\n지호 100\n수아 70\n도윤 96\n예린 88\n3\n도윤\n"
+  - stdin: "1\n하나 10\n90\n하나\n"
+hints:
+  - "시리즈에 숫자를 더하면 모든 원소에 더해집니다(브로드캐스팅)."
+  - "`이름 in s`는 **인덱스**에 있는지 검사합니다. `s.index`로 써도 됩니다."
+explanation: |
+  `s + b`는 모든 값에 b를 더한 새 시리즈를 만듭니다. `s[s > 100] = 100`은 조건이 참인 위치만 골라 값을 바꿉니다.
+  딕셔너리로 시리즈를 만들면 키가 인덱스가 되므로 `s['민지']`처럼 이름으로 값을 꺼낼 수 있습니다.

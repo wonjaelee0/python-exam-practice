@@ -1,0 +1,123 @@
+id: b14-concat-fix-006
+title: 정정 자료 행 붙이기 (같은 열 구조 + concat)
+unit: b14
+difficulty: 2
+tags: [pandas.concat, pandas.ignore_index, pandas.tail, pandas.columns]
+statement: |
+  수검 현황표 `df`가 있다. 첫 줄에 정정 행 수 `m`, 다음 `m`줄에 `연도 시도 연령대 대상자수 수검자수`가 입력된다.
+
+  1. 입력 행들로 `df`와 **같은 열 구조**(`columns=df.columns`)의 데이터프레임을 만들되, `수검률`은 `수검자수 ÷ 대상자수 × 100`을 소수 둘째 자리로 반올림해 넣는다.
+  2. `df` 아래에 이어 붙이고 인덱스를 새로 매긴다(`ignore_index=True`).
+  3. `추가 전: (4, 6) → 추가 후: (6, 6)`
+  4. `print(df.tail(m + 1))` — 기존 마지막 행과 새로 붙인 행들
+starter: |
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '연도': [2023, 2023, 2023, 2023],
+      '시도': ['세종특별자치시', '세종특별자치시', '제주특별자치도', '제주특별자치도'],
+      '연령대': ['75-79세', '80-84세', '75-79세', '80-84세'],
+      '대상자수': [3120, 2240, 9810, 8020],
+      '수검자수': [2350, 1301, 6820, 4011],
+      '수검률': [75.32, 58.08, 69.52, 50.01]
+  })
+  m = int(input())
+solution: |
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '연도': [2023, 2023, 2023, 2023],
+      '시도': ['세종특별자치시', '세종특별자치시', '제주특별자치도', '제주특별자치도'],
+      '연령대': ['75-79세', '80-84세', '75-79세', '80-84세'],
+      '대상자수': [3120, 2240, 9810, 8020],
+      '수검자수': [2350, 1301, 6820, 4011],
+      '수검률': [75.32, 58.08, 69.52, 50.01]
+  })
+  m = int(input())
+
+  rows = []
+  for _ in range(m):
+      y, sido, age, a, b = input().split()
+      a, b = int(a), int(b)
+      rows.append([int(y), sido, age, a, b, round(b / a * 100, 2)])
+  new_rows = pd.DataFrame(rows, columns=df.columns)
+  before = df.shape
+  df = pd.concat([df, new_rows], ignore_index=True)
+  print(f"추가 전: {before} → 추가 후: {df.shape}")
+  print(df.tail(m + 1))
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        '연도': [2023, 2023, 2023, 2023],
+        '시도': ['세종특별자치시', '세종특별자치시', '제주특별자치도', '제주특별자치도'],
+        '연령대': ['75-79세', '80-84세', '75-79세', '80-84세'],
+        '대상자수': [3120, 2240, 9810, 8020],
+        '수검자수': [2350, 1301, 6820, 4011],
+        '수검률': [75.32, 58.08, 69.52, 50.01]
+    })
+    m = int(input())
+    before = df.shape
+    for _ in range(m):
+        y, sido, age, a, b = input().split()
+        df.loc[len(df)] = [int(y), sido, age, int(a), int(b), round(int(b) / int(a) * 100, 2)]
+    print("추가 전: " + str(before) + " → 추가 후: " + str(df.shape))
+    print(df.iloc[-(m + 1):])
+mutants:
+  - name: ignore_index를 빼먹음
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          '연도': [2023, 2023, 2023, 2023],
+          '시도': ['세종특별자치시', '세종특별자치시', '제주특별자치도', '제주특별자치도'],
+          '연령대': ['75-79세', '80-84세', '75-79세', '80-84세'],
+          '대상자수': [3120, 2240, 9810, 8020],
+          '수검자수': [2350, 1301, 6820, 4011],
+          '수검률': [75.32, 58.08, 69.52, 50.01]
+      })
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          y, sido, age, a, b = input().split()
+          a, b = int(a), int(b)
+          rows.append([int(y), sido, age, a, b, round(b / a * 100, 2)])
+      new_rows = pd.DataFrame(rows, columns=df.columns)
+      before = df.shape
+      df = pd.concat([df, new_rows])
+      print(f"추가 전: {before} → 추가 후: {df.shape}")
+      print(df.tail(m + 1))
+  - name: 수검률을 대상자÷수검자로 계산
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          '연도': [2023, 2023, 2023, 2023],
+          '시도': ['세종특별자치시', '세종특별자치시', '제주특별자치도', '제주특별자치도'],
+          '연령대': ['75-79세', '80-84세', '75-79세', '80-84세'],
+          '대상자수': [3120, 2240, 9810, 8020],
+          '수검자수': [2350, 1301, 6820, 4011],
+          '수검률': [75.32, 58.08, 69.52, 50.01]
+      })
+      m = int(input())
+      rows = []
+      for _ in range(m):
+          y, sido, age, a, b = input().split()
+          a, b = int(a), int(b)
+          rows.append([int(y), sido, age, a, b, round(a / b * 100, 2)])
+      new_rows = pd.DataFrame(rows, columns=df.columns)
+      before = df.shape
+      df = pd.concat([df, new_rows], ignore_index=True)
+      print(f"추가 전: {before} → 추가 후: {df.shape}")
+      print(df.tail(m + 1))
+tests:
+  - stdin: "2\n2023 세종특별자치시 85세이상 1168 280\n2023 제주특별자치도 85세이상 4410 1102\n"
+    public: true
+  - stdin: "1\n2022 세종특별자치시 85세이상 1090 251\n"
+  - stdin: "3\n2023 A 20-24세 500 270\n2023 A 25-29세 640 501\n2023 A 30-34세 700 559\n"
+hints:
+  - "`pd.DataFrame([[...], [...]], columns=df.columns)` — 열 이름을 그대로 맞춥니다."
+  - "`pd.concat([df, new_rows], ignore_index=True)`"
+explanation: |
+  `concat`은 열 이름이 같은 열끼리 이어 붙입니다. 열 이름이 하나라도 다르면 새 열이 생기고 빈 칸은 NaN이 되므로 `columns=df.columns`가 안전합니다.

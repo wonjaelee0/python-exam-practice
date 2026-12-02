@@ -1,0 +1,69 @@
+id: b13-merge-how-010
+title: merge의 how — inner·outer·left·right
+unit: b13
+difficulty: 2
+tags: [pandas.merge, pandas.how, pandas.on]
+statement: |
+  학생 정보표 `info`와 영어 점수표 `eng`가 있다. 두 표 모두 `학번` 열이 있다. 병합 방식(`inner`·`outer`·`left`·`right`)이 입력된다.
+
+  1. `pd.merge(info, eng, on='학번', how=입력)` 결과를 출력
+  2. `행 수: 3, 영어 결측치: 0`
+starter: |
+  import pandas as pd
+
+  info = pd.DataFrame({'학번': [101, 102, 103, 105], '이름': ['철수', '영희', '민수', '지아']})
+  eng = pd.DataFrame({'학번': [101, 102, 104, 105, 106], '영어': [85, 90, 75, 88, 92]})
+  how = input()
+solution: |
+  import pandas as pd
+
+  info = pd.DataFrame({'학번': [101, 102, 103, 105], '이름': ['철수', '영희', '민수', '지아']})
+  eng = pd.DataFrame({'학번': [101, 102, 104, 105, 106], '영어': [85, 90, 75, 88, 92]})
+  how = input()
+
+  result = pd.merge(info, eng, on='학번', how=how)
+  print(result)
+  print(f"행 수: {len(result)}, 영어 결측치: {result['영어'].isna().sum()}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    info = pd.DataFrame({'학번': [101, 102, 103, 105], '이름': ['철수', '영희', '민수', '지아']})
+    eng = pd.DataFrame({'학번': [101, 102, 104, 105, 106], '영어': [85, 90, 75, 88, 92]})
+    how = input()
+    result = info.merge(eng, how=how, on='학번')
+    print(result)
+    print("행 수: " + str(result.shape[0]) + ", 영어 결측치: " + str(result['영어'].isnull().sum()))
+mutants:
+  - name: how를 항상 기본(inner)으로
+    code: |
+      import pandas as pd
+
+      info = pd.DataFrame({'학번': [101, 102, 103, 105], '이름': ['철수', '영희', '민수', '지아']})
+      eng = pd.DataFrame({'학번': [101, 102, 104, 105, 106], '영어': [85, 90, 75, 88, 92]})
+      how = input()
+      result = pd.merge(info, eng, on='학번')
+      print(result)
+      print(f"행 수: {len(result)}, 영어 결측치: {result['영어'].isna().sum()}")
+  - name: 두 표의 순서를 바꿈
+    code: |
+      import pandas as pd
+
+      info = pd.DataFrame({'학번': [101, 102, 103, 105], '이름': ['철수', '영희', '민수', '지아']})
+      eng = pd.DataFrame({'학번': [101, 102, 104, 105, 106], '영어': [85, 90, 75, 88, 92]})
+      how = input()
+      result = pd.merge(eng, info, on='학번', how=how)
+      print(result)
+      print(f"행 수: {len(result)}, 영어 결측치: {result['영어'].isna().sum()}")
+tests:
+  - stdin: "inner\n"
+    public: true
+  - stdin: "outer\n"
+  - stdin: "left\n"
+  - stdin: "right\n"
+hints:
+  - "`inner` 공통 키만, `outer` 양쪽 모두, `left` 왼쪽 표의 행 모두, `right` 오른쪽 표의 행 모두"
+  - "짝이 없는 칸은 NaN이 되고, NaN이 섞인 정수 열은 실수로 바뀝니다."
+explanation: |
+  `merge`는 키 열 값이 같은 행끼리 옆으로 붙입니다. 짝이 없는 행을 어떻게 할지 정하는 것이 `how`입니다.
+  결과 열 순서는 왼쪽 표의 열 → 오른쪽 표의 열(키 제외)입니다.

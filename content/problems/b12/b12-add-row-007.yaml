@@ -1,0 +1,103 @@
+id: b12-add-row-007
+title: loc[len(df)]로 행 추가하기
+unit: b12
+difficulty: 2
+tags: [pandas.loc, pandas.add-row, pandas.len]
+statement: |
+  재고 데이터프레임 `stock`이 있다. 첫 줄에 추가할 상품 수 `m`, 다음 `m`줄에 `상품명 가격 수량`이 입력된다.
+
+  1. 입력 순서대로 `stock.loc[len(stock)] = [...]`로 한 행씩 추가한다(가격·수량은 정수).
+  2. `print(stock)`
+  3. `상품 수: 6개, 재고 총액: 47900원` — 재고 총액은 `가격 × 수량`의 합
+starter: |
+  import pandas as pd
+
+  stock = pd.DataFrame({
+      '상품명': ['연필', '공책', '지우개'],
+      '가격': [500, 1500, 700],
+      '수량': [30, 10, 5]
+  })
+  m = int(input())
+solution: |
+  import pandas as pd
+
+  stock = pd.DataFrame({
+      '상품명': ['연필', '공책', '지우개'],
+      '가격': [500, 1500, 700],
+      '수량': [30, 10, 5]
+  })
+  m = int(input())
+
+  for _ in range(m):
+      name, price, qty = input().split()
+      stock.loc[len(stock)] = [name, int(price), int(qty)]
+  print(stock)
+  total = (stock['가격'] * stock['수량']).sum()
+  print(f"상품 수: {len(stock)}개, 재고 총액: {total}원")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    stock = pd.DataFrame({
+        '상품명': ['연필', '공책', '지우개'],
+        '가격': [500, 1500, 700],
+        '수량': [30, 10, 5]
+    })
+    m = int(input())
+    new_rows = []
+    for _ in range(m):
+        name, price, qty = input().split()
+        new_rows.append([name, int(price), int(qty)])
+    if new_rows:
+        stock = pd.concat([stock, pd.DataFrame(new_rows, columns=stock.columns)], ignore_index=True)
+    print(stock)
+    total = 0
+    for i in range(len(stock)):
+        total += stock['가격'][i] * stock['수량'][i]
+    print("상품 수: " + str(len(stock)) + "개, 재고 총액: " + str(total) + "원")
+mutants:
+  - name: 재고 총액을 가격 합 × 수량 합으로
+    code: |
+      import pandas as pd
+
+      stock = pd.DataFrame({
+          '상품명': ['연필', '공책', '지우개'],
+          '가격': [500, 1500, 700],
+          '수량': [30, 10, 5]
+      })
+      m = int(input())
+      for _ in range(m):
+          name, price, qty = input().split()
+          stock.loc[len(stock)] = [name, int(price), int(qty)]
+      print(stock)
+      total = stock['가격'].sum() * stock['수량'].sum() // len(stock)
+      print(f"상품 수: {len(stock)}개, 재고 총액: {total}원")
+  - name: 매번 같은 위치(3)에 덮어씀
+    code: |
+      import pandas as pd
+
+      stock = pd.DataFrame({
+          '상품명': ['연필', '공책', '지우개'],
+          '가격': [500, 1500, 700],
+          '수량': [30, 10, 5]
+      })
+      m = int(input())
+      for _ in range(m):
+          name, price, qty = input().split()
+          stock.loc[3] = [name, int(price), int(qty)]
+      print(stock)
+      total = (stock['가격'] * stock['수량']).sum()
+      print(f"상품 수: {len(stock)}개, 재고 총액: {total}원")
+tests:
+  - stdin: "3\n자 1000 4\n풀 900 6\n가위 2500 2\n"
+    public: true
+  - stdin: "0\n"
+    note: 추가 없음
+  - stdin: "1\n색연필 3000 1\n"
+  - stdin: "2\n볼펜 800 12\n샤프 1200 3\n"
+hints:
+  - "`len(stock)`은 지금 행 수이므로, 0부터 번호가 붙은 표에서는 '다음 번호'가 됩니다."
+  - "리스트 값의 순서는 열 순서(상품명, 가격, 수량)와 같아야 합니다."
+explanation: |
+  `loc`에 없는 인덱스를 주고 값을 대입하면 새 행이 추가됩니다(확장 대입). 같은 인덱스에 다시 대입하면 추가가 아니라 덮어쓰기가 됩니다.
+  여러 행을 한꺼번에 붙일 때는 같은 열 구조의 데이터프레임을 만들어 `pd.concat(..., ignore_index=True)`를 씁니다.

@@ -1,0 +1,130 @@
+id: pdexam-grades-003
+title: 결시 처리와 가중 총점·등급·반별 1등
+unit: pdexam
+difficulty: 4
+tags: [exam.final, pandas.replace, pandas.astype, pandas.apply, pandas.groupby, pandas.idxmax, pandas.value_counts]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `이름 반 중간 기말 과제`가 입력된다. 시험을 보지 않은 칸은 `결시`라고 적혀 있다(이름은 모두 다르다).
+
+  1. 세 점수 열의 `결시`를 `0`으로 바꾸고(`replace`) 정수로 변환한다.
+  2. `총점` = 중간 × 0.4 + 기말 × 0.4 + 과제 × 0.2 (소수 첫째 자리로 `round(1)`)
+  3. `등급` — 총점 90 이상 `A`, 80 이상 `B`, 70 이상 `C`, 나머지 `F` (함수를 만들어 `apply`)
+  4. `print(df)`
+  5. `[반별 평균 총점]` — `round(2)`
+  6. `[등급 분포]` — `value_counts()`를 `sort_index()`로 등급 순
+  7. `[반별 1등]` — 반마다 총점이 가장 높은 학생 이름을 `1반: 도현 (92.0)` 형식으로 반 이름 순 (총점이 같으면 입력 순서상 앞 학생)
+
+  > **사용할 수 있는 함수**: `DataFrame` `replace` `astype` `round` `apply` `groupby` `mean` `idxmax` `value_counts` `sort_index` `loc`
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '반', '중간', '기말', '과제'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '반', '중간', '기말', '과제'])
+
+  cols = ['중간', '기말', '과제']
+  df[cols] = df[cols].replace('결시', '0').astype(int)
+  df['총점'] = (df['중간'] * 0.4 + df['기말'] * 0.4 + df['과제'] * 0.2).round(1)
+
+
+  def grade(score):
+      if score >= 90:
+          return 'A'
+      elif score >= 80:
+          return 'B'
+      elif score >= 70:
+          return 'C'
+      return 'F'
+
+
+  df['등급'] = df['총점'].apply(grade)
+  print(df)
+  print("[반별 평균 총점]")
+  print(df.groupby('반')['총점'].mean().round(2))
+  print("[등급 분포]")
+  print(df['등급'].value_counts().sort_index())
+  print("[반별 1등]")
+  for cls, group in df.groupby('반'):
+      top = group.loc[group['총점'].idxmax()]
+      print(f"{cls}: {top['이름']} ({top['총점']})")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = [input().split() for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['이름', '반', '중간', '기말', '과제'])
+    for c in ['중간', '기말', '과제']:
+        df[c] = df[c].apply(lambda v: 0 if v == '결시' else int(v))
+    df['총점'] = (0.4 * df['중간'] + 0.4 * df['기말'] + 0.2 * df['과제']).round(1)
+    df['등급'] = df['총점'].apply(lambda s: 'A' if s >= 90 else ('B' if s >= 80 else ('C' if s >= 70 else 'F')))
+    print(df)
+    print("[반별 평균 총점]")
+    print(df.groupby('반')['총점'].mean().round(2))
+    print("[등급 분포]")
+    print(df['등급'].value_counts().sort_index())
+    print("[반별 1등]")
+    best = df.loc[df.groupby('반')['총점'].idxmax()]
+    for _, r in best.iterrows():
+        print("%s: %s (%s)" % (r['반'], r['이름'], r['총점']))
+mutants:
+  - name: 결시를 그대로 두고 평균에서 빼버림
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '반', '중간', '기말', '과제'])
+      cols = ['중간', '기말', '과제']
+      df[cols] = df[cols].replace('결시', np.nan).astype(float)
+      df[cols] = df[cols].fillna(df[cols].mean())
+      df['총점'] = (df['중간'] * 0.4 + df['기말'] * 0.4 + df['과제'] * 0.2).round(1)
+      df['등급'] = df['총점'].apply(lambda s: 'A' if s >= 90 else ('B' if s >= 80 else ('C' if s >= 70 else 'F')))
+      print(df)
+      print("[반별 평균 총점]")
+      print(df.groupby('반')['총점'].mean().round(2))
+      print("[등급 분포]")
+      print(df['등급'].value_counts().sort_index())
+      print("[반별 1등]")
+      for cls, group in df.groupby('반'):
+          top = group.loc[group['총점'].idxmax()]
+          print(f"{cls}: {top['이름']} ({top['총점']})")
+  - name: 등급 경계를 초과로
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '반', '중간', '기말', '과제'])
+      cols = ['중간', '기말', '과제']
+      df[cols] = df[cols].replace('결시', '0').astype(int)
+      df['총점'] = (df['중간'] * 0.4 + df['기말'] * 0.4 + df['과제'] * 0.2).round(1)
+      df['등급'] = df['총점'].apply(lambda s: 'A' if s > 90 else ('B' if s > 80 else ('C' if s > 70 else 'F')))
+      print(df)
+      print("[반별 평균 총점]")
+      print(df.groupby('반')['총점'].mean().round(2))
+      print("[등급 분포]")
+      print(df['등급'].value_counts().sort_index())
+      print("[반별 1등]")
+      for cls, group in df.groupby('반'):
+          top = group.loc[group['총점'].idxmax()]
+          print(f"{cls}: {top['이름']} ({top['총점']})")
+tests:
+  - stdin: "6\n지호 1반 92 90 89\n수아 1반 결시 85 90\n민준 2반 78 82 80\n서윤 2반 88 결시 95\n하린 3반 70 70 70\n도현 1반 95 85 100\n"
+    public: true
+  - stdin: "3\nA 1반 90 90 90\nB 1반 80 80 80\nC 2반 결시 결시 결시\n"
+    note: 경계 점수(정확히 90·80)
+  - stdin: "4\n가 3반 50 60 70\n나 3반 100 100 100\n다 1반 85 85 85\n라 1반 85 85 85\n"
+    note: 반 1등 동점 → 입력 순서상 앞
+hints:
+  - "`df[cols].replace('결시', '0').astype(int)` — 여러 열을 한 번에 바꿀 수 있습니다."
+  - "`group['총점'].idxmax()`는 그 그룹에서 총점이 가장 큰 행의 인덱스(처음 것)입니다."
+explanation: |
+  결시는 '0점'이라는 의미가 정해져 있으므로 평균 대체가 아니라 0으로 바꿉니다. 등급처럼 여러 구간으로 나누는 변환은 함수를 만들어 `apply`하는 것이 가장 읽기 쉽습니다.

@@ -1,0 +1,81 @@
+id: b11-df-attrs-003
+title: 데이터프레임 기본 속성 출력
+unit: b11
+difficulty: 1
+tags: [pandas.dataframe, pandas.shape, pandas.columns, pandas.dtypes]
+statement: |
+  첫 줄에 학생 수 `n`, 다음 `n`줄에 `이름 국어 영어 수학`(점수는 정수)이 입력된다(프롬프트 없음).
+  starter 코드가 데이터프레임 `df`를 만들어 둔다. 다음을 차례로 출력하시오.
+
+  1. `print(df)`
+  2. `shape: (3, 4)` — `df.shape`
+  3. `size: 12, ndim: 2`
+  4. `print(df.columns)`
+  5. `print(df.dtypes)`
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b, c = input().split()
+      rows.append([name, int(a), int(b), int(c)])
+  df = pd.DataFrame(rows, columns=['이름', '국어', '영어', '수학'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b, c = input().split()
+      rows.append([name, int(a), int(b), int(c)])
+  df = pd.DataFrame(rows, columns=['이름', '국어', '영어', '수학'])
+
+  print(df)
+  print(f"shape: {df.shape}")
+  print(f"size: {df.size}, ndim: {df.ndim}")
+  print(df.columns)
+  print(df.dtypes)
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        name, a, b, c = input().split()
+        rows.append([name, int(a), int(b), int(c)])
+    df = pd.DataFrame(rows, columns=['이름', '국어', '영어', '수학'])
+    print(df)
+    print("shape:", df.shape)
+    print("size: " + str(len(df) * len(df.columns)) + ", ndim: " + str(df.ndim))
+    print(df.columns)
+    print(df.dtypes)
+mutants:
+  - name: size를 행 개수로 착각
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, a, b, c = input().split()
+          rows.append([name, int(a), int(b), int(c)])
+      df = pd.DataFrame(rows, columns=['이름', '국어', '영어', '수학'])
+      print(df)
+      print(f"shape: {df.shape}")
+      print(f"size: {len(df)}, ndim: {df.ndim}")
+      print(df.columns)
+      print(df.dtypes)
+tests:
+  - stdin: "3\n홍길동 88 85 90\n김철수 92 90 85\n이영희 95 98 100\n"
+    public: true
+  - stdin: "1\n최지우 100 80 95\n"
+  - stdin: "5\nA 1 2 3\nB 4 5 6\nC 7 8 9\nD 10 11 12\nE 13 14 15\n"
+  - stdin: "2\n박민수 70 60 75\n최예린 100 100 100\n"
+hints:
+  - "`df.shape`는 (행 수, 열 수) 튜플, `df.size`는 전체 칸 수(행×열), `df.ndim`은 데이터프레임이면 항상 2입니다."
+  - "문자열 열의 자료형은 `object`로 보입니다."
+explanation: |
+  `shape`·`size`·`ndim`·`columns`·`dtypes`는 **속성**이라 괄호를 붙이지 않습니다.
+  `df.columns`는 `Index([...], dtype='object')` 모양의 Index 객체입니다. 리스트가 필요하면 `df.columns.tolist()`를 씁니다.

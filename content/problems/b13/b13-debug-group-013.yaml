@@ -1,0 +1,112 @@
+id: b13-debug-group-013
+title: "[디버깅] 동아리별 평균 학년이 이상하다"
+unit: b13
+difficulty: 3
+format: debug
+tags: [pandas.groupby, pandas.sort_values, pandas.value_counts, pandas.merge]
+statement: |
+  동아리 가입표 `club`과 학생표 `student`가 있다. 동아리 이름이 입력되면
+
+  1. 두 표를 `학번`으로 병합(inner)하고
+  2. `[동아리별 평균 학년]` — 동아리별 평균 학년을 **높은 순**으로
+  3. `[입력 동아리 전공 분포]` — 입력한 동아리 회원의 전공별 인원 (`value_counts()`)
+  4. `회원 수: 3명`
+
+  을 출력해야 하는데 아래 코드는 오류가 나거나 결과가 틀린다. 고치시오.
+starter: |
+  import pandas as pd
+
+  student = pd.DataFrame({
+      '학번': [1, 2, 3, 4, 5, 6, 7],
+      '이름': ['민수', '지연', '현우', '수빈', '지훈', '서연', '유진'],
+      '학년': [1, 2, 1, 3, 2, 4, 2],
+      '전공': ['컴퓨터', '경영', '컴퓨터', '경제', '컴퓨터', '경영', '컴퓨터']
+  })
+  club = pd.DataFrame({
+      '학번': [1, 2, 3, 4, 6, 7, 5],
+      '동아리': ['축구', '독서', '축구', '음악', '독서', '축구', '음악']
+  })
+  name = input()
+
+  m = pd.merge(student, club, on=학번)
+  print("[동아리별 평균 학년]")
+  print(m.groupby('동아리')['학년'].mean().sort_values())
+  print("[입력 동아리 전공 분포]")
+  print(m[m['동아리'] == name]['전공'].value_counts)
+  print(f"회원 수: {m['동아리'] == name}명")
+solution: |
+  import pandas as pd
+
+  student = pd.DataFrame({
+      '학번': [1, 2, 3, 4, 5, 6, 7],
+      '이름': ['민수', '지연', '현우', '수빈', '지훈', '서연', '유진'],
+      '학년': [1, 2, 1, 3, 2, 4, 2],
+      '전공': ['컴퓨터', '경영', '컴퓨터', '경제', '컴퓨터', '경영', '컴퓨터']
+  })
+  club = pd.DataFrame({
+      '학번': [1, 2, 3, 4, 6, 7, 5],
+      '동아리': ['축구', '독서', '축구', '음악', '독서', '축구', '음악']
+  })
+  name = input()
+
+  m = pd.merge(student, club, on='학번')
+  print("[동아리별 평균 학년]")
+  print(m.groupby('동아리')['학년'].mean().sort_values(ascending=False))
+  print("[입력 동아리 전공 분포]")
+  print(m[m['동아리'] == name]['전공'].value_counts())
+  print(f"회원 수: {(m['동아리'] == name).sum()}명")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    student = pd.DataFrame({
+        '학번': [1, 2, 3, 4, 5, 6, 7],
+        '이름': ['민수', '지연', '현우', '수빈', '지훈', '서연', '유진'],
+        '학년': [1, 2, 1, 3, 2, 4, 2],
+        '전공': ['컴퓨터', '경영', '컴퓨터', '경제', '컴퓨터', '경영', '컴퓨터']
+    })
+    club = pd.DataFrame({
+        '학번': [1, 2, 3, 4, 6, 7, 5],
+        '동아리': ['축구', '독서', '축구', '음악', '독서', '축구', '음악']
+    })
+    name = input()
+    m = student.merge(club, on='학번', how='inner')
+    print("[동아리별 평균 학년]")
+    print(m.groupby('동아리')['학년'].mean().sort_values(ascending=False))
+    print("[입력 동아리 전공 분포]")
+    part = m.loc[m['동아리'] == name]
+    print(part['전공'].value_counts())
+    print("회원 수: " + str(len(part)) + "명")
+mutants:
+  - name: 평균을 낮은 순으로 둠
+    code: |
+      import pandas as pd
+
+      student = pd.DataFrame({
+          '학번': [1, 2, 3, 4, 5, 6, 7],
+          '이름': ['민수', '지연', '현우', '수빈', '지훈', '서연', '유진'],
+          '학년': [1, 2, 1, 3, 2, 4, 2],
+          '전공': ['컴퓨터', '경영', '컴퓨터', '경제', '컴퓨터', '경영', '컴퓨터']
+      })
+      club = pd.DataFrame({
+          '학번': [1, 2, 3, 4, 6, 7, 5],
+          '동아리': ['축구', '독서', '축구', '음악', '독서', '축구', '음악']
+      })
+      name = input()
+      m = pd.merge(student, club, on='학번')
+      print("[동아리별 평균 학년]")
+      print(m.groupby('동아리')['학년'].mean().sort_values())
+      print("[입력 동아리 전공 분포]")
+      print(m[m['동아리'] == name]['전공'].value_counts())
+      print(f"회원 수: {(m['동아리'] == name).sum()}명")
+tests:
+  - stdin: "축구\n"
+    public: true
+  - stdin: "독서\n"
+  - stdin: "음악\n"
+hints:
+  - "열 이름은 문자열: `on='학번'`. `value_counts`도 메서드라 괄호가 필요합니다."
+  - "조건식 `m['동아리'] == name`은 True/False 시리즈 → 개수는 `.sum()`"
+explanation: |
+  버그 네 가지: `on=학번`(변수 이름으로 해석되어 NameError) → `'학번'`, 높은 순은 `ascending=False`, `value_counts` 뒤 괄호,
+  회원 수는 불리언 시리즈를 그대로 출력하지 말고 `.sum()`으로 True 개수를 셉니다.

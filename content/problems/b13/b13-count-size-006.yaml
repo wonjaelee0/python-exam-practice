@@ -1,0 +1,106 @@
+id: b13-count-size-006
+title: count와 size의 차이 (결측치)
+unit: b13
+difficulty: 3
+tags: [pandas.groupby, pandas.count, pandas.size, pandas.isna]
+files:
+  orders.csv: |
+    주문번호,지점,금액,리뷰점수
+    1,강남,12000,5
+    2,홍대,8000,
+    3,강남,15000,4
+    4,잠실,9000,
+    5,홍대,11000,3
+    6,강남,7000,
+    7,잠실,13000,5
+    8,홍대,10000,4
+statement: |
+  `orders.csv`를 읽은 데이터프레임 `df`가 있다(리뷰를 안 남긴 주문은 리뷰점수가 비어 있다). 지점 이름이 입력된다.
+
+  1. `[size]` — 지점별 주문 수 (`groupby('지점').size()`)
+  2. `[count]` — 지점별 **리뷰 수** (`groupby('지점')['리뷰점수'].count()`, 결측치 제외)
+  3. `[리뷰 평균]` — 지점별 리뷰점수 평균 (`round(2)`, 결측치 제외)
+  4. `홍대: 주문 3건, 리뷰 2건, 리뷰율 66.7%` — 입력한 지점의 값 (리뷰율은 소수 첫째 자리)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('orders.csv')
+  shop = input()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('orders.csv')
+  shop = input()
+
+  size = df.groupby('지점').size()
+  count = df.groupby('지점')['리뷰점수'].count()
+  print("[size]")
+  print(size)
+  print("[count]")
+  print(count)
+  print("[리뷰 평균]")
+  print(df.groupby('지점')['리뷰점수'].mean().round(2))
+  rate = count[shop] / size[shop] * 100
+  print(f"{shop}: 주문 {size[shop]}건, 리뷰 {count[shop]}건, 리뷰율 {rate:.1f}%")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('orders.csv')
+    shop = input()
+    g = df.groupby('지점')
+    print("[size]")
+    print(g.size())
+    print("[count]")
+    print(g['리뷰점수'].count())
+    print("[리뷰 평균]")
+    print(g['리뷰점수'].mean().round(2))
+    part = df[df['지점'] == shop]
+    n = len(part)
+    r = part['리뷰점수'].notna().sum()
+    print("%s: 주문 %d건, 리뷰 %d건, 리뷰율 %.1f%%" % (shop, n, r, r / n * 100))
+mutants:
+  - name: 리뷰 수도 size로 셈
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('orders.csv')
+      shop = input()
+      size = df.groupby('지점').size()
+      count = df.groupby('지점')['리뷰점수'].size()
+      print("[size]")
+      print(size)
+      print("[count]")
+      print(count)
+      print("[리뷰 평균]")
+      print(df.groupby('지점')['리뷰점수'].mean().round(2))
+      rate = count[shop] / size[shop] * 100
+      print(f"{shop}: 주문 {size[shop]}건, 리뷰 {count[shop]}건, 리뷰율 {rate:.1f}%")
+  - name: 결측치를 0점으로 채워 평균
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('orders.csv')
+      shop = input()
+      size = df.groupby('지점').size()
+      count = df.groupby('지점')['리뷰점수'].count()
+      print("[size]")
+      print(size)
+      print("[count]")
+      print(count)
+      print("[리뷰 평균]")
+      df['리뷰점수'] = df['리뷰점수'].fillna(0)
+      print(df.groupby('지점')['리뷰점수'].mean().round(2))
+      rate = count[shop] / size[shop] * 100
+      print(f"{shop}: 주문 {size[shop]}건, 리뷰 {count[shop]}건, 리뷰율 {rate:.1f}%")
+tests:
+  - stdin: "홍대\n"
+    public: true
+  - stdin: "강남\n"
+  - stdin: "잠실\n"
+hints:
+  - "`size()`는 행 수(결측치 포함), `count()`는 결측치가 아닌 값의 수입니다."
+  - "결과 시리즈에서 `size['홍대']`처럼 그룹 이름으로 값을 꺼낼 수 있습니다."
+explanation: |
+  `count()`와 `size`의 차이는 시험 단골입니다. `size`는 '몇 행인가', `count()`는 '값이 있는 칸이 몇 개인가'입니다.
+  `mean()`도 결측치를 빼고 계산하므로, 결측치를 0으로 채우면 평균이 달라집니다.

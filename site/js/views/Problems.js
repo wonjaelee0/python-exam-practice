@@ -14,11 +14,14 @@ export function Problems({ manifest, route, query }) {
   const prog = progress.all();
   const courseUnits = manifest.units.filter((u) => u.count && inCourse(u));
   const courseUnitIds = new Set(courseUnits.map((u) => u.id));
+  const examUnitIds = new Set(courseUnits.filter((u) => u.exam === 'final').map((u) => u.id));
 
   const rows = useMemo(() => {
     const needle = q.trim().toLowerCase();
     return manifest.problems.filter((p) => {
-      if (unit && p.unit !== unit) return false;
+      if (unit === '@exam') {
+        if (!examUnitIds.has(p.unit)) return false;
+      } else if (unit && p.unit !== unit) return false;
       if (!unit && !courseUnitIds.has(p.unit)) return false;
       if (diff && String(p.difficulty) !== diff) return false;
       if (status && statusOf(prog[p.id]) !== status) return false;
@@ -37,6 +40,7 @@ export function Problems({ manifest, route, query }) {
     <div class="filters">
       <select value=${unit} onChange=${(e) => setUnitAndUrl(e.target.value)} aria-label="단원">
         <option value="">전체 단원</option>
+        ${examUnitIds.size ? html`<option value="@exam">★ 기말 범위 전체 (${manifest.problems.filter((p) => examUnitIds.has(p.unit)).length})</option>` : null}
         ${courseUnits.map((u) => html`<option value=${u.id}>${u.private ? '🔒 ' : ''}${u.short} ${u.title} (${u.count})</option>`)}
       </select>
       <select value=${diff} onChange=${(e) => setDiff(e.target.value)} aria-label="난이도">

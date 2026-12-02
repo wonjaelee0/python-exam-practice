@@ -1,0 +1,100 @@
+id: b14-recalc-fill-004
+title: 계산해서 결측치 채우기 (평균 대신 공식)
+unit: b14
+difficulty: 3
+tags: [pandas.fillna, pandas.isna, pandas.round, pandas.vectorized]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `시군구 대상자수 수검자수 수검률`이 입력된다. 수검률이 빠진 행은 `-`이며 starter가 `NaN`으로 만든다.
+  수검률은 **수검자수 ÷ 대상자수 × 100**으로 다시 계산할 수 있으므로 평균·중앙값이 아니라 이 공식으로 채워야 한다.
+
+  1. `수검률 결측치: 2`
+  2. 빠진 수검률을 공식으로 계산해(`round(1)`) 채운다. 원래 있던 값은 그대로 둔다.
+  3. `print(df)`
+  4. `처리 후 결측치: 0`
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b, r = input().split()
+      rows.append([name, int(a), int(b), np.nan if r == '-' else float(r)])
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수', '수검률'])
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, a, b, r = input().split()
+      rows.append([name, int(a), int(b), np.nan if r == '-' else float(r)])
+  df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수', '수검률'])
+
+  print(f"수검률 결측치: {df['수검률'].isna().sum()}")
+  rate = (df['수검자수'] / df['대상자수'] * 100).round(1)
+  df['수검률'] = df['수검률'].fillna(rate)
+  print(df)
+  print(f"처리 후 결측치: {df['수검률'].isna().sum()}")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        name, a, b, r = input().split()
+        rows.append([name, int(a), int(b), np.nan if r == '-' else float(r)])
+    df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수', '수검률'])
+    miss = df['수검률'].isna()
+    print("수검률 결측치:", miss.sum())
+    df.loc[miss, '수검률'] = (df.loc[miss, '수검자수'] / df.loc[miss, '대상자수'] * 100).round(1)
+    print(df)
+    print("처리 후 결측치:", df['수검률'].isna().sum())
+mutants:
+  - name: 평균으로 채움
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, a, b, r = input().split()
+          rows.append([name, int(a), int(b), np.nan if r == '-' else float(r)])
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수', '수검률'])
+      print(f"수검률 결측치: {df['수검률'].isna().sum()}")
+      df['수검률'] = df['수검률'].fillna(df['수검률'].mean())
+      print(df)
+      print(f"처리 후 결측치: {df['수검률'].isna().sum()}")
+  - name: 원래 값까지 모두 다시 계산함
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, a, b, r = input().split()
+          rows.append([name, int(a), int(b), np.nan if r == '-' else float(r)])
+      df = pd.DataFrame(rows, columns=['시군구', '대상자수', '수검자수', '수검률'])
+      print(f"수검률 결측치: {df['수검률'].isna().sum()}")
+      df['수검률'] = (df['수검자수'] / df['대상자수'] * 100).round(1)
+      print(df)
+      print(f"처리 후 결측치: {df['수검률'].isna().sum()}")
+tests:
+  - stdin: "4\n종로구 1779 1393 78.3\n중구 2681 2057 -\n용산구 2571 1891 73.6\n성동구 980 701 -\n"
+    public: true
+  - stdin: "2\n가 100 50 50.0\n나 3 1 -\n"
+  - stdin: "3\n다 400 399 -\n라 7 7 -\n마 90 45 -\n"
+    note: 모두 빠짐
+  - stdin: "3\n가 1000 900 89.9\n나 200 100 50.5\n다 333 111 -\n"
+    note: 원래 값이 공식과 조금 다름 (원래 값 유지)
+hints:
+  - "`fillna`에 값 하나 대신 **시리즈**를 넘기면 같은 인덱스 위치의 값으로 채웁니다."
+  - "`(df['수검자수'] / df['대상자수'] * 100).round(1)` — 행마다 계산된 시리즈"
+explanation: |
+  결측치를 채울 때는 '이 값이 무엇을 뜻하는가'를 먼저 생각합니다. 다른 열로 정확히 계산할 수 있는 값이면 평균 대신 계산값으로 채우는 것이 맞습니다.
+  `fillna(시리즈)`는 결측인 칸에만 같은 행의 계산값을 넣고 나머지는 건드리지 않습니다.

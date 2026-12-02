@@ -1,0 +1,120 @@
+id: b12-isna-count-001
+title: 결측치 개수 세기 (열별·행별·전체)
+unit: b12
+difficulty: 1
+tags: [pandas.isna, pandas.sum, pandas.axis, pandas.dropna]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `이름 나이 점수`가 입력된다. 값이 없는 칸은 `-`로 들어오며, starter가 이를 결측치(`None`/`NaN`)로 바꿔 데이터프레임 `df`를 만든다.
+
+  1. `print(df)`
+  2. `[열별 결측치]` 다음 줄에 열별 결측치 개수
+  3. `[행별 결측치]` 다음 줄에 행별 결측치 개수
+  4. `전체 결측치: 4`
+  5. `빠진 값이 없는 행: 1개`
+starter: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, age, score = input().split()
+      rows.append([None if name == '-' else name,
+                   np.nan if age == '-' else float(age),
+                   np.nan if score == '-' else float(score)])
+  df = pd.DataFrame(rows, columns=['이름', '나이', '점수'])
+solution: |
+  import numpy as np
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      name, age, score = input().split()
+      rows.append([None if name == '-' else name,
+                   np.nan if age == '-' else float(age),
+                   np.nan if score == '-' else float(score)])
+  df = pd.DataFrame(rows, columns=['이름', '나이', '점수'])
+
+  print(df)
+  print("[열별 결측치]")
+  print(df.isna().sum())
+  print("[행별 결측치]")
+  print(df.isna().sum(axis=1))
+  print(f"전체 결측치: {df.isna().sum().sum()}")
+  print(f"빠진 값이 없는 행: {len(df.dropna())}개")
+alt_solutions:
+  - |
+    import numpy as np
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        name, age, score = input().split()
+        rows.append([None if name == '-' else name,
+                     np.nan if age == '-' else float(age),
+                     np.nan if score == '-' else float(score)])
+    df = pd.DataFrame(rows, columns=['이름', '나이', '점수'])
+    print(df)
+    print("[열별 결측치]")
+    print(df.isnull().sum(axis=0))
+    print("[행별 결측치]")
+    per_row = df.isnull().sum(axis=1)
+    print(per_row)
+    print("전체 결측치:", per_row.sum())
+    print("빠진 값이 없는 행: " + str((per_row == 0).sum()) + "개")
+mutants:
+  - name: 행별을 axis=0으로
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, age, score = input().split()
+          rows.append([None if name == '-' else name,
+                       np.nan if age == '-' else float(age),
+                       np.nan if score == '-' else float(score)])
+      df = pd.DataFrame(rows, columns=['이름', '나이', '점수'])
+      print(df)
+      print("[열별 결측치]")
+      print(df.isna().sum())
+      print("[행별 결측치]")
+      print(df.isna().sum(axis=0))
+      print(f"전체 결측치: {df.isna().sum().sum()}")
+      print(f"빠진 값이 없는 행: {len(df.dropna())}개")
+  - name: 결측 없는 행을 notna().sum()으로 셈
+    code: |
+      import numpy as np
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          name, age, score = input().split()
+          rows.append([None if name == '-' else name,
+                       np.nan if age == '-' else float(age),
+                       np.nan if score == '-' else float(score)])
+      df = pd.DataFrame(rows, columns=['이름', '나이', '점수'])
+      print(df)
+      print("[열별 결측치]")
+      print(df.isna().sum())
+      print("[행별 결측치]")
+      print(df.isna().sum(axis=1))
+      print(f"전체 결측치: {df.isna().sum().sum()}")
+      print(f"빠진 값이 없는 행: {df['이름'].notna().sum()}개")
+tests:
+  - stdin: "4\n홍길동 20 88\n김철수 - 90\n- 22 -\n이영희 - 75\n"
+    public: true
+  - stdin: "2\n가 1 2\n나 3 4\n"
+    note: 결측치 없음
+  - stdin: "3\n- - -\n하나 10 -\n둘 - 50\n"
+  - stdin: "5\n민 30 70\n준 31 -\n서 - -\n- 40 90\n윤 22 61\n"
+hints:
+  - "`df.isna()`는 결측치 자리만 True인 표, 여기에 `.sum()`하면 열마다 True 개수가 나옵니다."
+  - "행마다 세려면 `.sum(axis=1)`, 전체는 `.sum().sum()`입니다."
+explanation: |
+  True는 1, False는 0으로 계산되므로 `isna().sum()`이 결측치 개수가 됩니다. 문자열 열의 결측치는 `None`으로, 숫자 열은 `NaN`으로 보입니다.
+  결측치가 하나도 없는 행 수는 `dropna()`(하나라도 있으면 그 행 삭제) 결과의 길이와 같습니다.

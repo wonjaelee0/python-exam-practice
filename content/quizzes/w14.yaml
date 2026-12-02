@@ -1,0 +1,259 @@
+id: w14
+short: 14주차
+title: 판다스 전처리 실습 (건강검진 수검률)
+order: 14
+exam: final
+summary: 인코딩(cp949), 불필요한 열 삭제, '-'→NaN, 행 삭제 vs 대체, 쉼표 제거 후 astype, 이상치 필터, 계산으로 결측 채우기, strip + replace(사전), concat 정정 행, map·apply 파생 변수, loc 조건 대입, 합계로 비율 계산, 상관계수
+items:
+  - id: w14-01
+    type: short
+    prompt: "공공데이터 CSV를 읽을 때 한글이 깨지거나 `UnicodeDecodeError`가 나면 `pd.read_csv(경로, encoding=___)`에 주로 넣는 값은? (따옴표 없이)"
+    answer: ["cp949", "euc-kr", "CP949", "EUC-KR"]
+    ignore_case: true
+    explanation: "공공데이터포털 파일은 `encoding='cp949'`(또는 euc-kr)로 저장된 경우가 많습니다."
+
+  - id: w14-02
+    type: mc
+    prompt: "`info()` 결과에서 숫자여야 할 `대상자수` 열의 Dtype이 `object`로 나왔다. 가장 그럴듯한 원인은?"
+    choices: ["값이 너무 커서", "숫자가 아닌 글자(쉼표, '-' 등)가 섞여 있어서", "결측치가 하나도 없어서", "열 이름이 한글이라서"]
+    answer: 2
+    explanation: 숫자 열에 문자 하나라도 섞이면 열 전체가 문자열(object)로 읽힙니다.
+
+  - id: w14-03
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'비고': ['없음', '없음', '정정', '없음']})
+      print(df['비고'].value_counts())
+    explanation: "거의 모든 값이 같은 열은 분석에 도움이 안 되므로 `drop(columns=...)`으로 지웁니다."
+
+  - id: w14-04
+    type: predict
+    code: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': ['26', '-', '1,779'], '수검자수': ['22', '-', '1393']})
+      print(df.isna().sum().sum())
+      df = df.replace('-', np.nan)
+      print(df.isna().sum().sum())
+    explanation: "'-'는 처음엔 결측치가 아니라 0개, 바꾼 뒤에는 2개입니다."
+
+  - id: w14-05
+    type: mc
+    prompt: 개인정보 보호로 인원을 `-`로 가린 행(인원을 알 수 없음)은 어떻게 처리하는 것이 14주차 실습의 결론이었나?
+    choices: ["0으로 채운다", "평균으로 채운다", "행을 삭제한다", "그대로 둔다"]
+    answer: 3
+    explanation: 실제 인원을 알 수 없으므로 어떤 값을 넣어도 사실과 다른 값이 됩니다 → 삭제.
+
+  - id: w14-06
+    type: blank
+    prompt: 대상자수 또는 수검자수가 결측인 행을 삭제하시오.
+    code: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': [26, np.nan, 306], '수검자수': [22, 10, np.nan]})
+      df = df.dropna(_____=['대상자수', '수검자수'])
+      print(len(df))
+    blanks: [["subset"]]
+    explanation: "`dropna(subset=[...])` — 지정한 열 중 하나라도 결측이면 그 행을 지웁니다(how='any')."
+
+  - id: w14-07
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series(['12,345', '1,779', '980'])
+      print(s.str.replace(',', '').astype(int).sum())
+    explanation: 쉼표를 지운 뒤에야 정수로 바꿀 수 있습니다. 12345+1779+980=15104.
+
+  - id: w14-08
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series(['12,345', '980'])
+      print(s.astype(int))
+    error: true
+    explanation: "쉼표가 든 문자열은 정수로 바꿀 수 없어 **ValueError**가 납니다."
+
+  - id: w14-09
+    type: blank
+    prompt: "정상 범위(대상자수 > 0, 수검자수 ≤ 대상자수)인 행만 남기시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': [100, -5, 50], '수검자수': [80, 1, 60]})
+      df = df[(df['대상자수'] > 0) _____ (df['수검자수'] <= df['대상자수'])]
+      print(len(df))
+    blanks: [["&"]]
+    explanation: 두 조건을 모두 만족해야 정상이므로 `&`. 결과는 첫 행 하나입니다.
+
+  - id: w14-10
+    type: ox
+    prompt: "`수검률`(= 수검자수 ÷ 대상자수 × 100)의 결측치는 다른 행들의 평균으로 채우는 것이 가장 정확하다."
+    answer: X
+    explanation: 같은 행의 수검자수·대상자수로 정확히 다시 계산할 수 있으므로 계산값으로 채웁니다.
+
+  - id: w14-11
+    type: predict
+    code: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': [200, 400], '수검자수': [150, 100], '수검률': [75.0, np.nan]})
+      df['수검률'] = df['수검률'].fillna(df['수검자수'] / df['대상자수'] * 100)
+      print(df['수검률'].tolist())
+    explanation: "`fillna(시리즈)`는 같은 행의 계산값으로 결측치만 채웁니다 → 100/400×100 = 25.0."
+
+  - id: w14-12
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series(['서울특별시', ' 서울특별시 ', '서울', '강원도'])
+      print(s.nunique())
+      m = {'서울': '서울특별시', '강원도': '강원특별자치도'}
+      t = s.str.strip().replace(m)
+      print(t.nunique())
+      print(t.unique())
+    explanation: 공백 제거 → 사전으로 약칭·옛 이름 통일. 4종류가 2종류로 줄어듭니다.
+
+  - id: w14-13
+    type: mc
+    prompt: "`s.replace({'서울': '서울특별시'})`와 `s.str.replace('서울', '서울특별시')`의 차이로 옳은 것은?"
+    choices:
+      - 차이가 없다
+      - "`replace`는 값 전체가 '서울'인 칸만 바꾸고, `str.replace`는 문자열 안의 '서울' 부분을 모두 바꾼다"
+      - "`replace`는 부분 문자열을 바꾸고, `str.replace`는 값 전체만 바꾼다"
+      - "`str.replace`는 사전을 받을 수 있다"
+    answer: 2
+    explanation: "그래서 `str.replace('서울', '서울특별시')`를 쓰면 '서울특별시'가 '서울특별시특별시'가 됩니다."
+
+  - id: w14-14
+    type: predict
+    code: |
+      import pandas as pd
+      s = pd.Series(['서울특별시', '서울'])
+      print(s.str.replace('서울', '서울특별시').tolist())
+    explanation: 부분 문자열 치환이라 이미 표준 이름인 값도 다시 바뀝니다.
+
+  - id: w14-15
+    type: predict
+    code: |
+      import pandas as pd
+      age_order = {'19세 이하': 0, '20-24세': 1, '85세 이상': 14}
+      s = pd.Series(['20-24세', '85세 이상', '19세 이하', '30-34세'])
+      print(s.map(age_order).tolist())
+    explanation: "`map(사전)`은 사전에 없는 값('30-34세')을 NaN으로 만듭니다. NaN이 섞여 실수 리스트가 됩니다."
+
+  - id: w14-16
+    type: blank
+    prompt: 연령대 번호에 함수 `life_stage`를 적용해 `생애주기` 열을 만드시오.
+    code: |
+      import pandas as pd
+      def life_stage(num):
+          if num <= 4:
+              return '청년층'
+          elif num <= 9:
+              return '중장년층'
+          return '노년층'
+      df = pd.DataFrame({'연령대_num': [1, 7, 12]})
+      df['생애주기'] = df['연령대_num']._____(life_stage)
+      print(df['생애주기'].tolist())
+    blanks: [["apply", "map"]]
+    explanation: "`apply(함수)` — 함수 이름만 쓰고 괄호는 붙이지 않습니다. (함수를 받는 `map`도 같은 결과)"
+
+  - id: w14-17
+    type: ox
+    prompt: "`df['생애주기'] = df['연령대_num'].apply(life_stage())`처럼 함수 이름 뒤에 괄호를 붙여도 된다."
+    answer: X
+    explanation: 괄호를 붙이면 함수를 지금 호출한 결과(인자 없음 → TypeError)를 넘기게 됩니다. 함수 자체를 넘겨야 합니다.
+
+  - id: w14-18
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'시도': ['서울특별시', '부산광역시', '경기도'], '시군구': ['종로구', '기장군', '수원시']})
+      df['지역유형'] = '시'
+      df.loc[df['시도'].isin(['서울특별시', '부산광역시']) & df['시군구'].str.endswith('구'), '지역유형'] = '자치구'
+      df.loc[df['시군구'].str.endswith('군'), '지역유형'] = '군'
+      print(df['지역유형'].tolist())
+    explanation: 기본값으로 채운 뒤 조건마다 loc로 덮어씁니다. 부산 기장군은 마지막 '군' 조건으로 군이 됩니다.
+
+  - id: w14-19
+    type: mc
+    prompt: 여러 지역의 수검률을 하나로 합칠 때 올바른 방법은?
+    choices:
+      - "행마다의 수검률을 `mean()`한다"
+      - "수검자수 합 ÷ 대상자수 합 × 100"
+      - "수검률의 중앙값을 쓴다"
+      - "수검률 최댓값과 최솟값의 평균"
+    answer: 2
+    explanation: 단순 평균은 인구가 적은 지역과 많은 지역을 같은 무게로 계산합니다.
+
+  - id: w14-20
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': [1000, 500000], '수검자수': [900, 300000]})
+      df['수검률'] = df['수검자수'] / df['대상자수'] * 100
+      print(round(df['수검률'].mean(), 1))
+      print(round(df['수검자수'].sum() / df['대상자수'].sum() * 100, 1))
+    explanation: 단순 평균 75.0 vs 실제 전체 수검률 60.1 — 큰 지역의 비율에 가깝게 나옵니다.
+
+  - id: w14-21
+    type: blank
+    prompt: 연령대별로 대상자수·수검자수를 각각 합하시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'연령대': ['20대', '20대', '30대'], '대상자수': [100, 200, 300], '수검자수': [50, 120, 270]})
+      q1 = df.groupby('연령대')[['대상자수', '수검자수']]._____()
+      print((q1['수검자수'] / q1['대상자수'] * 100).round(1).tolist())
+    blanks: [["sum"]]
+    explanation: 그룹별 합계를 먼저 구한 뒤 나눕니다 → 20대 170/300=56.7, 30대 90.0.
+
+  - id: w14-22
+    type: predict
+    code: |
+      import pandas as pd
+      old = pd.Series({'A군': 300, 'B구': 100})
+      total = pd.Series({'B구': 1000, 'A군': 600})
+      print((old / total * 100).tolist())
+    explanation: 시리즈끼리 나누면 순서가 아니라 **인덱스가 같은 값끼리** 계산됩니다(결과 인덱스는 정렬됨).
+
+  - id: w14-23
+    type: mc
+    prompt: "시군구별 '노년층비율'과 '수검률'의 상관계수가 -0.68이었다. 올바른 해석은?"
+    choices:
+      - 노년층 비율이 높으면 반드시 수검률이 낮아진다(원인)
+      - 노년층 비율이 높은 시군구일수록 수검률이 낮은 경향이 있다
+      - 두 변수는 관계가 거의 없다
+      - 수검률이 낮아서 노년층 비율이 높아졌다
+    answer: 2
+    explanation: 상관관계는 함께 움직이는 경향일 뿐 인과관계가 아닙니다.
+
+  - id: w14-24
+    type: predict
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'x': [1, 2, 3, 4], 'y': [2, 4, 6, 8], 'z': [4, 3, 2, 1]})
+      print(df.corr())
+    explanation: y = 2x라 상관계수 1, z는 x와 정반대로 움직여 -1입니다.
+
+  - id: w14-25
+    type: ox
+    prompt: "중구·동구처럼 여러 시도에 같은 이름의 시군구가 있으므로, 시군구별로 묶을 때는 `groupby(['시도', '시군구'])`처럼 시도와 함께 묶어야 한다."
+    answer: O
+    explanation: 시군구 이름만으로 묶으면 서로 다른 지역의 '중구'가 하나로 합쳐집니다.
+
+  - id: w14-26
+    type: essay
+    prompt: 14주차 실습에서 사용한 전처리 단계를 순서대로 나열하고, 각 단계가 필요한 이유를 한 줄씩 쓰시오.
+    answer: |
+      1) 불필요한 열(비고·자료출처) 삭제 — 값이 거의 같아 분석에 도움이 안 됨
+      2) '-'를 np.nan으로 바꾸기 — 판다스가 결측치로 인식하게
+      3) 대상자수·수검자수가 결측인 행 삭제 — 실제 인원을 알 수 없어 채우면 왜곡
+      4) 쉼표 제거 후 astype(int) — 숫자 계산을 위해
+      5) 이상치(음수 대상자, 수검률 100% 초과) 필터 — 불가능한 값 제거
+      6) 수검률 결측치를 공식으로 계산해 채우기 — 정확한 값을 알 수 있으므로
+      7) 시도 이름 strip + replace(사전) — 같은 지역의 다른 표기 통일
+      8) concat으로 정정 행 추가, map·apply·loc으로 파생 변수 생성 — 분석용 구간·범주 만들기
+    points:
+      - 결측 표시 통일 → 삭제/대체 판단
+      - 자료형 변환과 이상치 제거
+      - 범주 표기 통일과 파생 변수

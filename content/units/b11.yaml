@@ -1,0 +1,6 @@
+id: b11
+short: 11주차
+title: 판다스 기초 (Series·DataFrame·선택·필터)
+order: 11
+exam: final
+summary: Series·DataFrame 만들기, shape·columns·index·dtypes·values, head·tail·describe, set_index·reset_index·astype, df[] · loc · iloc, 조건 필터(& | ~), isin·between, 열·행 방향 집계(axis)

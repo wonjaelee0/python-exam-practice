@@ -1,0 +1,124 @@
+id: pdexam-movies-004
+title: 영화 데이터 — 장르 문자열 쪼개기와 조건 분석
+unit: pdexam
+difficulty: 5
+tags: [exam.final, pandas.str-replace, pandas.astype, pandas.str-split, pandas.str-len, pandas.str-contains, pandas.between, pandas.groupby, pandas.sort_values]
+files:
+  movies.csv: |
+    제목,장르,평점,관객수,개봉연도
+    별빛 추격자,액션|SF,8.1,"5,120",2019
+    우리 동네 이야기,드라마,7.4,820,2020
+    웃음 택배,코미디|드라마,6.9,"1,950",2021
+    심해,SF|스릴러,8.6,"3,310",2022
+    마지막 경기,드라마|스포츠,7.8,"2,040",2021
+    폭풍 질주,액션,6.5,"4,480",2023
+    한밤의 손님,스릴러,7.1,"1,230",2020
+    로봇 친구,SF|코미디|가족,8.3,"2,760",2023
+    도시의 영웅,액션|드라마,7.6,"3,905",2022
+statement: |
+  `movies.csv`(관객수 단위: 천 명, 천 단위 쉼표 포함)가 있다. 첫 줄에 장르 이름, 둘째 줄에 연도 범위 `시작 끝`이 입력된다.
+
+  1. `관객수`를 쉼표 제거 후 정수로 바꾼다.
+  2. `대표장르` = `장르`를 `|`로 나눈 첫 조각, `장르수` = 나눈 조각 수 (`str.split`, `str[0]`, `str.len()`)
+  3. `[입력 장르 포함]` — `장르`에 입력 장르가 들어간 영화의 `제목`·`평점`·`관객수`를 **평점 높은 순** (평점이 같은 영화는 없다)
+  4. `[연도 범위]` — 개봉연도가 범위 안(양 끝 포함)인 영화 수와 관객수 합계: `영화 4편, 관객 11205천 명`
+  5. `[대표장르별 평균 평점]` — `round(2)`, 높은 순 (같은 값은 없다)
+  6. `복합 장르(2개 이상) 비율: 66.7%`
+
+  > **사용할 수 있는 함수**: `read_csv` `str.replace` `astype` `str.split` `str.len` `str.contains` `between` `groupby` `mean` `round` `sort_values` `sum` `len`
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('movies.csv')
+  genre = input()
+  start, end = map(int, input().split())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('movies.csv')
+  genre = input()
+  start, end = map(int, input().split())
+
+  df['관객수'] = df['관객수'].str.replace(',', '').astype(int)
+  parts = df['장르'].str.split('|')
+  df['대표장르'] = parts.str[0]
+  df['장르수'] = parts.str.len()
+  print("[입력 장르 포함]")
+  print(df[df['장르'].str.contains(genre)].sort_values('평점', ascending=False)[['제목', '평점', '관객수']])
+  period = df[df['개봉연도'].between(start, end)]
+  print("[연도 범위]")
+  print(f"영화 {len(period)}편, 관객 {period['관객수'].sum()}천 명")
+  print("[대표장르별 평균 평점]")
+  print(df.groupby('대표장르')['평점'].mean().round(2).sort_values(ascending=False))
+  print(f"복합 장르(2개 이상) 비율: {(df['장르수'] >= 2).mean() * 100:.1f}%")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('movies.csv')
+    genre = input()
+    start, end = map(int, input().split())
+    df['관객수'] = df['관객수'].apply(lambda s: int(str(s).replace(',', '')))
+    df['대표장르'] = df['장르'].apply(lambda s: s.split('|')[0])
+    df['장르수'] = df['장르'].apply(lambda s: len(s.split('|')))
+    print("[입력 장르 포함]")
+    has = df[df['장르'].apply(lambda s: genre in s.split('|'))]
+    print(has.sort_values(by='평점', ascending=False)[['제목', '평점', '관객수']])
+    period = df[(df['개봉연도'] >= start) & (df['개봉연도'] <= end)]
+    print("[연도 범위]")
+    print("영화 " + str(len(period)) + "편, 관객 " + str(period['관객수'].sum()) + "천 명")
+    print("[대표장르별 평균 평점]")
+    avg = df.groupby('대표장르')['평점'].mean().round(2)
+    print(avg.sort_values(ascending=False))
+    print("복합 장르(2개 이상) 비율: %.1f%%" % (len(df[df['장르수'] > 1]) / len(df) * 100))
+mutants:
+  - name: 대표장르를 마지막 조각으로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('movies.csv')
+      genre = input()
+      start, end = map(int, input().split())
+      df['관객수'] = df['관객수'].str.replace(',', '').astype(int)
+      parts = df['장르'].str.split('|')
+      df['대표장르'] = parts.str[-1]
+      df['장르수'] = parts.str.len()
+      print("[입력 장르 포함]")
+      print(df[df['장르'].str.contains(genre)].sort_values('평점', ascending=False)[['제목', '평점', '관객수']])
+      period = df[df['개봉연도'].between(start, end)]
+      print("[연도 범위]")
+      print(f"영화 {len(period)}편, 관객 {period['관객수'].sum()}천 명")
+      print("[대표장르별 평균 평점]")
+      print(df.groupby('대표장르')['평점'].mean().round(2).sort_values(ascending=False))
+      print(f"복합 장르(2개 이상) 비율: {(df['장르수'] >= 2).mean() * 100:.1f}%")
+  - name: 대표장르가 입력 장르인 것만 고름
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('movies.csv')
+      genre = input()
+      start, end = map(int, input().split())
+      df['관객수'] = df['관객수'].str.replace(',', '').astype(int)
+      parts = df['장르'].str.split('|')
+      df['대표장르'] = parts.str[0]
+      df['장르수'] = parts.str.len()
+      print("[입력 장르 포함]")
+      print(df[df['대표장르'] == genre].sort_values('평점', ascending=False)[['제목', '평점', '관객수']])
+      period = df[df['개봉연도'].between(start, end)]
+      print("[연도 범위]")
+      print(f"영화 {len(period)}편, 관객 {period['관객수'].sum()}천 명")
+      print("[대표장르별 평균 평점]")
+      print(df.groupby('대표장르')['평점'].mean().round(2).sort_values(ascending=False))
+      print(f"복합 장르(2개 이상) 비율: {(df['장르수'] >= 2).mean() * 100:.1f}%")
+tests:
+  - stdin: "SF\n2021 2022\n"
+    public: true
+  - stdin: "드라마\n2020 2020\n"
+  - stdin: "코미디\n2019 2023\n"
+  - stdin: "스릴러\n2023 2023\n"
+hints:
+  - "`|`는 정규식에서 특별한 기호라 `str.contains('|')`처럼 검색할 때는 조심해야 하지만, 여기서는 장르 이름으로 검색하므로 괜찮습니다."
+  - "`str.split('|')`의 결과에 `.str[0]`(첫 조각), `.str.len()`(조각 수)를 쓸 수 있습니다."
+explanation: |
+  한 칸에 여러 값이 `|`로 묶인 데이터는 `str.split`으로 나눈 뒤 필요한 조각을 꺼냅니다. `str.len()`은 문자열이면 글자 수, 리스트면 원소 수입니다.
+  `between(start, end)`는 양 끝을 포함합니다.

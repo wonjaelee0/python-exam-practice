@@ -1,0 +1,77 @@
+id: b11-iloc-007
+title: iloc로 위치 지정하기
+unit: b11
+difficulty: 2
+tags: [pandas.iloc, pandas.negative-index]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`(인덱스 0~7)가 있다. 한 줄에 정수 `r c k`가 입력된다.
+
+  1. `df.iloc[r]` — r번째 행 전체
+  2. `값: 88` — r번째 행, c번째 열의 값 (`iloc[r, c]`)
+  3. 마지막 k개 행의 **점수 열 세 개**(위치 3번 열부터 끝까지)를 음수 인덱스로 골라 출력
+
+  (`0 ≤ r ≤ 7`, `0 ≤ c ≤ 5`, `1 ≤ k ≤ 8`)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  r, c, k = map(int, input().split())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  r, c, k = map(int, input().split())
+
+  print(df.iloc[r])
+  print(f"값: {df.iloc[r, c]}")
+  print(df.iloc[-k:, 3:])
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    r, c, k = map(int, input().split())
+    print(df.iloc[r, :])
+    print("값:", df.iloc[r][df.columns[c]])
+    print(df.iloc[len(df) - k:][['국어', '영어', '수학']])
+mutants:
+  - name: 마지막 k개를 -k-1부터
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      r, c, k = map(int, input().split())
+      print(df.iloc[r])
+      print(f"값: {df.iloc[r, c]}")
+      print(df.iloc[-k - 1:, 3:])
+  - name: 행·열 순서를 바꿈
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      r, c, k = map(int, input().split())
+      print(df.iloc[r])
+      print(f"값: {df.iloc[c, r]}")
+      print(df.iloc[-k:, 3:])
+tests:
+  - stdin: "0 3 2\n"
+    public: true
+  - stdin: "7 5 8\n"
+  - stdin: "4 1 1\n"
+  - stdin: "2 4 3\n"
+hints:
+  - "`iloc[행 위치, 열 위치]` — 열도 0부터 셉니다(학번 0, 이름 1, 반 2, 국어 3 …)."
+  - "`iloc[-k:]`는 뒤에서 k개 행입니다."
+explanation: |
+  `iloc`는 정수 위치만 받습니다. 한 행을 꺼내면 열 이름이 인덱스인 시리즈가 되고, 문자열과 정수가 섞여 있으므로 `dtype: object`로 출력됩니다.

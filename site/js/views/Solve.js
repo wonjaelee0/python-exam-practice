@@ -191,7 +191,7 @@ function Workspace({ problem, siblings, unit, manifest }) {
           runner.stop();
         }
       }, 250);
-      const res = await runner.run(code, term);
+      const res = await runner.run(code, term, { files: problem.files });
       if (res.status === 'error' && res.traceback) term.write(res.traceback, 'err');
       else if (res.status === 'output-limit') term.write('\n' + res.traceback + '\n', 'err');
       else if (res.status === 'interrupted') term.write('\n^C 실행을 중단했습니다.\n', 'err');
@@ -221,6 +221,7 @@ function Workspace({ problem, siblings, unit, manifest }) {
       applyWarnings(ws);
       const items = await runner.grade(code, tests, {
         timeoutMs: problem.limits?.time_ms || 3000,
+        files: problem.files,
         onProgress: (i) => setGrading({ done: i + 1, total: tests.length }),
       });
       const passed = items.filter((r) => r.verdict === 'PASS').length;
@@ -250,7 +251,7 @@ function Workspace({ problem, siblings, unit, manifest }) {
     const code = currentCode();
     drafts.set(id, code);
     const tests = problem.tests.filter((t) => t.public).map((t) => ({ stdin: t.stdin || '', expected: t.expected || '' }));
-    ideStore.addFile({ name: `${id}.py`, code, tests, traceInput: tests[0]?.stdin || '' });
+    ideStore.addFile({ name: `${id}.py`, code, tests, traceInput: tests[0]?.stdin || '', ...(problem.files ? { data: problem.files } : {}) });
     location.hash = '#/ide';
   };
 
@@ -409,6 +410,7 @@ function ProblemPanel({ problem, unit, onRunWith, toTerminal, onFont }) {
       </span>
     </div>
     <div class="md" ref=${ref} dangerouslySetInnerHTML=${{ __html: body }}></div>
+    ${problem.files ? html`<${DataFiles} files=${problem.files} />` : null}
 
     <h2 class="ex-title">${pre ? 'TestCase' : '예시 결과'}</h2>
     ${pubs.map((t, k) => html`<div class="example">
@@ -434,6 +436,22 @@ function ProblemPanel({ problem, unit, onRunWith, toTerminal, onFont }) {
     </section>
     <p class="p-foot">${DISCLAIMER}</p>
   </article>`;
+}
+
+// 문제에 딸린 데이터 파일 (elice 파일 트리의 CSV처럼 코드와 같은 폴더에 있다 → pd.read_csv('이름'))
+function DataFiles({ files }) {
+  const names = Object.keys(files);
+  return html`<section class="data-files">
+    <h2 class="ex-title">데이터 파일 <small>코드와 같은 폴더에 있습니다 — <code>pd.read_csv('${names[0]}')</code></small></h2>
+    ${names.map((name) => {
+      const text = files[name];
+      const lines = text.replace(/\n$/, '').split('\n');
+      return html`<details class="data-file" open=${names.length === 1 && lines.length <= 12}>
+        <summary><span class="fname">📄 ${name}</span> <small>${lines.length}줄</small></summary>
+        <div class="io-box out"><pre>${text}</pre><button class="copy" onClick=${(e) => copyText(text, e.currentTarget)}>Copy</button></div>
+      </details>`;
+    })}
+  </section>`;
 }
 
 function ResultPanel({ results, grading, warnings, hide, tests }) {

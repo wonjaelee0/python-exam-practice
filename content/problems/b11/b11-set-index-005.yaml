@@ -1,0 +1,93 @@
+id: b11-set-index-005
+title: 이름을 인덱스로 — loc로 한 행 조회
+unit: b11
+difficulty: 2
+tags: [pandas.set_index, pandas.loc, pandas.reset_index]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`가 있다. 첫 줄에 학생 이름, 둘째 줄에 과목 이름(`국어`·`영어`·`수학` 중 하나)이 입력된다.
+
+  1. `이름` 열을 인덱스로 설정하고(`set_index`) `학번`·`반` 열은 뺀 표를 `scores`로 만든 뒤 `print(scores)`
+  2. 입력한 학생의 행 전체를 `loc`로 꺼내 `print`
+  3. `박서연의 수학: 97`처럼 그 학생의 그 과목 점수 한 칸을 `loc[행, 열]`로 출력
+  4. 마지막으로 `scores.reset_index()`의 열 이름 목록을 리스트로 출력 (`['이름', '국어', '영어', '수학']`)
+
+  입력한 학생 이름은 항상 데이터에 있다.
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  name = input()
+  subject = input()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  name = input()
+  subject = input()
+
+  scores = df.set_index('이름')[['국어', '영어', '수학']]
+  print(scores)
+  print(scores.loc[name])
+  print(f"{name}의 {subject}: {scores.loc[name, subject]}")
+  print(scores.reset_index().columns.tolist())
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    name = input()
+    subject = input()
+    scores = df.drop(columns=['학번', '반']).set_index('이름')
+    print(scores)
+    row = scores.loc[name]
+    print(row)
+    print(name + "의 " + subject + ": " + str(row[subject]))
+    print(list(scores.reset_index().columns))
+mutants:
+  - name: 과목 대신 항상 국어 점수
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      name = input()
+      subject = input()
+      scores = df.set_index('이름')[['국어', '영어', '수학']]
+      print(scores)
+      print(scores.loc[name])
+      print(f"{name}의 {subject}: {scores.loc[name, '국어']}")
+      print(scores.reset_index().columns.tolist())
+  - name: 학번·반 열을 빼지 않음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      name = input()
+      subject = input()
+      scores = df.set_index('이름')
+      print(scores)
+      print(scores.loc[name])
+      print(f"{name}의 {subject}: {scores.loc[name, subject]}")
+      print(scores.reset_index().columns.tolist())
+tests:
+  - stdin: "박서연\n수학\n"
+    public: true
+  - stdin: "윤시우\n영어\n"
+  - stdin: "김하늘\n국어\n"
+  - stdin: "최지호\n수학\n"
+hints:
+  - "`df.set_index('이름')`은 새 데이터프레임을 돌려줍니다. 원본을 바꾸려면 다시 할당하세요."
+  - "`scores.loc['박서연']`은 한 행(시리즈), `scores.loc['박서연', '수학']`은 한 칸(값)입니다."
+explanation: |
+  인덱스로 쓴 열은 일반 열에서 빠지고 표 왼쪽의 행 이름(레이블)이 됩니다. 그래서 `loc['박서연']`처럼 이름으로 행을 고를 수 있습니다.
+  `reset_index()`는 인덱스를 다시 일반 열로 돌려놓아 `이름`이 맨 앞 열로 돌아옵니다.

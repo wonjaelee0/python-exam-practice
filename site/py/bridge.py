@@ -87,7 +87,57 @@ def _seed_numpy(code, seed):
     numpy.random.seed(None if seed is None else int(seed) % (2 ** 32))
 
 
-def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_output=1_000_000):
+_WORKDIR = "/home/pyodide"
+_FILES_WRITTEN = set()
+
+
+def _use_files(files_json):
+    """문제에 딸린 데이터 파일(CSV 등)을 작업 폴더에 새로 써 둔다 — 실행마다 원본으로 되돌린다.
+
+    files_json이 없으면 아무것도 바꾸지 않는다 (IDE에서 직접 만든 파일은 남는다).
+    """
+    import os
+
+    if _absent(files_json) or not files_json:
+        return
+    files = json.loads(files_json) or {}
+    try:
+        os.makedirs(_WORKDIR, exist_ok=True)
+        os.chdir(_WORKDIR)
+    except OSError:
+        pass
+    for name in list(_FILES_WRITTEN):
+        if name not in files:
+            try:
+                os.remove(name)
+            except OSError:
+                pass
+            _FILES_WRITTEN.discard(name)
+    for name, text in files.items():
+        folder = os.path.dirname(name)
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        with open(name, "w", encoding="utf-8") as f:
+            f.write(text)
+        _FILES_WRITTEN.add(name)
+
+
+def warm(code):
+    """prepare 단계: 코드가 쓰는 numpy/pandas를 미리 import하고 elice(pandas 1.x) 출력 맞춤을 적용한다."""
+    import pandas_compat
+
+    pandas_compat.warm(code)
+    return "ok"
+
+
+def _compat():
+    if "pandas" in sys.modules or "numpy" in sys.modules:
+        import pandas_compat
+
+        pandas_compat.apply()
+
+
+def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_output=1_000_000, files_json=None):
     """Run 버튼.
 
     - 계층 A: read_line()이 입력을 기다리며 블록한다 (None을 돌려주면 사용자가 중단한 것).
@@ -118,6 +168,8 @@ def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_outp
     else:
         random.seed(int(seed))  # 재실행해도 같은 무작위 흐름 (사용자의 random.seed(1)이 있으면 그 값이 우선)
     _seed_numpy(code, None if _absent(seed) else seed)
+    _use_files(files_json)
+    _compat()
     status, tb = "ok", None
     t0 = time.perf_counter()
     try:
@@ -143,8 +195,10 @@ def run_interactive(code, emit, read_line, inputs_json=None, seed=None, max_outp
     return json.dumps({"status": status, "traceback": tb, "elapsed_ms": elapsed}, ensure_ascii=False)
 
 
-def grade_one(code, stdin_text, expected):
+def grade_one(code, stdin_text, expected, files_json=None):
     """Submit: 테스트 하나를 elice 채점 방식으로 실행하고 판정한다."""
+    _use_files(files_json)
+    _compat()
     t0 = time.perf_counter()
     status, out, error = sem.run_graded(code, stdin_text or "")
     elapsed = round((time.perf_counter() - t0) * 1000)
@@ -251,7 +305,7 @@ def _stack(frame, refs):
     return [_frame_info(f, refs) for f in reversed(frames)]
 
 
-def trace_run(code, stdin_text="", max_steps=1000, seed=None):
+def trace_run(code, stdin_text="", max_steps=1000, seed=None, files_json=None):
     """IDE의 '한 줄씩 실행': 줄마다 변수 상태를 기록한다.
 
     input()은 터미널처럼 입력값을 화면에 보여 준다(에코). 입력이 모자라면 EOFError.
@@ -316,6 +370,8 @@ def trace_run(code, stdin_text="", max_steps=1000, seed=None):
     else:
         random.seed(int(seed))
     _seed_numpy(code, seed)
+    _use_files(files_json)
+    _compat()
     status, error = "ok", None
     sys.settrace(tracer)
     try:
@@ -410,6 +466,7 @@ def run_repl(source, emit, read_line, can_input=True):
             text = "".join(traceback.format_exception_only(first[0], first[1]))
             return json.dumps({"status": "error", "traceback": text}, ensure_ascii=False)
 
+    _compat()
     saved = (builtins.input, sys.stdout, sys.stderr, sys.stdin)
     builtins.input, sys.stdout, sys.stderr = repl_input, out, err
     sys.stdin = _InteractiveStdin(repl_input)

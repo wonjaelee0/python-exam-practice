@@ -1,0 +1,132 @@
+id: pdlab-w11-01-cafe
+title: "[11주차 오늘의 문제] 카페 주문 데이터 조회"
+unit: pdlab
+difficulty: 4
+tags: [lab.w11, pandas.set_index, pandas.astype, pandas.loc, pandas.boolean-index, pandas.groupby]
+files:
+  orders.csv: |
+    주문번호,메뉴,가격,수량,포장여부,주문시간
+    201,아메리카노,4000.0,2.0,False,08:05
+    202,카페라떼,4500.0,1.0,True,08:40
+    203,바닐라라떼,4800.0,1.0,False,09:10
+    204,아메리카노,4000.0,3.0,True,09:55
+    205,카푸치노,4700.0,1.0,False,10:15
+    206,콜드브루,5000.0,2.0,True,10:50
+    207,아메리카노,4000.0,1.0,False,11:05
+    208,초코라떼,6000.0,2.0,True,11:30
+    209,카페라떼,4500.0,3.0,False,12:10
+statement: |
+  > 11주차 '오늘의 문제'(카페 주문 데이터 분석)와 같은 흐름입니다.
+
+  `orders.csv`를 `df`로 읽었다. 한 줄에 `주문번호 메뉴 기준가격 기준시각`이 입력된다(예: `204 아메리카노 4800 10:00`).
+
+  1. `주문번호`를 인덱스로, `수량`을 정수로 바꾼다.
+  2. `[주문 조회]` — 입력한 주문번호의 `메뉴`·`수량` (`loc[번호, [열들]]`)
+  3. `[메뉴 조회]` — 입력한 메뉴의 주문만 `수량`·`주문시간` 열로
+  4. `[포장 + 고가]` — 포장(`포장여부`가 True)이면서 가격이 기준가격 **이상**인 주문의 `메뉴`·`가격`
+  5. `[시간 이후]` — 주문시간이 기준시각 **이상**인 주문 건수를 `5건`처럼 (문자열 `'10:00'`끼리도 크기 비교가 된다)
+  6. `총금액`(가격×수량) 열을 만든 뒤 `[메뉴별 매출]` — 메뉴별 총금액 합계를 **많은 순**으로
+  7. `하루 총매출: 73500원, 주문 1건당 평균: 8166원` — 둘 다 정수로 (평균은 반올림 없이 `int()`로 버림)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('orders.csv')
+  no, menu, price, t = input().split()
+  no, price = int(no), int(price)
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('orders.csv')
+  no, menu, price, t = input().split()
+  no, price = int(no), int(price)
+
+  df = df.set_index('주문번호')
+  df['수량'] = df['수량'].astype(int)
+  print("[주문 조회]")
+  print(df.loc[no, ['메뉴', '수량']])
+  print("[메뉴 조회]")
+  print(df[df['메뉴'] == menu][['수량', '주문시간']])
+  print("[포장 + 고가]")
+  print(df.loc[df['포장여부'] & (df['가격'] >= price), ['메뉴', '가격']])
+  print("[시간 이후]")
+  print(f"{len(df[df['주문시간'] >= t])}건")
+  df['총금액'] = df['가격'] * df['수량']
+  print("[메뉴별 매출]")
+  print(df.groupby('메뉴')['총금액'].sum().sort_values(ascending=False))
+  print(f"하루 총매출: {int(df['총금액'].sum())}원, 주문 1건당 평균: {int(df['총금액'].mean())}원")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('orders.csv', index_col='주문번호')
+    no, menu, price, t = input().split()
+    no, price = int(no), int(price)
+    df = df.astype({'수량': int})
+    print("[주문 조회]")
+    print(df.loc[no][['메뉴', '수량']])
+    print("[메뉴 조회]")
+    print(df.loc[df['메뉴'] == menu, ['수량', '주문시간']])
+    print("[포장 + 고가]")
+    print(df[(df['포장여부'] == True) & (df['가격'] >= price)][['메뉴', '가격']])
+    print("[시간 이후]")
+    print(str((df['주문시간'] >= t).sum()) + "건")
+    df['총금액'] = df['수량'] * df['가격']
+    print("[메뉴별 매출]")
+    print(df.groupby('메뉴')['총금액'].sum().sort_values(ascending=False))
+    total = df['총금액'].sum()
+    print("하루 총매출: %d원, 주문 1건당 평균: %d원" % (total, total / len(df)))
+mutants:
+  - name: 수량을 정수로 바꾸지 않음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('orders.csv')
+      no, menu, price, t = input().split()
+      no, price = int(no), int(price)
+      df = df.set_index('주문번호')
+      print("[주문 조회]")
+      print(df.loc[no, ['메뉴', '수량']])
+      print("[메뉴 조회]")
+      print(df[df['메뉴'] == menu][['수량', '주문시간']])
+      print("[포장 + 고가]")
+      print(df.loc[df['포장여부'] & (df['가격'] >= price), ['메뉴', '가격']])
+      print("[시간 이후]")
+      print(f"{len(df[df['주문시간'] >= t])}건")
+      df['총금액'] = df['가격'] * df['수량']
+      print("[메뉴별 매출]")
+      print(df.groupby('메뉴')['총금액'].sum().sort_values(ascending=False))
+      print(f"하루 총매출: {int(df['총금액'].sum())}원, 주문 1건당 평균: {int(df['총금액'].mean())}원")
+  - name: 포장 조건과 가격 조건을 | 로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('orders.csv')
+      no, menu, price, t = input().split()
+      no, price = int(no), int(price)
+      df = df.set_index('주문번호')
+      df['수량'] = df['수량'].astype(int)
+      print("[주문 조회]")
+      print(df.loc[no, ['메뉴', '수량']])
+      print("[메뉴 조회]")
+      print(df[df['메뉴'] == menu][['수량', '주문시간']])
+      print("[포장 + 고가]")
+      print(df.loc[df['포장여부'] | (df['가격'] >= price), ['메뉴', '가격']])
+      print("[시간 이후]")
+      print(f"{len(df[df['주문시간'] >= t])}건")
+      df['총금액'] = df['가격'] * df['수량']
+      print("[메뉴별 매출]")
+      print(df.groupby('메뉴')['총금액'].sum().sort_values(ascending=False))
+      print(f"하루 총매출: {int(df['총금액'].sum())}원, 주문 1건당 평균: {int(df['총금액'].mean())}원")
+tests:
+  - stdin: "204 아메리카노 4800 10:00\n"
+    public: true
+  - stdin: "209 카페라떼 4000 12:10\n"
+    note: 기준과 같은 시각·가격
+  - stdin: "201 초코라떼 6500 08:00\n"
+  - stdin: "206 콜드브루 4500 11:00\n"
+hints:
+  - "불리언 열(`포장여부`)은 그대로 조건으로 쓸 수 있습니다: `df[df['포장여부']]`"
+  - "`'09:55' >= '10:00'`처럼 같은 형식의 문자열은 사전 순 비교가 곧 시간 비교입니다."
+explanation: |
+  인덱스를 주문번호로 바꾸면 `loc[204]`처럼 번호(레이블)로 주문을 찾을 수 있습니다. `iloc[204]`는 204번째 위치라 오류가 납니다.
+  메뉴별 매출은 `groupby('메뉴')['총금액'].sum()` 후 `sort_values(ascending=False)`입니다.

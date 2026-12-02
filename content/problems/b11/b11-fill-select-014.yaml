@@ -1,0 +1,86 @@
+id: b11-fill-select-014
+title: "[빈칸] 열 선택·행 슬라이싱·loc·iloc"
+unit: b11
+difficulty: 2
+format: fill
+tags: [pandas.column-select, pandas.loc, pandas.iloc, pandas.slicing]
+statement: |
+  상품 데이터프레임 `df`(인덱스 `p1`~`p5`)가 있다. 정수 `k`(1~5)가 입력되면 다음을 출력하도록 빈칸 `_____`을 채우시오.
+
+  1. `상품명` 열 (시리즈)
+  2. `상품명`·`재고` 두 열 (데이터프레임)
+  3. 위에서 `k`개 행 — `df[ : ]` 슬라이싱
+  4. 레이블 `p2`부터 `p4`까지(끝 포함)의 `가격`
+  5. 마지막 행의 `재고` 값 하나 — `iloc` 사용
+starter: |
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '상품명': ['연필', '지우개', '공책', '자', '풀'],
+      '가격': [500, 700, 1500, 1200, 900],
+      '재고': [120, 80, 45, 60, 30]
+  }, index=['p1', 'p2', 'p3', 'p4', 'p5'])
+  k = int(input())
+
+  print(df[_____])
+  print(df[_____])
+  print(df[_____])
+  print(df.loc[_____, '가격'])
+  print(df.iloc[_____, 2])
+solution: |
+  import pandas as pd
+
+  df = pd.DataFrame({
+      '상품명': ['연필', '지우개', '공책', '자', '풀'],
+      '가격': [500, 700, 1500, 1200, 900],
+      '재고': [120, 80, 45, 60, 30]
+  }, index=['p1', 'p2', 'p3', 'p4', 'p5'])
+  k = int(input())
+
+  print(df['상품명'])
+  print(df[['상품명', '재고']])
+  print(df[:k])
+  print(df.loc['p2':'p4', '가격'])
+  print(df.iloc[-1, 2])
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.DataFrame({
+        '상품명': ['연필', '지우개', '공책', '자', '풀'],
+        '가격': [500, 700, 1500, 1200, 900],
+        '재고': [120, 80, 45, 60, 30]
+    }, index=['p1', 'p2', 'p3', 'p4', 'p5'])
+    k = int(input())
+    print(df['상품명'])
+    print(df[['상품명', '재고']])
+    print(df[0:k])
+    print(df.loc[['p2', 'p3', 'p4'], '가격'])
+    print(df.iloc[len(df) - 1, 2])
+mutants:
+  - name: 위에서 k개를 k+1개로
+    code: |
+      import pandas as pd
+
+      df = pd.DataFrame({
+          '상품명': ['연필', '지우개', '공책', '자', '풀'],
+          '가격': [500, 700, 1500, 1200, 900],
+          '재고': [120, 80, 45, 60, 30]
+      }, index=['p1', 'p2', 'p3', 'p4', 'p5'])
+      k = int(input())
+      print(df['상품명'])
+      print(df[['상품명', '재고']])
+      print(df[:k + 1])
+      print(df.loc['p2':'p4', '가격'])
+      print(df.iloc[-1, 2])
+tests:
+  - stdin: "2\n"
+    public: true
+  - stdin: "1\n"
+  - stdin: "5\n"
+  - stdin: "3\n"
+hints:
+  - "열 하나는 `df['열']`, 여러 열은 `df[['열1', '열2']]` (대괄호 두 겹)."
+  - "`loc`의 슬라이스는 끝 레이블을 포함합니다."
+explanation: |
+  `df[]` 안에 문자열이면 열, 리스트면 여러 열, 슬라이스면 **행**을 고릅니다. 행과 열을 함께 지정하려면 `loc`/`iloc`를 씁니다.

@@ -159,6 +159,8 @@ def load_sets(content: Path, only, default_course="basic", private=False):
             if not errors:
                 items.append(item)
         meta = {k: qs.get(k) for k in ("id", "short", "title", "order", "summary")}
+        if qs.get("exam"):
+            meta["exam"] = str(qs["exam"])  # 예: final — 이번 시험 범위 표시
         meta["course"] = qs.get("course") or default_course
         meta["private"] = private
         sets.append({"meta": meta, "items": items})
@@ -268,6 +270,9 @@ def finish(sets, res, res2, reports):
                     pub["stdin"] = str(item["stdin"])
             if t == "short" and item.get("ignore_case"):
                 pub["ignoreCase"] = True
+            # 판다스 표 출력은 열 맞춤 공백까지 손으로 맞추기 어렵다 → 줄 안의 공백 개수는 따지지 않는다
+            if t == "predict" and (item.get("loose") or "pandas" in item["code"]):
+                pub["loose"] = True
             pub["enc"] = _b64(json.dumps(secret, ensure_ascii=False))
             ok_items.append(pub)
         built.append({"meta": s["meta"], "items": ok_items})

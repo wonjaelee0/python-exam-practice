@@ -1,0 +1,101 @@
+id: w11
+short: 11주차
+title: 판다스 기초 — Series·DataFrame·선택·필터
+order: 11
+exam: final
+summary: 두 자료구조와 속성, 구조 확인 메서드, set_index·astype, df[]·loc·iloc의 차이, 조건 필터(& | ~), 집계와 axis
+quiz: w11
+units: [b11, pdlab]
+body: |
+  ```python
+  import pandas as pd     # 관례: pd
+  import numpy as np      # 결측치 np.nan 등에 함께 쓴다
+  ```
+
+  ## 시리즈(Series) — 인덱스가 붙은 1차원 배열
+
+  | 만들기 | 결과 |
+  |---|---|
+  | `pd.Series([10, 20, 30])` | 인덱스 0, 1, 2 (자동) |
+  | `pd.Series({'a': 100, 'b': 200})` | **사전의 키 → 인덱스** |
+  | `pd.Series(값, index=[...], name='score')` | 인덱스·이름 지정 |
+
+  | 속성 | 뜻 |
+  |---|---|
+  | `s.index` | 인덱스 (`RangeIndex(start=0, stop=3, step=1)` / `Index(['a', 'b'], dtype='object')`) |
+  | `s.values` | 값만 넘파이 배열로 |
+  | `s.dtype` | 자료형 (모든 값이 같은 자료형) |
+  | `s.name` | 시리즈 이름 — 출력 마지막 줄 `Name: score, dtype: int64`, 데이터프레임 열이 되면 열 이름 |
+
+  - `s['b']` 레이블로 값 꺼내기, `s.index = [...]`로 인덱스 바꾸기
+  - `s + 5`, `s += 5` → 모든 값에 적용 (브로드캐스팅)
+
+  ## 데이터프레임(DataFrame) — 2차원 표, 각 열은 Series
+
+  ```python
+  df = pd.DataFrame({'이름': ['홍', '김'], '국어': [88, 92]})          # 사전: 키 = 열 이름
+  df = pd.DataFrame([[100, 90], [80, 70]], index=['중간', '기말'], columns=['국어', '영어'])  # 2차원 리스트
+  ```
+
+  | 속성 (괄호 없음) | 예 |
+  |---|---|
+  | `df.shape` | `(5, 4)` — (행, 열) |
+  | `df.size` | 20 — 전체 칸 수 |
+  | `df.ndim` | 항상 2 |
+  | `df.columns` / `df.index` | 열 이름 / 행 인덱스 (Index 객체, `tolist()`로 리스트) |
+  | `df.dtypes` | 열별 자료형 — 문자열 **object**, 정수 int64, 실수 float64, 참거짓 bool |
+  | `df.values` | 넘파이 배열 (섞이면 object 배열) |
+  | `df.T` | 전치 (행↔열) |
+  | `df.empty` | 비었으면 True |
+
+  | 메서드 | 하는 일 |
+  |---|---|
+  | `head(n)` / `tail(n)` | 위/아래 n행 (기본 5) |
+  | `info()` | 행 수, 열 이름, Non-Null Count(결측 아닌 개수), Dtype, 메모리 — **분석 전에 가장 먼저** |
+  | `describe()` | 수치형 열의 count·mean·std·min·25%·50%(중앙값)·75%·max |
+  | `set_index('열')` | 그 열을 인덱스로 (일반 열에서 빠짐) |
+  | `reset_index()` | 인덱스를 다시 열로 (`drop=True`면 버림) |
+  | `astype(int)` | 자료형 변환 — **결과를 다시 할당**: `df['수량'] = df['수량'].astype(int)` (실수→정수는 소수점 버림) |
+
+  ## 선택: `df[]` · `loc` · `iloc`
+
+  | 코드 | 결과 |
+  |---|---|
+  | `df['국어']` | 열 하나 → **Series** |
+  | `df[['국어', '수학']]` | 여러 열 → **DataFrame** (대괄호 두 겹) |
+  | `df[0:3]` | **행** 슬라이싱 (위치, 끝 미포함) |
+  | `df.loc['b']` | 레이블 b인 행 (Series) |
+  | `df.loc['b':'d', '국어']` | 레이블 슬라이싱 — **끝 포함** |
+  | `df.loc[['c', 'e'], ['이름', '수학']]` | 레이블 목록 |
+  | `df.iloc[1]`, `df.iloc[-1]` | 정수 위치 (음수 = 뒤에서) |
+  | `df.iloc[0:3, 0]` | 위치 슬라이싱 — **끝 미포함** |
+
+  > ⚠️ `df[1, 2]`처럼 `df[]`에 행·열을 함께 쓰면 안 된다 → `loc`/`iloc`
+  > ⚠️ 정렬·삭제 후에는 레이블(loc)과 위치(iloc)가 달라진다
+
+  ## 조건 필터 (불리언 인덱싱)
+
+  ```python
+  df[df['국어'] >= 90]                                   # 조건에 맞는 행
+  df[(df['age'] > 25) & (df['city'] == 'Seoul')]         # 그리고 &  (조건마다 괄호!)
+  df[(df['a'] >= 90) | (df['b'] >= 90)]                  # 또는 |
+  df[~(df['반'] == 'A')]                                  # 아니다 ~
+  df.loc[df['국어'] >= 90, ['국어', '수학']]              # 행 조건 + 열 선택
+  ```
+
+  - 시리즈끼리 `and`/`or` → **ValueError** (참·거짓이 모호)
+  - 참고 메서드: `isin(['Seoul', 'Busan'])`, `between(20, 30)`(양 끝 포함), `str.contains('Kim')`, `query('age > 25')`, `filter(like='sales', axis=1)`
+  - `'HH:MM'`처럼 형식이 같은 문자열은 `>=` 비교로 시간 비교가 된다
+  - True 개수 = `조건.sum()`, 결과가 비었는지 = `결과.empty`
+
+  ## 집계와 axis
+
+  | | 뜻 |
+  |---|---|
+  | `mean() sum() max() min() median() std() var()` | 기본 **axis=0** → 열마다 결과 |
+  | `mean(axis=1)` | 행마다 결과 (학생별 평균 등) |
+  | `count()` | 결측치 **제외** 개수 (비교: `size` 속성은 결측치 포함) |
+
+  ## 11주차 '오늘의 문제' 흐름 (카페 주문)
+
+  `info()` → `set_index('주문번호')` → `astype(int)` → `loc[번호]`, `loc[번호, ['메뉴', '가격']]` → 조건 필터(메뉴, 포장 True, 가격, 시간) → `df['총금액'] = df['가격'] * df['수량']` → `groupby('메뉴')['총금액'].sum()` → 합계·평균

@@ -1,0 +1,79 @@
+id: w13
+short: 13주차
+title: 판다스 정렬·고유값·그룹화·병합
+order: 13
+exam: final
+summary: sort_values·sort_index의 옵션, unique·nunique·value_counts의 차이, groupby 원리와 size·count·as_index·그룹 반복, merge의 on·how·left_on·right_on, 13주차 종합 실습 흐름
+quiz: w13
+units: [b13, pdlab]
+body: |
+  ## 정렬
+
+  | 코드 | 뜻 |
+  |---|---|
+  | `df.sort_values(by='국어')` | 값 기준 오름차순 (기본) |
+  | `sort_values(by='영어', ascending=False)` | 내림차순 |
+  | `sort_values(by=['국어', '영어'])` | 국어 먼저, 같으면 영어 |
+  | `ascending=[False, True]` | 열마다 방향 |
+  | `ignore_index=True` | 결과 인덱스를 0부터 다시 |
+  | `inplace=True` | 원본 정렬, None 반환 |
+  | `df.sort_index()` / `sort_index(axis=1)` | 행 인덱스 / 열 이름 기준 |
+
+  - 정렬해도 **원래 인덱스 번호가 따라다닌다**
+  - 시리즈도 `s.sort_values(ascending=False)` — groupby 결과 순위 매기기에 자주 쓴다
+  - ⚠️ 정렬 기준 값이 **같은 행**의 순서는 판다스 버전마다 다를 수 있다 → 동점이 있으면 `by=[기준, 두번째 기준]`으로 확실히 정한다
+
+  ## 고유값과 빈도
+
+  | 메서드 | 결과 | 결측치(NaN) |
+  |---|---|---|
+  | `s.unique()` | 처음 나온 순서의 고유값 **넘파이 배열** `['컴퓨터' '경영' '경제']` | 포함 |
+  | `s.nunique()` / `df.nunique()` | 고유값 **개수** (DataFrame이면 열마다) | 제외 |
+  | `s.value_counts()` | 값별 개수, **많은 순** — 값이 인덱스 | 제외 |
+  | `value_counts(normalize=True)` | 비율 (합 1) | |
+  | `df[['학년', '전공']].value_counts()` | 행 조합별 빈도 | |
+
+  - 가장 많은 값: `vc.index[0]`, 그 개수: `vc.iloc[0]`
+  - ⚠️ 개수가 **같은 값끼리의 순서**는 보장되지 않는다 → 필요하면 `value_counts().sort_index()`
+
+  ## 그룹화 — `groupby`
+
+  ```python
+  df.groupby('이름')['점수'].mean()       # ① 묶고 ② 열 고르고 ③ 집계
+  df.groupby(['반', '성별']).size()       # 여러 열 → 두 단계 인덱스
+  df.groupby('부서', as_index=False)['급여'].mean()   # 기준 열을 일반 열로
+  ```
+
+  - `groupby()`만 하면 **DataFrameGroupBy 객체** — 집계(`sum mean count size max min median`)를 붙여야 결과가 나온다
+  - 결과 인덱스 = 그룹 이름 (**가나다·알파벳 순 정렬**), 인덱스 위에 기준 열 이름 한 줄
+  - `size()` 행 수(결측 포함) vs `['열'].count()` 그 열의 결측 아닌 값 수
+  - `grouped.groups` 그룹별 행 인덱스, `for name, group in df.groupby('이름'):` 그룹 하나씩
+  - `groupby(...).size().unstack(fill_value=0)` → 교차표 (13주차 실습)
+  - 그룹 결과에 바로 정렬: `df.groupby('House')['Loyalty'].mean().sort_values(ascending=False)`
+
+  > 💡 elice(pandas 1.x)에서는 정수 열의 `groupby` 평균이 **모두 정수면 int64**로 나온다 (`HR 4000`). 최신 판다스(코랩)는 `4000.0`. 이 사이트는 elice 쪽에 맞춰 두었다.
+
+  ## 병합 — `merge`
+
+  ```python
+  pd.merge(df1, df2, on='학번')                          # 공통 열, 기본 how='inner'
+  pd.merge(df1, df2, on='학번', how='outer')             # 양쪽 모두, 없으면 NaN
+  pd.merge(sales, products, left_on='상품코드', right_on='코드')   # 키 이름이 다를 때
+  pd.merge(df1, df2, left_index=True, right_index=True)  # 인덱스 기준
+  ```
+
+  | how | 남는 행 |
+  |---|---|
+  | `inner` (기본) | 양쪽에 모두 있는 키 |
+  | `outer` | 양쪽 모든 키 (짝 없으면 NaN) |
+  | `left` | 왼쪽 표의 모든 행 |
+  | `right` | 오른쪽 표의 모든 행 |
+
+  - 위아래로 잇기는 `pd.concat`, 키로 옆에 붙이기는 `pd.merge`
+  - 전체 회원 기준 통계(기록 없는 회원 포함) → 회원표를 왼쪽에 두고 `how='left'` 후 `fillna(0)`
+
+  ## 13주차 '오늘의 문제'·종합 실습 흐름
+
+  - 직원: `sort_values('Salary', ascending=False)` → `groupby('Department')['Salary'].mean()` → `groupby('Department')['Name'].count()`
+  - 호그와트형 종합: `shape` → `info()` → `isna().sum()` → `fillna('Unknown')`, `fillna(median())` → `drop(columns=[...])`(사본에서) → 열 선택·조건 → `df['Age'] = 2026 - df['Birth']` → `sort_values` → `unique / nunique / value_counts` → `groupby().size()`, `groupby()[열].mean()`, `groupby(['House', 'Gender']).size()`
+  - ⚠️ `groupby`는 기준 열이 결측(NaN)인 행을 **빼고** 묶는다 → 결측을 먼저 `'Unknown'` 등으로 채우는 이유

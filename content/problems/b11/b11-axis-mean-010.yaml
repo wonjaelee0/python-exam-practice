@@ -1,0 +1,96 @@
+id: b11-axis-mean-010
+title: 과목별 평균과 학생별 평균 (axis)
+unit: b11
+difficulty: 3
+tags: [pandas.mean, pandas.axis, pandas.round, pandas.set_index]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`가 있다. 반 이름이 입력되면(`A`·`B`·`C`) 그 반 학생만으로 다음을 출력하시오.
+
+  1. `[과목별 평균]` 다음 줄에 국어·영어·수학의 **열별 평균**을 `round(2)`로 반올림한 시리즈
+  2. `[학생별 평균]` 다음 줄에 `이름`을 인덱스로 한 **행별 평균**을 `round(2)`로 반올림한 시리즈
+  3. `최고: 박서연 (93.33)` — 학생별 평균이 가장 높은 학생과 그 평균(소수 둘째 자리)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cls = input()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cls = input()
+
+  part = df[df['반'] == cls].set_index('이름')[['국어', '영어', '수학']]
+  print("[과목별 평균]")
+  print(part.mean().round(2))
+  print("[학생별 평균]")
+  avg = part.mean(axis=1).round(2)
+  print(avg)
+  best = avg.sort_values(ascending=False).index[0]
+  print(f"최고: {best} ({avg[best]:.2f})")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    cls = input()
+    part = df[df['반'] == cls]
+    cols = ['국어', '영어', '수학']
+    print("[과목별 평균]")
+    print(part[cols].mean(axis=0).round(2))
+    print("[학생별 평균]")
+    avg = part[cols].mean(axis=1).round(2)
+    avg.index = part['이름']
+    print(avg)
+    print("최고: %s (%.2f)" % (avg.idxmax(), avg.max()))
+mutants:
+  - name: 학생별 평균에 axis=0
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      cls = input()
+      part = df[df['반'] == cls].set_index('이름')[['국어', '영어', '수학']]
+      print("[과목별 평균]")
+      print(part.mean().round(2))
+      print("[학생별 평균]")
+      avg = part.mean(axis=0).round(2)
+      print(avg)
+      best = avg.sort_values(ascending=False).index[0]
+      print(f"최고: {best} ({avg[best]:.2f})")
+  - name: 이름을 인덱스로 하지 않음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      cls = input()
+      part = df[df['반'] == cls][['이름', '국어', '영어', '수학']]
+      print("[과목별 평균]")
+      print(part[['국어', '영어', '수학']].mean().round(2))
+      print("[학생별 평균]")
+      avg = part[['국어', '영어', '수학']].mean(axis=1).round(2)
+      print(avg)
+      best = avg.sort_values(ascending=False).index[0]
+      print(f"최고: {part.loc[best, '이름']} ({avg[best]:.2f})")
+tests:
+  - stdin: "A\n"
+    public: true
+  - stdin: "B\n"
+  - stdin: "C\n"
+hints:
+  - "`mean()`의 기본은 `axis=0`(열마다 위→아래), 학생(행)마다는 `axis=1`입니다."
+  - "평균이 가장 큰 학생은 `sort_values(ascending=False)` 후 첫 인덱스, 또는 `idxmax()`로 찾을 수 있습니다."
+explanation: |
+  `axis=0`은 행 방향으로 계산해 **열마다** 결과가 하나씩, `axis=1`은 열 방향으로 계산해 **행마다** 결과가 하나씩 나옵니다.
+  결과 시리즈의 인덱스가 각각 열 이름 / 행 인덱스(여기서는 이름)라는 점으로 구별할 수 있습니다.

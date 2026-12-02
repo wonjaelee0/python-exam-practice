@@ -1,0 +1,117 @@
+id: b14-map-apply-007
+title: map(사전)으로 번호, apply(함수)로 생애주기
+unit: b14
+difficulty: 3
+tags: [pandas.map, pandas.apply, pandas.sort_values, pandas.groupby]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `연령대 대상자수 수검자수`가 입력된다(연령대 순서는 뒤섞여 있다). 연령대는 아래 다섯 가지 중 하나다.
+
+  1. `연령대_num` 열: 사전 `{'20대': 0, '30대': 1, '40대': 2, '50대': 3, '60대이상': 4}`로 `map`
+  2. `생애주기` 열: `연령대_num`에 함수 `life_stage`를 `apply` — 0~1은 `청년층`, 2~3은 `중장년층`, 4는 `노년층`
+  3. `연령대_num` 기준 오름차순 정렬 후 인덱스를 새로 매겨 출력
+  4. `[생애주기별 수검률]` — 생애주기별로 대상자수·수검자수를 **합친 뒤** 수검률(%)을 `round(1)`로 계산한 시리즈 (그룹 이름 가나다 순)
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      age, a, b = input().split()
+      rows.append([age, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['연령대', '대상자수', '수검자수'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      age, a, b = input().split()
+      rows.append([age, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['연령대', '대상자수', '수검자수'])
+
+  age_order = {'20대': 0, '30대': 1, '40대': 2, '50대': 3, '60대이상': 4}
+
+
+  def life_stage(num):
+      if num <= 1:
+          return '청년층'
+      elif num <= 3:
+          return '중장년층'
+      else:
+          return '노년층'
+
+
+  df['연령대_num'] = df['연령대'].map(age_order)
+  df['생애주기'] = df['연령대_num'].apply(life_stage)
+  print(df.sort_values('연령대_num').reset_index(drop=True))
+  g = df.groupby('생애주기')[['대상자수', '수검자수']].sum()
+  print("[생애주기별 수검률]")
+  print((g['수검자수'] / g['대상자수'] * 100).round(1))
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        age, a, b = input().split()
+        rows.append([age, int(a), int(b)])
+    df = pd.DataFrame(rows, columns=['연령대', '대상자수', '수검자수'])
+    order = ['20대', '30대', '40대', '50대', '60대이상']
+    df['연령대_num'] = df['연령대'].apply(lambda x: order.index(x))
+    df['생애주기'] = df['연령대_num'].apply(lambda k: '청년층' if k <= 1 else ('중장년층' if k <= 3 else '노년층'))
+    out = df.sort_values(by='연령대_num')
+    out.index = range(len(out))
+    print(out)
+    a = df.groupby('생애주기')['대상자수'].sum()
+    b = df.groupby('생애주기')['수검자수'].sum()
+    print("[생애주기별 수검률]")
+    print((b / a * 100).round(1))
+mutants:
+  - name: 수검률을 행별 비율의 평균으로
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          age, a, b = input().split()
+          rows.append([age, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['연령대', '대상자수', '수검자수'])
+      age_order = {'20대': 0, '30대': 1, '40대': 2, '50대': 3, '60대이상': 4}
+      df['연령대_num'] = df['연령대'].map(age_order)
+      df['생애주기'] = df['연령대_num'].apply(lambda k: '청년층' if k <= 1 else ('중장년층' if k <= 3 else '노년층'))
+      print(df.sort_values('연령대_num').reset_index(drop=True))
+      df['비율'] = df['수검자수'] / df['대상자수'] * 100
+      print("[생애주기별 수검률]")
+      print(df.groupby('생애주기')['비율'].mean().round(1))
+  - name: 경계(1, 3)를 다음 단계로 넣음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          age, a, b = input().split()
+          rows.append([age, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['연령대', '대상자수', '수검자수'])
+      age_order = {'20대': 0, '30대': 1, '40대': 2, '50대': 3, '60대이상': 4}
+      df['연령대_num'] = df['연령대'].map(age_order)
+      df['생애주기'] = df['연령대_num'].apply(lambda k: '청년층' if k < 1 else ('중장년층' if k < 3 else '노년층'))
+      print(df.sort_values('연령대_num').reset_index(drop=True))
+      g = df.groupby('생애주기')[['대상자수', '수검자수']].sum()
+      print("[생애주기별 수검률]")
+      print((g['수검자수'] / g['대상자수'] * 100).round(1))
+tests:
+  - stdin: "5\n40대 2567 2064\n20대 1079 589\n60대이상 1598 1269\n30대 2061 1603\n50대 2853 2224\n"
+    public: true
+  - stdin: "3\n60대이상 100 30\n20대 50 40\n50대 80 60\n"
+  - stdin: "4\n30대 400 100\n20대 100 90\n40대 300 150\n50대 100 99\n"
+    note: 두 연령대를 합쳐 계산
+  - stdin: "2\n60대이상 999 333\n40대 10 5\n"
+hints:
+  - "`map(사전)` — 값을 사전에서 찾아 바꿉니다. `apply(함수)` — 값 하나하나에 함수를 적용합니다 (함수 이름 뒤에 괄호 없음)."
+  - "그룹 전체 비율은 그룹별 **합계**를 구한 뒤 나눕니다."
+explanation: |
+  `'20-24세'` 같은 문자열은 크기 비교가 안 되므로 번호를 붙여(`map`) 정렬하거나 구간을 나눕니다. 구간 판단처럼 조건문이 필요한 변환은 함수를 만들어 `apply`합니다.
+  `[['대상자수', '수검자수']].sum()` 후 나누면 큰 연령대가 더 큰 무게를 갖는 올바른 수검률이 나옵니다.

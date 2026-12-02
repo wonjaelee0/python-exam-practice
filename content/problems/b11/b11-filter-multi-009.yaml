@@ -1,0 +1,100 @@
+id: b11-filter-multi-009
+title: 여러 조건 — &, |, ~
+unit: b11
+difficulty: 3
+tags: [pandas.boolean-index, pandas.and-or-not, pandas.tolist]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽은 데이터프레임 `df`가 있다. 한 줄에 `반 과목 기준점수`가 입력된다(예: `A 수학 80`).
+  다음 세 줄을 출력하시오. 이름 목록은 원래 순서대로 `tolist()`로 만든 리스트를 출력한다.
+
+  1. `그 반이면서 그 과목이 기준 이상: ['박서연', '조수아']`
+  2. `국어나 영어 중 하나라도 90 이상: 4명` — 반·과목과 상관없이 전체 학생 기준
+  3. `그 반이 아닌 학생: 5명` — `~` 연산자 사용
+
+  > 조건마다 괄호로 감싸야 한다: `(조건1) & (조건2)`
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cls, subject, t = input().split()
+  t = int(t)
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv')
+  cls, subject, t = input().split()
+  t = int(t)
+
+  both = df[(df['반'] == cls) & (df[subject] >= t)]
+  print(f"그 반이면서 그 과목이 기준 이상: {both['이름'].tolist()}")
+  either = df[(df['국어'] >= 90) | (df['영어'] >= 90)]
+  print(f"국어나 영어 중 하나라도 90 이상: {len(either)}명")
+  others = df[~(df['반'] == cls)]
+  print(f"그 반이 아닌 학생: {len(others)}명")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv')
+    cls, subject, t = input().split()
+    t = int(t)
+    names = []
+    for i in range(len(df)):
+        if df['반'][i] == cls and df[subject][i] >= t:
+            names.append(df['이름'][i])
+    print("그 반이면서 그 과목이 기준 이상:", names)
+    cnt = ((df['국어'] >= 90) | (df['영어'] >= 90)).sum()
+    print("국어나 영어 중 하나라도 90 이상: " + str(cnt) + "명")
+    print("그 반이 아닌 학생: " + str((df['반'] != cls).sum()) + "명")
+mutants:
+  - name: 두 번째 조건을 &로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      cls, subject, t = input().split()
+      t = int(t)
+      both = df[(df['반'] == cls) & (df[subject] >= t)]
+      print(f"그 반이면서 그 과목이 기준 이상: {both['이름'].tolist()}")
+      either = df[(df['국어'] >= 90) & (df['영어'] >= 90)]
+      print(f"국어나 영어 중 하나라도 90 이상: {len(either)}명")
+      others = df[~(df['반'] == cls)]
+      print(f"그 반이 아닌 학생: {len(others)}명")
+  - name: 기준 점수를 초과로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv')
+      cls, subject, t = input().split()
+      t = int(t)
+      both = df[(df['반'] == cls) & (df[subject] > t)]
+      print(f"그 반이면서 그 과목이 기준 이상: {both['이름'].tolist()}")
+      either = df[(df['국어'] >= 90) | (df['영어'] >= 90)]
+      print(f"국어나 영어 중 하나라도 90 이상: {len(either)}명")
+      others = df[~(df['반'] == cls)]
+      print(f"그 반이 아닌 학생: {len(others)}명")
+tests:
+  - stdin: "A 수학 80\n"
+    public: true
+  - stdin: "B 영어 99\n"
+    note: 기준과 같은 점수
+  - stdin: "C 국어 95\n"
+    note: 해당 없음 → 빈 리스트
+  - stdin: "B 수학 60\n"
+hints:
+  - "`&`(그리고), `|`(또는), `~`(아니다)는 파이썬의 and/or/not 대신 씁니다."
+  - "조건 하나하나를 괄호로 감싸지 않으면 연산자 우선순위 때문에 오류가 납니다."
+explanation: |
+  시리즈끼리는 `and`/`or`를 쓸 수 없습니다(어느 값을 기준으로 참·거짓을 판단할지 모호해 ValueError). 원소별 논리 연산자 `& | ~`를 쓰고,
+  `==`, `>=`보다 `&`가 먼저 계산되므로 조건마다 괄호가 필요합니다.

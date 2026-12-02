@@ -1,0 +1,97 @@
+id: b13-groupby-multi-007
+title: 두 열로 묶기와 as_index=False
+unit: b13
+difficulty: 3
+tags: [pandas.groupby, pandas.multi-key, pandas.as_index, pandas.size]
+files:
+  staff.csv: |
+    이름,부서,직급,급여,입사연도
+    Kim,영업,사원,4200,2021
+    Lee,인사,대리,3900,2019
+    Park,영업,과장,4800,2016
+    Choi,인사,사원,4100,2022
+    Jung,개발,대리,4500,2020
+    Han,개발,사원,5100,2023
+    Yoon,영업,대리,4350,2018
+    Seo,개발,과장,5600,2015
+    Kang,기획,사원,3700,2024
+    Moon,개발,사원,4650,2017
+statement: |
+  `staff.csv`를 읽은 데이터프레임 `df`가 있다. 최소 급여 `m`이 입력되면, **급여가 m 이상인 직원만** 대상으로
+
+  1. `[부서·직급별 인원]` — `부서`와 `직급` 두 열로 묶은 인원 수 (`size()`)
+  2. `[부서별 평균 급여]` — `as_index=False`로 묶어 `부서`가 일반 열로 남는 표, 평균은 `round(1)`
+  3. `대상 직원: 8명`
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('staff.csv')
+  m = int(input())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('staff.csv')
+  m = int(input())
+
+  part = df[df['급여'] >= m]
+  print("[부서·직급별 인원]")
+  print(part.groupby(['부서', '직급']).size())
+  print("[부서별 평균 급여]")
+  avg = part.groupby('부서', as_index=False)['급여'].mean()
+  avg['급여'] = avg['급여'].round(1)
+  print(avg)
+  print(f"대상 직원: {len(part)}명")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('staff.csv')
+    m = int(input())
+    part = df.loc[df['급여'] >= m]
+    print("[부서·직급별 인원]")
+    cnt = part.groupby(['부서', '직급'])['이름'].count()
+    cnt.name = None
+    print(cnt)
+    print("[부서별 평균 급여]")
+    avg = part.groupby('부서')['급여'].mean().round(1).reset_index()
+    print(avg)
+    print("대상 직원:", str(len(part)) + "명")
+mutants:
+  - name: as_index=False를 빼먹음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('staff.csv')
+      m = int(input())
+      part = df[df['급여'] >= m]
+      print("[부서·직급별 인원]")
+      print(part.groupby(['부서', '직급']).size())
+      print("[부서별 평균 급여]")
+      print(part.groupby('부서')['급여'].mean().round(1))
+      print(f"대상 직원: {len(part)}명")
+  - name: 급여 조건을 초과로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('staff.csv')
+      m = int(input())
+      part = df[df['급여'] > m]
+      print("[부서·직급별 인원]")
+      print(part.groupby(['부서', '직급']).size())
+      print("[부서별 평균 급여]")
+      avg = part.groupby('부서', as_index=False)['급여'].mean()
+      avg['급여'] = avg['급여'].round(1)
+      print(avg)
+      print(f"대상 직원: {len(part)}명")
+tests:
+  - stdin: "4100\n"
+    public: true
+  - stdin: "0\n"
+  - stdin: "4650\n"
+  - stdin: "5000\n"
+hints:
+  - "`groupby(['부서', '직급'])` — 리스트로 여러 열을 줍니다. 결과 인덱스가 두 단계가 됩니다."
+  - "`as_index=False`면 그룹 기준 열이 인덱스가 아니라 일반 열로 남습니다."
+explanation: |
+  두 열로 묶으면 (부서, 직급) 조합마다 한 그룹이 생기고, 같은 부서 이름은 한 번만 보이게 출력됩니다.
+  `as_index=False`는 결과를 다른 표와 합치거나 열로 다시 다룰 때 편합니다.

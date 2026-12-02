@@ -147,6 +147,6 @@ body: |
   | `choice(리스트, size=5)` | 리스트에서 임의로 고르기 |
   | `shuffle(arr)` / `permutation(arr)` | 원본을 섞음(None 반환) / 섞인 **새** 배열 |
 
-  > 💡 이 사이트의 브라우저 실행 환경은 NumPy 2 · 32비트(wasm)라 정수 배열의 `dtype`이 `int32`, `nbytes`가 절반으로 보이고,
-  > `print(list(arr))`가 `[np.int32(0), np.int32(1)]`처럼 나온다. 시험장(Python 3.6 → NumPy 1.x, 64비트)에서는 `int64`, `[0, 1]`이다.
-  > 코딩 문제의 기대 출력은 시험장과 같은 Python 3.6 + NumPy 1.19로 만들고, 이런 차이가 나는 출력은 문제에 쓰지 않았다.
+  > 💡 이 사이트의 브라우저 실행 환경은 NumPy 2 · 32비트(wasm)지만, 시험장(Python 3.6 → NumPy 1.x, 64비트)처럼 보이도록
+  > 정수 배열 기본 자료형을 `int64`로, `print(list(arr))`를 `[0, 1]`처럼 맞춰 두었다. (`nbytes` 등 메모리 크기는 다를 수 있다)
+  > 코딩 문제의 기대 출력은 시험장과 같은 Python 3.6 + NumPy 1.19로 만든다.

@@ -1,0 +1,118 @@
+id: pdlab-w14-02-agegroup
+title: "[14주차 실습] 연령대별 수검률과 취약 연령대"
+unit: pdlab
+difficulty: 4
+tags: [lab.w14, pandas.groupby, pandas.sum, pandas.map, pandas.sort_values, pandas.tolist]
+statement: |
+  > 14주차 실습 '핵심 질문 1: 연령대에 따라 수검률은 어떻게 다른가?'와 같은 분석입니다.
+
+  첫 줄에 `n`, 다음 `n`줄에 `시군구 연령대 대상자수 수검자수`가 입력되고, 마지막 줄에 기준 차이 `d`(정수, %p)가 입력된다.
+  연령대는 `20-24세`, `25-29세`, … `85세이상` 형식이다.
+
+  1. 연령대별로 대상자수·수검자수를 합치고 합계로 `수검률`(`round(1)`)을 계산한 표 `q1`을 만든다.
+  2. 나이 순서로 정렬해 출력한다 — 연령대 문자열 앞 두 글자를 정수로 바꾼 값(`85세이상`은 85)을 `map`이나 `str[:2].astype(int)`로 구해 정렬 기준으로 쓴다(이 열은 출력하지 않는다).
+  3. `전체 수검률: 69.5%` — 입력 전체의 합계 기준
+  4. `취약 연령대: ['20-24세', '85세이상']` — 연령대 수검률이 **전체 수검률보다 d%p 이상 낮은** 연령대 (나이 순)
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      gu, age, a, b = input().split()
+      rows.append([gu, age, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['시군구', '연령대', '대상자수', '수검자수'])
+  d = int(input())
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      gu, age, a, b = input().split()
+      rows.append([gu, age, int(a), int(b)])
+  df = pd.DataFrame(rows, columns=['시군구', '연령대', '대상자수', '수검자수'])
+  d = int(input())
+
+  q1 = df.groupby('연령대')[['대상자수', '수검자수']].sum()
+  q1['수검률'] = (q1['수검자수'] / q1['대상자수'] * 100).round(1)
+  order = q1.index.str[:2].astype(int)
+  q1 = q1.iloc[order.argsort()]
+  print(q1)
+  total = df['수검자수'].sum() / df['대상자수'].sum() * 100
+  print(f"전체 수검률: {total:.1f}%")
+  weak = q1[q1['수검률'] <= total - d].index.tolist()
+  print(f"취약 연령대: {weak}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        gu, age, a, b = input().split()
+        rows.append([gu, age, int(a), int(b)])
+    df = pd.DataFrame(rows, columns=['시군구', '연령대', '대상자수', '수검자수'])
+    d = int(input())
+    df['나이'] = df['연령대'].str[:2].astype(int)
+    q1 = df.groupby(['나이', '연령대'])[['대상자수', '수검자수']].sum().reset_index(level=0, drop=True)
+    q1['수검률'] = (q1['수검자수'] / q1['대상자수'] * 100).round(1)
+    print(q1)
+    total = df['수검자수'].sum() / df['대상자수'].sum() * 100
+    print("전체 수검률: %.1f%%" % total)
+    weak = [age for age in q1.index if q1.loc[age, '수검률'] <= total - d]
+    print("취약 연령대:", weak)
+mutants:
+  - name: 연령대 문자열 순으로 정렬 (85세이상 위치는 같지만 나이 순이 아닐 수 있음)
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          gu, age, a, b = input().split()
+          rows.append([gu, age, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['시군구', '연령대', '대상자수', '수검자수'])
+      d = int(input())
+      q1 = df.groupby('연령대')[['대상자수', '수검자수']].sum()
+      q1['수검률'] = (q1['수검자수'] / q1['대상자수'] * 100).round(1)
+      q1 = q1.sort_values('수검률')
+      print(q1)
+      total = df['수검자수'].sum() / df['대상자수'].sum() * 100
+      print(f"전체 수검률: {total:.1f}%")
+      weak = q1[q1['수검률'] <= total - d].index.tolist()
+      print(f"취약 연령대: {weak}")
+  - name: 전체 수검률을 연령대 수검률의 평균으로
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          gu, age, a, b = input().split()
+          rows.append([gu, age, int(a), int(b)])
+      df = pd.DataFrame(rows, columns=['시군구', '연령대', '대상자수', '수검자수'])
+      d = int(input())
+      q1 = df.groupby('연령대')[['대상자수', '수검자수']].sum()
+      q1['수검률'] = (q1['수검자수'] / q1['대상자수'] * 100).round(1)
+      order = q1.index.str[:2].astype(int)
+      q1 = q1.iloc[order.argsort()]
+      print(q1)
+      total = q1['수검률'].mean()
+      print(f"전체 수검률: {total:.1f}%")
+      weak = q1[q1['수검률'] <= total - d].index.tolist()
+      print(f"취약 연령대: {weak}")
+tests:
+  - stdin: "6\n종로구 20-24세 306 167\n중구 20-24세 412 226\n종로구 45-49세 2979 2410\n중구 45-49세 3100 2512\n종로구 85세이상 800 230\n중구 85세이상 650 186\n10\n"
+    public: true
+  - stdin: "3\nA 30-34세 100 80\nA 60-64세 100 78\nA 80-84세 100 50\n20\n"
+  - stdin: "4\nB 25-29세 500 400\nB 75-79세 300 210\nB 25-29세 500 380\nB 50-54세 600 470\n0\n"
+    note: 같은 연령대가 두 줄 — 합쳐서 계산
+  - stdin: "2\nC 20-24세 100 50\nC 85세이상 100 50\n5\n"
+    note: 모두 전체와 같음
+hints:
+  - "`q1.index.str[:2].astype(int)` — 인덱스(연령대 문자열)도 `str` 접근자를 쓸 수 있습니다."
+  - "`argsort()`로 얻은 순서를 `iloc`에 넣으면 그 순서로 행이 정렬됩니다. 또는 정렬용 열을 만들어 `sort_values` 후 그 열을 지워도 됩니다."
+explanation: |
+  `'20-24세'` 같은 문자열은 사전 순 정렬이 나이 순과 다를 수 있어(예: `'5…'`와 `'1…'`), 숫자로 바꾼 기준을 만들어 정렬합니다.
+  14주차 실습 결과처럼 20대 초반과 고령층(80세 이상)의 수검률이 낮게 나오는지 확인해 보세요.

@@ -1,0 +1,82 @@
+id: b12-str-split-012
+title: 이메일에서 아이디·도메인 나누기 (split)
+unit: b12
+difficulty: 3
+tags: [pandas.str-split, pandas.str-index, pandas.expand, pandas.nunique]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `이름 이메일`이 입력된다. starter가 데이터프레임 `df`(열 `이름`, `이메일`)를 만든다.
+
+  1. `이메일`을 `@`로 나눠 앞부분을 `아이디`, 뒷부분을 `도메인` 열로 추가한다. (`str.split('@', expand=True)` 또는 `str.split('@').str[0]`)
+  2. `아이디`에서 `-`와 `_`를 모두 없앤 `정리`열을 추가한다 (`str.replace`).
+  3. `print(df)`
+  4. `도메인 종류: 2개`
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '이메일'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split() for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '이메일'])
+
+  parts = df['이메일'].str.split('@', expand=True)
+  df['아이디'] = parts[0]
+  df['도메인'] = parts[1]
+  df['정리'] = df['아이디'].str.replace('-', '').str.replace('_', '')
+  print(df)
+  print(f"도메인 종류: {df['도메인'].nunique()}개")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = [input().split() for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['이름', '이메일'])
+    df['아이디'] = df['이메일'].str.split('@').str[0]
+    df['도메인'] = df['이메일'].str.split('@').str[1]
+    df['정리'] = df['아이디'].apply(lambda s: s.replace('-', '').replace('_', ''))
+    print(df)
+    print("도메인 종류: " + str(len(df['도메인'].unique())) + "개")
+mutants:
+  - name: 밑줄만 지움
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '이메일'])
+      parts = df['이메일'].str.split('@', expand=True)
+      df['아이디'] = parts[0]
+      df['도메인'] = parts[1]
+      df['정리'] = df['아이디'].str.replace('_', '')
+      print(df)
+      print(f"도메인 종류: {df['도메인'].nunique()}개")
+  - name: 아이디와 도메인을 바꿔 넣음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split() for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '이메일'])
+      parts = df['이메일'].str.split('@', expand=True)
+      df['아이디'] = parts[1]
+      df['도메인'] = parts[0]
+      df['정리'] = df['아이디'].str.replace('-', '').str.replace('_', '')
+      print(df)
+      print(f"도메인 종류: {df['도메인'].nunique()}개")
+tests:
+  - stdin: "3\nAlice alice-kim@snu.ac.kr\nBob bob_lee@mail.com\nEve eve-jung_01@snu.ac.kr\n"
+    public: true
+  - stdin: "1\nDana dana@mail.com\n"
+  - stdin: "4\nA a_b-c@x.com\nB bb@y.com\nC c-c@z.com\nD d_d@x.com\n"
+  - stdin: "2\n민수 min-su_99@school.kr\n지연 jiyeon@school.kr\n"
+hints:
+  - "`str.split('@')`의 결과는 리스트들의 시리즈 → `.str[0]`으로 각 리스트의 첫 원소를 꺼냅니다."
+  - "`expand=True`를 주면 나눈 조각이 열 0, 1인 데이터프레임으로 나옵니다."
+explanation: |
+  `str.split`은 각 문자열을 리스트로 나누고, `.str[i]`는 각 리스트에서 i번째를 꺼냅니다. `expand=True`는 바로 여러 열로 펼칩니다.
+  `str.replace`를 두 번 이어 쓰면 하이픈과 밑줄을 차례로 지울 수 있습니다.

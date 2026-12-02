@@ -1,0 +1,90 @@
+id: b11-head-tail-004
+title: 위에서 k개, 아래에서 k개
+unit: b11
+difficulty: 1
+tags: [pandas.head, pandas.tail, pandas.slicing]
+files:
+  sales.csv: |
+    날짜,지점,매출
+    11-01,강남,320
+    11-02,강남,280
+    11-03,홍대,410
+    11-04,홍대,150
+    11-05,잠실,390
+    11-06,잠실,205
+    11-07,강남,330
+    11-08,홍대,275
+statement: |
+  데이터 파일 `sales.csv`를 `pd.read_csv('sales.csv')`로 읽은 데이터프레임 `df`가 있다.
+  정수 `k`가 입력되면(프롬프트 없음) 다음을 출력하시오.
+
+  1. `=== 위 k개 ===` 다음 줄에 `df.head(k)`
+  2. `=== 아래 k개 ===` 다음 줄에 `df.tail(k)`
+  3. `=== 세 번째 행부터 k개 ===` 다음 줄에 인덱스 2번 행부터 k개 행 — `df[시작:끝]` 슬라이싱으로
+
+  (`k`는 1 이상 6 이하)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('sales.csv')
+  k = int(input())
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('sales.csv')
+  k = int(input())
+  print(f"=== 위 {k}개 ===")
+  print(df.head(k))
+  print(f"=== 아래 {k}개 ===")
+  print(df.tail(k))
+  print(f"=== 세 번째 행부터 {k}개 ===")
+  print(df[2:2 + k])
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('sales.csv')
+    k = int(input())
+    print("=== 위 " + str(k) + "개 ===")
+    print(df.iloc[:k])
+    print("=== 아래 " + str(k) + "개 ===")
+    print(df.iloc[len(df) - k:])
+    print("=== 세 번째 행부터 " + str(k) + "개 ===")
+    print(df.iloc[2:k + 2])
+mutants:
+  - name: 세 번째 행을 인덱스 3으로 착각
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('sales.csv')
+      k = int(input())
+      print(f"=== 위 {k}개 ===")
+      print(df.head(k))
+      print(f"=== 아래 {k}개 ===")
+      print(df.tail(k))
+      print(f"=== 세 번째 행부터 {k}개 ===")
+      print(df[3:3 + k])
+  - name: 슬라이스 끝을 k로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('sales.csv')
+      k = int(input())
+      print(f"=== 위 {k}개 ===")
+      print(df.head(k))
+      print(f"=== 아래 {k}개 ===")
+      print(df.tail(k))
+      print(f"=== 세 번째 행부터 {k}개 ===")
+      print(df[2:k])
+tests:
+  - stdin: "3\n"
+    public: true
+  - stdin: "1\n"
+  - stdin: "5\n"
+  - stdin: "6\n"
+hints:
+  - "`head(n)`·`tail(n)`의 n을 생략하면 5개입니다."
+  - "`df[a:b]`는 행을 **위치**로 자르며 b는 포함하지 않습니다."
+explanation: |
+  `df[2:2 + k]`처럼 대괄호 안에 슬라이스를 쓰면 열이 아니라 **행**을 고릅니다(위치 기준, 끝 미포함).
+  인덱스 번호는 그대로 유지되므로 출력의 왼쪽 번호는 2부터 시작합니다.

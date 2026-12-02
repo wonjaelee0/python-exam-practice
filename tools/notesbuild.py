@@ -20,7 +20,7 @@ import yaml
 
 REQUIRED = ("id", "short", "title", "body")
 EXTERNAL_IMG = re.compile(r"!\[[^\]]*\]\(\s*(https?:)?//|<img[^>]+src=[\"']\s*(https?:)?//", re.I)
-META_KEYS = ("id", "short", "title", "order", "summary", "course", "private", "quiz", "units")
+META_KEYS = ("id", "short", "title", "order", "summary", "course", "private", "quiz", "units", "exam")
 
 
 def load(root: Path, default_course="basic", private=False):
@@ -50,6 +50,7 @@ def load(root: Path, default_course="basic", private=False):
             "id": d["id"], "short": str(d["short"]), "title": str(d["title"]), "order": d.get("order", 99),
             "summary": str(d.get("summary") or ""), "course": d.get("course") or default_course, "private": private,
             "quiz": d.get("quiz"), "units": [str(u) for u in units], "body": d["body"],
+            "exam": str(d["exam"]) if d.get("exam") else None,
         })
     return notes, errors
 

@@ -1,0 +1,81 @@
+id: b12-str-phone-013
+title: 전화번호 정리 — replace·len·슬라이싱
+unit: b12
+difficulty: 3
+tags: [pandas.str-replace, pandas.str-len, pandas.str-slice, pandas.boolean-index]
+statement: |
+  첫 줄에 `n`, 다음 `n`줄에 `이름 전화번호`가 입력된다. 전화번호는 `010-1234-5678`, `010 1234 5678`처럼 하이픈이 있거나 없거나, `01012345678`처럼 붙어 있기도 하다.
+  (전화번호 안의 공백 때문에 한 줄을 처음 공백에서만 나눈다 — starter 참고)
+
+  1. 하이픈(`-`)과 공백(` `)을 모두 없앤 `번호` 열을 만든다.
+  2. `번호`의 글자 수를 `길이` 열로 추가한다 (`str.len()`).
+  3. 길이가 11이고 `010`으로 시작하는 행만 `정상`으로 보고, 정상 행의 `이름`·`번호`를 출력한다.
+  4. 마지막 줄에 `잘못된 번호: ['다온', ...]` — 정상이 아닌 행의 이름 리스트
+starter: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split(' ', 1) for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '전화'])
+solution: |
+  import pandas as pd
+
+  n = int(input())
+  rows = [input().split(' ', 1) for _ in range(n)]
+  df = pd.DataFrame(rows, columns=['이름', '전화'])
+
+  df['번호'] = df['전화'].str.replace('-', '').str.replace(' ', '')
+  df['길이'] = df['번호'].str.len()
+  ok = (df['길이'] == 11) & (df['번호'].str[:3] == '010')
+  print(df.loc[ok, ['이름', '번호']])
+  print(f"잘못된 번호: {df.loc[~ok, '이름'].tolist()}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    n = int(input())
+    rows = [input().split(' ', 1) for _ in range(n)]
+    df = pd.DataFrame(rows, columns=['이름', '전화'])
+    df['번호'] = df['전화'].apply(lambda s: ''.join(ch for ch in s if ch not in '- '))
+    df['길이'] = df['번호'].apply(len)
+    ok = (df['길이'] == 11) & df['번호'].str.startswith('010')
+    print(df[ok][['이름', '번호']])
+    print("잘못된 번호:", list(df[~ok]['이름']))
+mutants:
+  - name: 공백을 지우지 않음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split(' ', 1) for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '전화'])
+      df['번호'] = df['전화'].str.replace('-', '')
+      df['길이'] = df['번호'].str.len()
+      ok = (df['길이'] == 11) & (df['번호'].str[:3] == '010')
+      print(df.loc[ok, ['이름', '번호']])
+      print(f"잘못된 번호: {df.loc[~ok, '이름'].tolist()}")
+  - name: 010 검사를 빼먹음
+    code: |
+      import pandas as pd
+
+      n = int(input())
+      rows = [input().split(' ', 1) for _ in range(n)]
+      df = pd.DataFrame(rows, columns=['이름', '전화'])
+      df['번호'] = df['전화'].str.replace('-', '').str.replace(' ', '')
+      df['길이'] = df['번호'].str.len()
+      ok = df['길이'] == 11
+      print(df.loc[ok, ['이름', '번호']])
+      print(f"잘못된 번호: {df.loc[~ok, '이름'].tolist()}")
+tests:
+  - stdin: "4\n가람 010-1234-5678\n나래 010 9876 5432\n다온 010-123-456\n라희 01055556666\n"
+    public: true
+  - stdin: "2\n마루 011-1234-5678\n바다 02-123-4567\n"
+    note: 010이 아님
+  - stdin: "3\n사랑 010 1111 2222\n아라 010-3333-4444\n자람 0101234567\n"
+  - stdin: "1\n하늘 010-0000-0000\n"
+hints:
+  - "`str.replace('-', '').str.replace(' ', '')` — 두 번 이어서 지웁니다."
+  - "`str[:3]`은 각 문자열의 앞 3글자입니다 (`str.slice(0, 3)`과 같음)."
+explanation: |
+  문자열을 정리한 뒤 `str.len()`으로 길이를 검사하는 것은 형식이 맞는지 확인하는 가장 흔한 방법입니다.
+  조건을 `ok` 변수에 담아 두면 정상(`ok`)과 비정상(`~ok`)을 한 번에 나눌 수 있습니다.

@@ -1,0 +1,6 @@
+id: b12
+short: 12주차
+title: 판다스 전처리 (결측치·행열 추가삭제·문자열)
+order: 12
+exam: final
+summary: isna·notna·sum, replace로 결측 표시 통일, dropna(how·subset·thresh·axis), fillna(값·사전·평균·최빈값), 열 추가, loc·concat 행 추가, drop·reset_index·inplace, str 접근자(strip·upper·title·contains·startswith·replace·split·len)

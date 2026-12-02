@@ -26,6 +26,10 @@ mutants:                      # 흔한 오답 — 테스트 중 하나는 반드
   - name: 평균을 // 로 계산
     code: |
       ...
+files:                        # (선택) 데이터 파일 {이름: 내용} — 실행 전 작업 폴더에 써 둔다 → pd.read_csv('data.csv')
+  data.csv: |
+    이름,점수
+    홍길동,90
 tests:                        # stdin만 쓴다. expected는 빌드가 만든다
   - stdin: "10\n20\n종료\n"
     public: true              # 지문 아래 '예시 결과'로 보인다
@@ -53,6 +57,12 @@ explanation: |
 - **NumPy 문제**: 기대출력은 CI의 Python 3.6 + NumPy 1.19.5가, 학생 코드는 브라우저의 NumPy 2.4(32비트 wasm)가 실행한다.
   두 환경에서 출력이 같도록 정수 배열의 `dtype`·`nbytes`, 넘파이 스칼라가 든 리스트(`print(list(arr))`), 큰 정수(int32 넘침),
   삼각함수 값 그대로 출력은 피한다. 실수 통계는 `:.2f`나 `np.round`로 자릿수를 정한다. 난수는 `np.random.seed(n)`을 지문에 적는다
+- **pandas 문제**: 기대출력은 CI의 Python 3.6 + pandas 1.1.5, 학생 코드는 브라우저 pandas 3.0.2가 실행한다.
+  `site/py/pandas_compat.py`가 브라우저 출력을 1.x처럼 맞춘다(문자열 dtype object, value_counts 이름, groupby 평균 int 되돌림, outer merge 순서, astype(int) → int64 등).
+  그래도 버전마다 다른 것은 **출력에 쓰지 않는다**: `value_counts()`의 동점 순서(→ 데이터에서 동점을 없애거나 `sort_index()`),
+  내림차순 `sort_values`의 동점 순서(→ `by=[기준, 2차 기준]` 또는 `idxmax()`), `info()`, 혼합 자료형 행/`df.T` 출력, `groupby` 객체·`.groups` 출력,
+  `str.replace`에 정규식 특수 문자(`.` `|` `(` …), `replace(..., None)`, `DataFrame.value_counts`·`pd.NA`(0.25 호환 불확실).
+  새 pandas 문제를 넣으면 브라우저에서 모든 정답이 PASS인지 확인한다(문서 끝 '브라우저 검증' 참고)
 
 ## 4. 테스트 설계
 
@@ -74,3 +84,22 @@ explanation: |
 
 V1 스키마 · V2 Python 3.6 실행 · V3 기대출력 자동 생성 · V4 결정성(해시 시드 2종) · V5 대체 정답 일치 ·
 V6 오답 코드 판별 · V7 3.6 호환·제출 규칙 · V8 지문에 출력 문구 명시(경고) · V9 테스트 구성 · V10 외부 이미지 금지 · V11 실행 시간
+
+## 7. 브라우저 검증 (pandas·NumPy 문제)
+
+`tools/serve.py --dev`로 띄운 사이트에서 개발자 콘솔에 아래를 붙여 넣으면, 정답 코드를 브라우저(Pyodide)로 채점해 CI 기대출력과 다른 테스트를 보여 준다.
+
+```js
+const base = '/python-exam-practice/', { runner } = await import(base + 'js/runtime/client.js');
+const dec = (s) => new TextDecoder().decode(Uint8Array.from(atob(s), (c) => c.charCodeAt(0)));
+const man = await (await fetch(base + 'data/manifest.json', { cache: 'no-store' })).json();
+const bad = [];
+for (const u of man.units.filter((u) => u.exam === 'final' || u.id === 'b10')) {
+  for (const p of (await (await fetch(base + 'data/' + u.file)).json()).problems) {
+    const ts = p.tests.map((t) => (t.public ? t : JSON.parse(dec(t.enc))));
+    (await runner.grade(dec(p.solution), ts, { timeoutMs: 8000, files: p.files }))
+      .forEach((r, i) => r.verdict !== 'PASS' && bad.push([p.id, i, r.verdict]));
+  }
+}
+bad;
+```

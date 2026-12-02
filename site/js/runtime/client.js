@@ -6,7 +6,7 @@
 //   계층 B (격리 실패): 입력이 필요할 때마다 처음부터 다시 실행한다(재실행 방식). Stop은 워커 재시작.
 // 채점은 입력이 미리 정해져 있으므로 두 계층의 판정이 같다.
 
-const PY_FILES = ['elice_semantics.py', 'bridge.py', 'compat36.py', 'lint_rules.py'];
+const PY_FILES = ['elice_semantics.py', 'bridge.py', 'compat36.py', 'lint_rules.py', 'pandas_compat.py'];
 const enc = new TextEncoder();
 // Pyodide 기본 묶음(core)에 없어 따로 불러와야 하는 패키지
 const PACKAGE_RE = /\b(?:numpy|pandas|matplotlib)\b/;
@@ -110,16 +110,17 @@ export class PyRunner {
   }
 
   // ---------------------------------------------------------------- Run (대화형)
-  /** term: { write(text, stream), readLine(): Promise<string|null>, cancelInput() } */
-  async run(code, term) {
+  /** term: { write(text, stream), readLine(): Promise<string|null>, cancelInput() }
+   *  files: 문제에 딸린 데이터 파일 {이름: 내용} — 실행 전에 작업 폴더에 새로 써 둔다 */
+  async run(code, term, { files } = {}) {
     await this.start();
     this.stopping = false;
     await this.prepare(code);
-    return this.tier === 'A' ? this._runBlocking(code, term) : this._runReplay(code, term);
+    return this.tier === 'A' ? this._runBlocking(code, term, files) : this._runReplay(code, term, files);
   }
 
-  _runBlocking(code, term) {
-    return this._exec('run', { code }, term);
+  _runBlocking(code, term, files) {
+    return this._exec('run', { code, files }, term);
   }
 
   /** 출력을 터미널로 흘려보내며 실행하고, 입력 요청(계층 A)이 오면 터미널에서 한 줄을 받아 넘긴다 */
@@ -158,7 +159,7 @@ export class PyRunner {
     });
   }
 
-  async _runReplay(code, term) {
+  async _runReplay(code, term, files) {
     const inputs = [];
     const seed = Math.floor(Math.random() * 2 ** 31);
     let shown = ''; // 이미 화면에 보여 준 프로그램 출력(입력 에코 제외)
@@ -181,7 +182,7 @@ export class PyRunner {
           },
           onAbort: () => resolve({ status: 'interrupted' }),
         });
-        this.worker.postMessage({ kind: 'run', runId, code, inputs, seed });
+        this.worker.postMessage({ kind: 'run', runId, code, inputs, seed, files });
       });
       this.current = null;
       if (!received.startsWith(shown)) term.write('\r\n(다시 실행되면서 출력이 달라졌습니다)\r\n' + received);
@@ -211,8 +212,8 @@ export class PyRunner {
     }
   }
 
-  // ---------------------------------------------------------------- 패키지 (NumPy 등)
-  /** 코드가 import하는 패키지를 미리 불러온다. 처음 한 번만 내려받고(몇 초), 그 뒤로는 바로 끝난다 */
+  // ---------------------------------------------------------------- 패키지 (NumPy · pandas)
+  /** 코드가 import하는 패키지를 미리 불러오고 import까지 해 둔다. 처음 한 번만 내려받고(몇 초), 그 뒤로는 바로 끝난다 */
   async prepare(code) {
     if (!PACKAGE_RE.test(code || '')) return;
     const key = (code.match(PACKAGE_RE_G) || []).sort().join(',');
@@ -224,19 +225,19 @@ export class PyRunner {
   }
 
   // ---------------------------------------------------------------- Submit (채점)
-  async grade(code, tests, { timeoutMs = 3000, onProgress } = {}) {
+  async grade(code, tests, { timeoutMs = 3000, onProgress, files } = {}) {
     await this.start();
     await this.prepare(code);
     const results = [];
     for (let i = 0; i < tests.length; i += 1) {
-      const r = await this._gradeOne(code, tests[i], timeoutMs);
+      const r = await this._gradeOne(code, tests[i], timeoutMs, files);
       results.push(r);
       onProgress?.(i, r);
     }
     return results;
   }
 
-  async _gradeOne(code, test, timeoutMs) {
+  async _gradeOne(code, test, timeoutMs, files) {
     await this.start();
     return new Promise((resolve) => {
       const runId = this._newId();
@@ -257,7 +258,7 @@ export class PyRunner {
         onAbort: () => finish({ verdict: 'TIMEOUT', stdout: '', error: null, elapsed_ms: timeoutMs }),
       });
       if (this.tier === 'A') this.interrupt[0] = 0;
-      this.worker.postMessage({ kind: 'grade-one', runId, code, stdin: test.stdin, expected: test.expected });
+      this.worker.postMessage({ kind: 'grade-one', runId, code, stdin: test.stdin, expected: test.expected, files });
       timer = setTimeout(() => {
         if (this.tier === 'A') {
           this.interrupt[0] = 2; // → TIMEOUT 판정으로 돌아온다
@@ -273,7 +274,7 @@ export class PyRunner {
 
   // ---------------------------------------------------------------- IDE: 한 줄씩 실행
   /** 줄마다 변수 상태를 기록해 돌려준다. 너무 오래 걸리면 멈추고 그때까지의 기록을 돌려준다. */
-  async trace(code, stdin, { maxSteps = 1000, timeoutMs = 10000 } = {}) {
+  async trace(code, stdin, { maxSteps = 1000, timeoutMs = 10000, files } = {}) {
     await this.start();
     await this.prepare(code);
     return new Promise((resolve) => {
@@ -295,7 +296,7 @@ export class PyRunner {
         onAbort: () => finish({ status: 'timeout', error: null, steps: [], output: '' }),
       });
       if (this.tier === 'A') this.interrupt[0] = 0;
-      this.worker.postMessage({ kind: 'trace', runId, code, stdin: stdin || '', maxSteps });
+      this.worker.postMessage({ kind: 'trace', runId, code, stdin: stdin || '', maxSteps, files });
       timer = setTimeout(() => {
         if (this.tier === 'A') {
           this.interrupt[0] = 2; // → 그때까지의 기록과 함께 'interrupted'로 돌아온다

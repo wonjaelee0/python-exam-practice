@@ -1,0 +1,144 @@
+id: pdexam-gym-005
+title: 헬스장 출석 — left 병합으로 미출석 회원까지
+unit: pdexam
+difficulty: 5
+tags: [exam.final, pandas.groupby, pandas.nunique, pandas.merge, pandas.fillna, pandas.astype, pandas.sort_values]
+statement: |
+  회원표 `members`가 있다. 첫 줄에 출석 기록 수 `n`, 다음 `n`줄에 `날짜 회원ID 운동분`이 입력된다(같은 날 여러 번 올 수 있다).
+
+  1. 출석표 `log`를 만들고, 회원ID별로 `총운동분`(운동분 합계)과 `출석일수`(서로 다른 날짜 수, `nunique`)를 구해 표 `stat`을 만든다.
+  2. `members`를 **왼쪽**에 두고 `stat`과 `회원ID`로 **left** 병합한다. 한 번도 오지 않은 회원은 두 값을 `0`으로 채우고 정수로 바꾼다.
+  3. `[회원별 출석]` — `이름`·`등급`·`총운동분`·`출석일수`를 총운동분 내림차순, 같으면 이름 오름차순으로 (인덱스는 0부터 다시)
+  4. `[등급별 평균 운동분]` — 등급별 총운동분 평균 `round(1)` (등급 이름 순)
+  5. `미출석 회원: ['나래']` — 출석일수가 0인 회원 이름 (회원표 순서)
+
+  > **사용할 수 있는 함수**: `DataFrame` `groupby` `sum` `nunique` `merge` `fillna` `astype` `sort_values` `reset_index` `mean` `round` `tolist`
+starter: |
+  import pandas as pd
+
+  members = pd.DataFrame({
+      '회원ID': [1, 2, 3, 4, 5, 6],
+      '이름': ['가온', '나래', '다솜', '라온', '미르', '보람'],
+      '등급': ['일반', '일반', '프리미엄', '일반', '프리미엄', '학생']
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      day, mid, minutes = input().split()
+      rows.append([day, int(mid), int(minutes)])
+solution: |
+  import pandas as pd
+
+  members = pd.DataFrame({
+      '회원ID': [1, 2, 3, 4, 5, 6],
+      '이름': ['가온', '나래', '다솜', '라온', '미르', '보람'],
+      '등급': ['일반', '일반', '프리미엄', '일반', '프리미엄', '학생']
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      day, mid, minutes = input().split()
+      rows.append([day, int(mid), int(minutes)])
+
+  log = pd.DataFrame(rows, columns=['날짜', '회원ID', '운동분'])
+  g = log.groupby('회원ID')
+  stat = pd.DataFrame({'총운동분': g['운동분'].sum(), '출석일수': g['날짜'].nunique()}).reset_index()
+  m = pd.merge(members, stat, on='회원ID', how='left')
+  m[['총운동분', '출석일수']] = m[['총운동분', '출석일수']].fillna(0).astype(int)
+  print("[회원별 출석]")
+  ranked = m.sort_values(['총운동분', '이름'], ascending=[False, True]).reset_index(drop=True)
+  print(ranked[['이름', '등급', '총운동분', '출석일수']])
+  print("[등급별 평균 운동분]")
+  print(m.groupby('등급')['총운동분'].mean().round(1))
+  print(f"미출석 회원: {m[m['출석일수'] == 0]['이름'].tolist()}")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    members = pd.DataFrame({
+        '회원ID': [1, 2, 3, 4, 5, 6],
+        '이름': ['가온', '나래', '다솜', '라온', '미르', '보람'],
+        '등급': ['일반', '일반', '프리미엄', '일반', '프리미엄', '학생']
+    })
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        day, mid, minutes = input().split()
+        rows.append([day, int(mid), int(minutes)])
+    log = pd.DataFrame(rows, columns=['날짜', '회원ID', '운동분'])
+    total = log.groupby('회원ID')['운동분'].sum()
+    days = log.groupby('회원ID')['날짜'].nunique()
+    m = members.copy()
+    m['총운동분'] = m['회원ID'].map(total).fillna(0).astype(int)
+    m['출석일수'] = m['회원ID'].map(days).fillna(0).astype(int)
+    print("[회원별 출석]")
+    ranked = m.sort_values(by=['총운동분', '이름'], ascending=[False, True])
+    ranked.index = range(len(ranked))
+    print(ranked[['이름', '등급', '총운동분', '출석일수']])
+    print("[등급별 평균 운동분]")
+    print(m.groupby('등급')['총운동분'].mean().round(1))
+    print("미출석 회원:", list(m.loc[m['출석일수'] == 0, '이름']))
+mutants:
+  - name: 출석일수를 기록 수(count)로 셈
+    code: |
+      import pandas as pd
+
+      members = pd.DataFrame({
+          '회원ID': [1, 2, 3, 4, 5, 6],
+          '이름': ['가온', '나래', '다솜', '라온', '미르', '보람'],
+          '등급': ['일반', '일반', '프리미엄', '일반', '프리미엄', '학생']
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          day, mid, minutes = input().split()
+          rows.append([day, int(mid), int(minutes)])
+      log = pd.DataFrame(rows, columns=['날짜', '회원ID', '운동분'])
+      g = log.groupby('회원ID')
+      stat = pd.DataFrame({'총운동분': g['운동분'].sum(), '출석일수': g['날짜'].count()}).reset_index()
+      m = pd.merge(members, stat, on='회원ID', how='left')
+      m[['총운동분', '출석일수']] = m[['총운동분', '출석일수']].fillna(0).astype(int)
+      print("[회원별 출석]")
+      ranked = m.sort_values(['총운동분', '이름'], ascending=[False, True]).reset_index(drop=True)
+      print(ranked[['이름', '등급', '총운동분', '출석일수']])
+      print("[등급별 평균 운동분]")
+      print(m.groupby('등급')['총운동분'].mean().round(1))
+      print(f"미출석 회원: {m[m['출석일수'] == 0]['이름'].tolist()}")
+  - name: inner 병합 (미출석 회원이 사라짐)
+    code: |
+      import pandas as pd
+
+      members = pd.DataFrame({
+          '회원ID': [1, 2, 3, 4, 5, 6],
+          '이름': ['가온', '나래', '다솜', '라온', '미르', '보람'],
+          '등급': ['일반', '일반', '프리미엄', '일반', '프리미엄', '학생']
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          day, mid, minutes = input().split()
+          rows.append([day, int(mid), int(minutes)])
+      log = pd.DataFrame(rows, columns=['날짜', '회원ID', '운동분'])
+      g = log.groupby('회원ID')
+      stat = pd.DataFrame({'총운동분': g['운동분'].sum(), '출석일수': g['날짜'].nunique()}).reset_index()
+      m = pd.merge(members, stat, on='회원ID')
+      print("[회원별 출석]")
+      ranked = m.sort_values(['총운동분', '이름'], ascending=[False, True]).reset_index(drop=True)
+      print(ranked[['이름', '등급', '총운동분', '출석일수']])
+      print("[등급별 평균 운동분]")
+      print(m.groupby('등급')['총운동분'].mean().round(1))
+      print(f"미출석 회원: {m[m['출석일수'] == 0]['이름'].tolist()}")
+tests:
+  - stdin: "7\n12-01 1 60\n12-01 3 90\n12-01 1 30\n12-02 4 45\n12-02 3 60\n12-03 5 120\n12-03 6 40\n"
+    public: true
+  - stdin: "2\n12-05 2 30\n12-05 2 30\n"
+    note: 한 명만, 같은 날 두 번
+  - stdin: "6\n12-01 1 50\n12-02 1 50\n12-03 1 50\n12-01 5 150\n12-02 6 10\n12-09 4 150\n"
+    note: 총운동분 동점 → 이름 순
+  - stdin: "1\n12-24 3 15\n"
+hints:
+  - "`g['날짜'].nunique()` — 그룹마다 서로 다른 날짜 수"
+  - "left 병합에서 짝이 없는 회원은 NaN → `fillna(0)` 후 `astype(int)`"
+explanation: |
+  '전체 회원 기준' 통계에는 기록이 없는 회원도 들어가야 하므로 회원표를 왼쪽에 두고 left 병합합니다.
+  같은 날 두 번 온 경우 기록 수(count)는 2지만 출석일수(nunique)는 1입니다.

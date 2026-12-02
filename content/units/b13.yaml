@@ -1,0 +1,6 @@
+id: b13
+short: 13주차
+title: 판다스 정렬·고유값·그룹화·병합
+order: 13
+exam: final
+summary: sort_values(by·ascending·여러 열)·sort_index(axis), unique·nunique·value_counts, groupby + sum·mean·count·size·max, 여러 열 그룹, as_index, 그룹 반복, merge(on·how·left_on·right_on)

@@ -1,0 +1,79 @@
+id: b13-sort-values-001
+title: 한 열 기준 정렬 (오름·내림)
+unit: b13
+difficulty: 1
+tags: [pandas.sort_values, pandas.ascending, pandas.head]
+files:
+  staff.csv: |
+    이름,부서,직급,급여,입사연도
+    Kim,영업,사원,4200,2021
+    Lee,인사,대리,3900,2019
+    Park,영업,과장,4800,2016
+    Choi,인사,사원,4100,2022
+    Jung,개발,대리,4500,2020
+    Han,개발,사원,5100,2023
+    Yoon,영업,대리,4350,2018
+    Seo,개발,과장,5600,2015
+    Kang,기획,사원,3700,2024
+    Moon,개발,사원,4650,2017
+statement: |
+  `staff.csv`를 읽은 데이터프레임 `df`가 있다. 한 줄에 `열이름 방향 k`가 입력된다. 열은 `급여` 또는 `입사연도`, 방향은 `오름` 또는 `내림`이다.
+
+  그 열을 기준으로 정렬해 위에서 `k`개 행의 `이름`·`부서`·그 열을 출력하시오. (원래 인덱스가 그대로 보인다)
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('staff.csv')
+  col, way, k = input().split()
+  k = int(k)
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('staff.csv')
+  col, way, k = input().split()
+  k = int(k)
+
+  result = df.sort_values(by=col, ascending=(way == '오름'))
+  print(result[['이름', '부서', col]].head(k))
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('staff.csv')
+    col, way, k = input().split()
+    k = int(k)
+    if way == '오름':
+        result = df.sort_values(col)
+    else:
+        result = df.sort_values(col, ascending=False)
+    print(result.loc[:, ['이름', '부서', col]][:k])
+mutants:
+  - name: 방향을 거꾸로
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('staff.csv')
+      col, way, k = input().split()
+      k = int(k)
+      result = df.sort_values(by=col, ascending=(way == '내림'))
+      print(result[['이름', '부서', col]].head(k))
+  - name: 정렬 후 인덱스를 새로 매김
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('staff.csv')
+      col, way, k = input().split()
+      k = int(k)
+      result = df.sort_values(by=col, ascending=(way == '오름')).reset_index(drop=True)
+      print(result[['이름', '부서', col]].head(k))
+tests:
+  - stdin: "급여 내림 3\n"
+    public: true
+  - stdin: "입사연도 오름 4\n"
+  - stdin: "급여 오름 10\n"
+  - stdin: "입사연도 내림 1\n"
+hints:
+  - "`df.sort_values(by='급여', ascending=False)` — 내림차순"
+  - "정렬해도 원래 인덱스 번호는 따라다닙니다."
+explanation: |
+  `sort_values`는 정렬된 새 데이터프레임을 돌려주며 `ascending=True`(오름차순)가 기본입니다. 정렬 결과의 인덱스를 0부터 다시 매기려면 `reset_index(drop=True)` 또는 `ignore_index=True`를 씁니다.

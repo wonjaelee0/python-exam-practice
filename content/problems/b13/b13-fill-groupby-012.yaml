@@ -1,0 +1,77 @@
+id: b13-fill-groupby-012
+title: "[빈칸] 직원 정렬·부서별 평균·인원"
+unit: b13
+difficulty: 2
+format: fill
+tags: [pandas.sort_values, pandas.groupby, pandas.mean, pandas.count]
+statement: |
+  직원표 `employees`가 있다. 정수 `k`가 입력되면 다음을 출력하도록 빈칸을 채우시오.
+
+  1. 급여 **내림차순** 정렬 후 위에서 `k`명
+  2. 부서별 평균 급여
+  3. 부서별 직원 수 (`이름` 열의 개수)
+starter: |
+  import pandas as pd
+
+  employees = pd.DataFrame({
+      'Name': ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Ahn'],
+      'Department': ['Sales', 'HR', 'Sales', 'HR', 'IT', 'Sales'],
+      'Salary': [4200, 3900, 4800, 4100, 4500, 3600]
+  })
+  k = int(input())
+
+  print(employees.sort_values('Salary', ascending=_____).head(k))
+  print(employees.groupby('Department')['Salary']._____())
+  print(employees._____('Department')['Name'].count())
+solution: |
+  import pandas as pd
+
+  employees = pd.DataFrame({
+      'Name': ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Ahn'],
+      'Department': ['Sales', 'HR', 'Sales', 'HR', 'IT', 'Sales'],
+      'Salary': [4200, 3900, 4800, 4100, 4500, 3600]
+  })
+  k = int(input())
+
+  print(employees.sort_values('Salary', ascending=False).head(k))
+  print(employees.groupby('Department')['Salary'].mean())
+  print(employees.groupby('Department')['Name'].count())
+alt_solutions:
+  - |
+    import pandas as pd
+
+    employees = pd.DataFrame({
+        'Name': ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Ahn'],
+        'Department': ['Sales', 'HR', 'Sales', 'HR', 'IT', 'Sales'],
+        'Salary': [4200, 3900, 4800, 4100, 4500, 3600]
+    })
+    k = int(input())
+    s = employees.sort_values(by='Salary', ascending=False)
+    print(s[:k])
+    g = employees.groupby('Department')
+    print(g['Salary'].mean())
+    print(g['Name'].count())
+mutants:
+  - name: 오름차순 정렬
+    code: |
+      import pandas as pd
+
+      employees = pd.DataFrame({
+          'Name': ['Kim', 'Lee', 'Park', 'Choi', 'Jung', 'Ahn'],
+          'Department': ['Sales', 'HR', 'Sales', 'HR', 'IT', 'Sales'],
+          'Salary': [4200, 3900, 4800, 4100, 4500, 3600]
+      })
+      k = int(input())
+      print(employees.sort_values('Salary', ascending=True).head(k))
+      print(employees.groupby('Department')['Salary'].mean())
+      print(employees.groupby('Department')['Name'].count())
+tests:
+  - stdin: "3\n"
+    public: true
+  - stdin: "1\n"
+  - stdin: "6\n"
+hints:
+  - "내림차순은 `ascending=False`"
+  - "묶는 메서드는 `groupby`, 평균은 `mean`"
+explanation: |
+  13주차 '오늘의 문제' 흐름 그대로입니다. 정렬은 `sort_values`, 그룹 집계는 `groupby(기준)[열].집계()`.

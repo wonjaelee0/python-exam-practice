@@ -112,6 +112,27 @@ h2 { font-size: 19px; margin: 28px 0 12px; }
 .bar { height: 8px; border-radius: 99px; background: var(--code-bg); overflow: hidden; display: flex; }
 .bar .ok { background: var(--ok); }
 .bar .tried { background: var(--tried); }
+.exam-notice {
+  margin-top: 18px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 16px 20px;
+}
+.exam-notice h2 { margin: 0 0 6px; font-size: 18px; }
+.exam-notice h2 small { font-size: 13px; font-weight: 600; color: var(--muted); margin-left: 6px; }
+.exam-notice ul { margin: 6px 0 0; padding-left: 20px; }
+.exam-notice li { margin: 4px 0; }
+.exam-notice li p { margin: 0; }
+.exam-notice .cta { margin-top: 12px; }
+.past-units > summary { cursor: pointer; list-style: none; }
+.past-units > summary::-webkit-details-marker { display: none; }
+.past-units > summary h2 { display: inline-block; font-size: 17px; color: var(--muted); }
+.past-units > summary h2::before { content: '▸ '; }
+.past-units[open] > summary h2::before { content: '▾ '; }
+.data-files { margin-top: 14px; }
+.data-files .ex-title small { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+.data-file { margin: 6px 0; }
+.data-file > summary { cursor: pointer; font-size: 14px; }
+.data-file .fname { font-family: D2Coding, "JetBrains Mono", Menlo, Consolas, monospace; font-weight: 600; }
+.data-file .io-box pre { max-height: 260px; overflow: auto; }
 .tips ul { padding-left: 20px; }
 .tips li { margin: 6px 0; }
 

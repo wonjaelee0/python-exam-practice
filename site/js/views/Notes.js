@@ -21,7 +21,9 @@ function quizHref(setId, scope) {
 
 /** 요약 노트 목록 (#/notes) */
 export function NotesHome({ manifest, route }) {
-  const notes = (manifest.notes || []).filter(inCourse);
+  const all = (manifest.notes || []).filter(inCourse);
+  // 이번 시험 범위(exam: final) 노트를 앞에
+  const notes = [...all.filter((n) => n.exam === 'final'), ...all.filter((n) => n.exam !== 'final')];
   return html`<${Layout} route=${route} title=${manifest.config.title}>
     <h1>요약 노트</h1>
     <p class="lead">시험 직전에 훑어보는 주차별 핵심 정리와 자주 틀리는 함정 모음입니다. 노트 끝에서 그 주차의 이론 퀴즈와 코딩 문제로 바로 이동할 수 있습니다.</p>
@@ -30,7 +32,7 @@ export function NotesHome({ manifest, route }) {
       : html`<div class="unit-grid note-grid">
           ${notes.map(
             (n) => html`<a class="unit-card note-card" href=${'#/notes/' + n.id}>
-              <div class="unit-head"><span class="badge">${n.short}</span><h3>${n.title}</h3></div>
+              <div class="unit-head"><span class="badge">${n.short}</span><h3>${n.title}</h3>${n.exam === 'final' ? html`<span class="badge alt">기말 범위</span>` : null}</div>
               ${n.summary ? html`<p class="muted">${n.summary}</p>` : null}
             </a>`,
           )}

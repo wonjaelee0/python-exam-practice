@@ -1,0 +1,140 @@
+id: b13-merge-keys-011
+title: 열 이름이 다른 키로 병합 후 그룹 집계
+unit: b13
+difficulty: 3
+tags: [pandas.merge, pandas.left_on, pandas.groupby, pandas.sort_values]
+statement: |
+  상품표 `products`(열 `코드`, `상품`, `분류`, `단가`)와 판매표 `sales`(열 `상품코드`, `수량`)가 있다. 키 열 이름이 서로 다르다.
+  첫 줄에 판매 건수 `n`, 다음 `n`줄에 `상품코드 수량`이 입력된다.
+
+  1. `left_on='상품코드', right_on='코드'`로 **판매표를 왼쪽**에 두고 inner 병합한다.
+  2. `매출 = 단가 × 수량` 열을 추가한다.
+  3. `[분류별 매출]` — 분류별 매출 합계를 **많은 순**으로 출력
+  4. `베스트 상품: 라떼 (5잔)` — 상품별 수량 합계가 가장 큰 상품 (같으면 상품 이름 가나다 순으로 앞)
+
+  상품표에 없는 코드는 병합에서 빠진다.
+starter: |
+  import pandas as pd
+
+  products = pd.DataFrame({
+      '코드': ['C1', 'C2', 'C3', 'B1', 'B2'],
+      '상품': ['아메리카노', '라떼', '모카', '베이글', '스콘'],
+      '분류': ['커피', '커피', '커피', '빵', '빵'],
+      '단가': [4000, 4500, 5000, 3500, 3000]
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      code, qty = input().split()
+      rows.append([code, int(qty)])
+  sales = pd.DataFrame(rows, columns=['상품코드', '수량'])
+solution: |
+  import pandas as pd
+
+  products = pd.DataFrame({
+      '코드': ['C1', 'C2', 'C3', 'B1', 'B2'],
+      '상품': ['아메리카노', '라떼', '모카', '베이글', '스콘'],
+      '분류': ['커피', '커피', '커피', '빵', '빵'],
+      '단가': [4000, 4500, 5000, 3500, 3000]
+  })
+  n = int(input())
+  rows = []
+  for _ in range(n):
+      code, qty = input().split()
+      rows.append([code, int(qty)])
+  sales = pd.DataFrame(rows, columns=['상품코드', '수량'])
+
+  m = pd.merge(sales, products, left_on='상품코드', right_on='코드')
+  m['매출'] = m['단가'] * m['수량']
+  print("[분류별 매출]")
+  print(m.groupby('분류')['매출'].sum().sort_values(ascending=False))
+  qty = m.groupby('상품')['수량'].sum()
+  best = qty.idxmax()
+  print(f"베스트 상품: {best} ({qty[best]}잔)")
+alt_solutions:
+  - |
+    import pandas as pd
+
+    products = pd.DataFrame({
+        '코드': ['C1', 'C2', 'C3', 'B1', 'B2'],
+        '상품': ['아메리카노', '라떼', '모카', '베이글', '스콘'],
+        '분류': ['커피', '커피', '커피', '빵', '빵'],
+        '단가': [4000, 4500, 5000, 3500, 3000]
+    })
+    n = int(input())
+    rows = []
+    for _ in range(n):
+        code, qty = input().split()
+        rows.append([code, int(qty)])
+    sales = pd.DataFrame(rows, columns=['상품코드', '수량'])
+    m = sales.merge(products, how='inner', left_on='상품코드', right_on='코드')
+    m['매출'] = m['수량'] * m['단가']
+    print("[분류별 매출]")
+    print(m.groupby('분류')['매출'].sum().sort_values(ascending=False))
+    qty = m.groupby('상품')['수량'].sum()
+    top = qty.max()
+    best = sorted(qty[qty == top].index)[0]
+    print("베스트 상품: " + best + " (" + str(top) + "잔)")
+mutants:
+  - name: 수량만 더해 분류 순위를 매김
+    code: |
+      import pandas as pd
+
+      products = pd.DataFrame({
+          '코드': ['C1', 'C2', 'C3', 'B1', 'B2'],
+          '상품': ['아메리카노', '라떼', '모카', '베이글', '스콘'],
+          '분류': ['커피', '커피', '커피', '빵', '빵'],
+          '단가': [4000, 4500, 5000, 3500, 3000]
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          code, qty = input().split()
+          rows.append([code, int(qty)])
+      sales = pd.DataFrame(rows, columns=['상품코드', '수량'])
+      m = pd.merge(sales, products, left_on='상품코드', right_on='코드')
+      m['매출'] = m['수량']
+      print("[분류별 매출]")
+      print(m.groupby('분류')['매출'].sum().sort_values(ascending=False))
+      qty = m.groupby('상품')['수량'].sum()
+      best = qty.idxmax()
+      print(f"베스트 상품: {best} ({qty[best]}잔)")
+  - name: 판매 한 건의 최대 수량으로 베스트를 정함
+    code: |
+      import pandas as pd
+
+      products = pd.DataFrame({
+          '코드': ['C1', 'C2', 'C3', 'B1', 'B2'],
+          '상품': ['아메리카노', '라떼', '모카', '베이글', '스콘'],
+          '분류': ['커피', '커피', '커피', '빵', '빵'],
+          '단가': [4000, 4500, 5000, 3500, 3000]
+      })
+      n = int(input())
+      rows = []
+      for _ in range(n):
+          code, qty = input().split()
+          rows.append([code, int(qty)])
+      sales = pd.DataFrame(rows, columns=['상품코드', '수량'])
+      m = pd.merge(sales, products, left_on='상품코드', right_on='코드')
+      m['매출'] = m['단가'] * m['수량']
+      print("[분류별 매출]")
+      print(m.groupby('분류')['매출'].sum().sort_values(ascending=False))
+      qty = m.groupby('상품')['수량'].max()
+      best = qty.idxmax()
+      print(f"베스트 상품: {best} ({qty[best]}잔)")
+tests:
+  - stdin: "5\nC2 3\nB1 2\nC1 1\nC2 2\nB2 4\n"
+    public: true
+  - stdin: "3\nC3 1\nX9 5\nB1 1\n"
+    note: 없는 코드는 빠진다
+  - stdin: "4\nC1 2\nC2 2\nB2 1\nB2 1\n"
+    note: 수량 동점 → 가나다 순
+  - stdin: "6\nC1 1\nC1 1\nC1 1\nB1 5\nC3 2\nB2 1\n"
+  - stdin: "4\nC2 1\nC2 1\nC2 1\nC3 2\n"
+    note: 여러 번 나눠 팔린 상품의 합계가 더 크다
+hints:
+  - "키 열 이름이 다르면 `left_on='상품코드', right_on='코드'`로 각각 지정합니다."
+  - "`groupby('상품')` 결과는 상품 이름 가나다 순이므로 `idxmax()`(가장 큰 값의 첫 인덱스)가 동점일 때 가나다 순으로 앞인 상품을 줍니다."
+explanation: |
+  `left_on`/`right_on`으로 병합하면 두 키 열이 모두 결과에 남습니다. 병합으로 단가를 가져와야 매출을 계산할 수 있습니다.
+  같은 상품이 여러 번 팔렸으면 `groupby('상품')['수량'].sum()`으로 합쳐야 '가장 많이 팔린 상품'이 됩니다.

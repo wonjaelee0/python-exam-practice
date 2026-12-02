@@ -1,0 +1,88 @@
+id: b11-loc-slice-006
+title: loc 슬라이싱은 끝을 포함한다
+unit: b11
+difficulty: 2
+tags: [pandas.loc, pandas.iloc, pandas.slicing]
+files:
+  students.csv: |
+    학번,이름,반,국어,영어,수학
+    S01,김하늘,A,88,92,79
+    S02,이도윤,B,72,65,90
+    S03,박서연,A,95,88,97
+    S04,최지호,C,60,71,58
+    S05,정예린,B,84,99,73
+    S06,강민준,C,91,77,86
+    S07,조수아,A,67,83,94
+    S08,윤시우,B,79,58,62
+statement: |
+  `students.csv`를 읽고 `학번`을 인덱스로 설정한 데이터프레임 `df`가 있다. 한 줄에 시작 학번과 끝 학번이 입력된다(예: `S02 S05`, 시작 ≤ 끝).
+
+  1. 시작~끝 학번(**끝 포함**)의 `이름`·`국어` 열을 `loc`로 골라 출력
+  2. `행 수: 4`
+  3. 같은 범위의 **위치**를 `iloc`로 표현해 `수학` 열만 출력 — 학번 `S0k`는 위치 `k-1`이다. `iloc`는 끝을 포함하지 않으므로 끝 위치에 1을 더해야 한다.
+starter: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv').set_index('학번')
+  start, end = input().split()
+solution: |
+  import pandas as pd
+
+  df = pd.read_csv('students.csv').set_index('학번')
+  start, end = input().split()
+
+  part = df.loc[start:end, ['이름', '국어']]
+  print(part)
+  print(f"행 수: {len(part)}")
+  i = int(start[1:]) - 1
+  j = int(end[1:]) - 1
+  print(df.iloc[i:j + 1]['수학'])
+alt_solutions:
+  - |
+    import pandas as pd
+
+    df = pd.read_csv('students.csv').set_index('학번')
+    start, end = input().split()
+    print(df.loc[start:end][['이름', '국어']])
+    print("행 수:", df.loc[start:end].shape[0])
+    i = list(df.index).index(start)
+    j = list(df.index).index(end)
+    print(df.iloc[i:j + 1, 4])
+mutants:
+  - name: iloc 끝에 1을 더하지 않음
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv').set_index('학번')
+      start, end = input().split()
+      part = df.loc[start:end, ['이름', '국어']]
+      print(part)
+      print(f"행 수: {len(part)}")
+      i = int(start[1:]) - 1
+      j = int(end[1:]) - 1
+      print(df.iloc[i:j]['수학'])
+  - name: 위치를 1부터 셈
+    code: |
+      import pandas as pd
+
+      df = pd.read_csv('students.csv').set_index('학번')
+      start, end = input().split()
+      part = df.loc[start:end, ['이름', '국어']]
+      print(part)
+      print(f"행 수: {len(part)}")
+      i = int(start[1:])
+      j = int(end[1:])
+      print(df.iloc[i:j + 1]['수학'])
+tests:
+  - stdin: "S02 S05\n"
+    public: true
+  - stdin: "S01 S01\n"
+    note: 한 행
+  - stdin: "S06 S08\n"
+    note: 마지막 행까지
+  - stdin: "S01 S08\n"
+hints:
+  - "`loc`는 레이블(이름) 기준이라 `'S02':'S05'`가 S05까지 포함합니다."
+  - "`iloc`는 파이썬 슬라이싱과 같아서 끝 위치를 포함하지 않습니다."
+explanation: |
+  같은 범위라도 `loc['S02':'S05']`는 끝 포함, `iloc[1:4]`는 끝 미포함입니다. 시험에 자주 나오는 차이이니 `iloc[1:5]`처럼 1을 더하는 습관을 들이세요.
