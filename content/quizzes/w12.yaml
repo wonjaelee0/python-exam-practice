@@ -320,3 +320,259 @@ items:
     points:
       - 문자열 비교는 대소문자를 구별한다
       - 정리(표준화) → 필터 순서
+
+  # ── 중간고사 유형(객관식·단답형·O/X·서술형·코드 빈칸) 보강 ──
+  - id: w12-36
+    type: ox
+    prompt: "`pd.read_csv`로 읽을 때 비어 있는 칸은 NaN이 되지만, `-`나 `?` 같은 표시는 자동으로 결측치가 되지 않는다."
+    answer: O
+    explanation: "`-`, `?`는 그냥 문자열입니다. `replace(['-', '?'], np.nan)`으로 바꿔야 `isna()`에 잡힙니다."
+    verify: |
+      import io
+      import pandas as pd
+      df = pd.read_csv(io.StringIO('a,b\n1,-\n2,\n3,?\n'))
+      assert df['b'].isna().sum() == 1
+
+  - id: w12-37
+    type: ox
+    prompt: "`df.dropna(how='all')`은 **모든 값이** 결측인 행만 삭제한다."
+    answer: O
+    explanation: "기본값 `how='any'`는 하나라도 결측이면 삭제합니다."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'a': [1, np.nan, np.nan], 'b': [np.nan, np.nan, 3]})
+      assert df.dropna(how='all').index.tolist() == [0, 2]
+      assert len(df.dropna()) == 0
+
+  - id: w12-38
+    type: ox
+    prompt: "`df.drop('평균', axis=1)`과 `df.drop(columns='평균')`은 같은 결과를 돌려준다."
+    answer: O
+    explanation: "`axis=1`은 열 방향입니다. `columns=`로 쓰면 axis를 따로 적지 않아도 됩니다."
+    verify: |
+      import pandas as pd
+      df = pd.DataFrame({'국어': [90], '평균': [91.5]})
+      assert df.drop('평균', axis=1).equals(df.drop(columns='평균'))
+
+  - id: w12-39
+    type: ox
+    prompt: "`df = df.drop(index=2, inplace=True)`처럼 쓰면 `df`가 None이 된다."
+    answer: O
+    difficulty: 2
+    explanation: "`inplace=True`는 원본을 직접 바꾸고 **None을 돌려줍니다**. 다시 할당하지 않습니다."
+    verify: |
+      import pandas as pd
+      df = pd.DataFrame({'a': [1, 2, 3]})
+      df = df.drop(index=2, inplace=True)
+      assert df is None
+
+  - id: w12-40
+    type: ox
+    prompt: "`df[df['나이'] == np.nan]`으로 나이가 결측인 행을 고를 수 있다."
+    answer: X
+    difficulty: 2
+    explanation: "NaN은 자기 자신과도 같지 않습니다(`np.nan == np.nan`은 False). 결측 행은 `df[df['나이'].isna()]`로 고릅니다."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'나이': [20, np.nan]})
+      assert len(df[df['나이'] == np.nan]) == 0
+      assert len(df[df['나이'].isna()]) == 1
+
+  - id: w12-41
+    type: ox
+    prompt: "결측치(NaN)가 섞인 문자열 시리즈에 `s.str.upper()`를 쓰면 오류가 난다."
+    answer: X
+    explanation: "`.str` 메서드는 결측치를 건너뛰고 NaN을 그대로 둡니다."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      s = pd.Series(['kim', np.nan, 'lee'])
+      r = s.str.upper()
+      assert r.isna().sum() == 1 and r[0] == 'KIM'
+
+  - id: w12-42
+    type: short
+    prompt: "결측치가 **아닌** 칸을 True로 표시하는 메서드 이름은? (`isna`의 반대, 괄호 없이)"
+    answer: ["notna", "notnull", "notna()", "notnull()"]
+    explanation: "`df[df['점수'].notna()]` — 점수가 있는 행만 고릅니다."
+
+  - id: w12-43
+    type: short
+    prompt: "`drop`·`fillna`·`sort_values` 등의 결과를 새로 돌려주지 않고 **원본에 바로 반영**하게 하는 매개변수 이름은?"
+    answer: ["inplace", "inplace=True"]
+    explanation: "`inplace=True`면 반환값은 None입니다."
+
+  - id: w12-44
+    type: short
+    prompt: "`reset_index()`를 할 때 기존 인덱스를 열로 남기지 않고 버리려면 어떤 인자를 주는가? (`이름=값` 형태)"
+    answer: ["drop=True"]
+    explanation: "`drop=False`(기본)면 옛 인덱스가 `index` 열로 남습니다."
+
+  - id: w12-45
+    type: short
+    prompt: "문자열 시리즈에서 값마다 글자 수를 구하는 코드 `s.str.____()`의 빈칸은?"
+    answer: ["len"]
+    explanation: "`s.str.len()` — 파이썬의 `len()`을 값마다 적용한 것과 같습니다."
+
+  - id: w12-46
+    type: blank
+    prompt: "`나이`의 결측치를 나이의 **중앙값**으로 채우시오."
+    code: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이', '박'], '나이': [20, np.nan, 24, 30]})
+      df['나이'] = df['나이']._____(df['나이']._____())
+      print(df['나이'].tolist())
+    blanks:
+      - ["fillna"]
+      - ["median"]
+    explanation: "결측치를 뺀 [20, 24, 30]의 중앙값 24로 채웁니다. 결과를 다시 할당해야 원본 열이 바뀝니다."
+
+  - id: w12-47
+    type: blank
+    prompt: "결측이 아닌 값이 **2개 이상**인 행만 남기시오."
+    code: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'a': [1, np.nan, np.nan], 'b': [2, 5, np.nan], 'c': [3, 6, np.nan]})
+      print(df.dropna(_____=2).index.tolist())
+    blanks:
+      - ["thresh"]
+    difficulty: 2
+    explanation: "`thresh=n`은 '값이 n개 이상 있는 행만 남긴다'. 행 0(3개)과 행 1(2개)이 남습니다."
+
+  - id: w12-48
+    type: blank
+    prompt: "`-`를 결측치로 바꾼 뒤 실수로 변환해 합계를 구하시오."
+    code: |
+      import numpy as np
+      import pandas as pd
+      s = pd.Series(['10', '-', '30'])
+      s = s.replace('-', _____).astype(float)
+      print(s.sum())
+    blanks:
+      - ["np.nan", "float('nan')", 'float("nan")']
+    explanation: "판다스 집계(`sum`)는 NaN을 건너뜁니다. `'-'`를 그대로 두면 `astype(float)`에서 ValueError가 납니다."
+
+  - id: w12-49
+    type: blank
+    prompt: "가격 × 수량으로 `총액` 열을 새로 만드시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'메뉴': ['라떼', '모카'], '가격': [4500, 5000], '수량': [2, 3]})
+      df[_____] = df['가격'] * df['수량']
+      print(df)
+    blanks:
+      - ["'총액'", '"총액"']
+    explanation: "`df['새 열'] = 계산식` — 없는 열 이름에 할당하면 맨 오른쪽에 새 열이 생깁니다."
+
+  - id: w12-50
+    type: blank
+    prompt: 두 데이터프레임을 위아래로 잇고, 인덱스를 0부터 새로 매기시오.
+    code: |
+      import pandas as pd
+      a = pd.DataFrame({'이름': ['홍', '김'], '점수': [90, 80]})
+      b = pd.DataFrame({'이름': ['이'], '점수': [70]})
+      print(pd._____([a, b], _____=True))
+    blanks:
+      - ["concat"]
+      - ["ignore_index"]
+    explanation: "`ignore_index=True`가 없으면 인덱스가 0, 1, 0으로 겹칩니다."
+
+  - id: w12-51
+    type: blank
+    prompt: "이메일 주소가 `snu.ac.kr`로 끝나는 행의 이메일만 리스트로 출력하시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'Email': ['kim@snu.ac.kr', 'lee@gmail.com', 'park@snu.ac.kr']})
+      print(df[df['Email'].str._____('snu.ac.kr')]['Email'].tolist())
+    blanks:
+      - ["endswith", "contains"]
+    explanation: "`str.endswith(문자열)` — 끝나는지, `str.startswith` — 시작하는지, `str.contains` — 포함하는지."
+
+  - id: w12-52
+    type: blank
+    prompt: "`Name`을 공백 기준으로 나눠 `Last`, `First` 두 열로 만드시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'Name': ['Kim Minsu', 'Lee Jiwoo']})
+      df[['Last', 'First']] = df['Name'].str.split(' ', _____=True)
+      print(df)
+    blanks:
+      - ["expand"]
+    difficulty: 2
+    explanation: "`expand=True`면 나눈 조각이 리스트가 아니라 **여러 열**(데이터프레임)로 나옵니다."
+
+  - id: w12-53
+    type: mc
+    prompt: "`df.fillna(0)`을 실행한 다음 줄에서 `df`를 출력했더니 결측치가 그대로였다. 이유로 옳은 것은?"
+    choices:
+      - "`fillna`는 채운 결과를 **새로 돌려줄 뿐** 원본을 바꾸지 않는데, 결과를 할당하지 않았다"
+      - "0은 결측치를 채우는 값으로 쓸 수 없다"
+      - "`fillna`는 문자열 열에만 동작한다"
+      - "결측치를 채우려면 먼저 `np.nan`을 import해야 한다"
+    answer: 1
+    explanation: "`df = df.fillna(0)`처럼 다시 할당하거나 `inplace=True`를 줍니다."
+
+  - id: w12-54
+    type: mc
+    prompt: "`pd.concat([a, b])`에 대한 설명으로 옳은 것은?"
+    choices:
+      - "기본적으로 위아래(행 방향)로 이어 붙인다"
+      - "공통 키 열의 값이 같은 행끼리 옆으로 붙인다"
+      - "결과의 인덱스를 자동으로 0부터 다시 매긴다"
+      - "열 이름이 달라도 위치가 같으면 같은 열로 합쳐진다"
+    answer: 1
+    explanation: "키로 옆에 붙이는 것은 `merge`입니다. concat은 원래 인덱스를 유지하고(`ignore_index=True`로 새로 매김), **열 이름이 같아야** 같은 열이 됩니다."
+
+  - id: w12-55
+    type: mc
+    prompt: "`s = pd.Series(['a-b', 'c-d'])`일 때 `s.str.split('-').str[1].tolist()`의 결과는?"
+    choices: ["`['a', 'c']`", "`['b', 'd']`", "`['a-b', 'c-d']`", "`[['a', 'b'], ['c', 'd']]`"]
+    answer: 2
+    explanation: "split으로 `['a', 'b']`처럼 나눈 뒤 `.str[1]`로 각 리스트의 1번 조각을 꺼냅니다."
+    verify: |
+      import pandas as pd
+      s = pd.Series(['a-b', 'c-d'])
+      assert s.str.split('-').str[1].tolist() == ['b', 'd']
+
+  - id: w12-56
+    type: essay
+    prompt: 결측치를 **삭제**할지 **채울**지 정하는 기준을 예를 들어 설명하시오.
+    answer: |
+      결측 행이 적고 그 값을 알 수 없으면 삭제하는 편이 왜곡이 적다. 예: 대상자수가 `-`로 가려진 건강검진 행.
+      다른 값으로 합리적으로 추정하거나 계산할 수 있으면 채운다. 숫자 열은 평균·중앙값(이상치가 있으면 중앙값)으로, 범주 열은 최빈값이나 'Unknown'으로 채운다.
+      다른 열로 정확히 계산되는 값은 계산해서 채운다. 예: 수검률 = 수검자수 ÷ 대상자수 × 100.
+      삭제하면 데이터가 줄어들고, 채우면 분포가 바뀔 수 있다는 점을 함께 고려한다.
+    points:
+      - "값을 알 수 없고 분석에 핵심 → 삭제(dropna, subset)"
+      - "추정 가능 → 평균·중앙값·최빈값·Unknown으로 채움(fillna)"
+      - "계산으로 정확히 복원 가능 → 계산값으로 채움"
+    difficulty: 2
+
+  - id: w12-57
+    type: essay
+    prompt: "`b = a`와 `b = a.copy()`의 차이를 설명하고, 원본을 보존하며 전처리할 때 어느 것을 써야 하는지 쓰시오."
+    answer: |
+      `b = a`는 같은 데이터프레임 객체에 이름을 하나 더 붙인 것뿐이다. 그래서 b를 수정하면 a도 함께 바뀐다.
+      `b = a.copy()`는 값을 복사한 독립된 새 객체를 만든다. b를 바꿔도 a는 그대로이다.
+      원본을 보존해야 하면 `copy()`로 사본을 만든 뒤 사본을 전처리한다.
+    points:
+      - "대입 = 같은 객체(별명)"
+      - "copy() = 독립된 사본"
+      - "원본 보존 → copy() 후 작업"
+
+  - id: w12-58
+    type: essay
+    prompt: "새 행을 추가하는 두 방법 `df.loc[len(df)] = [...]`와 `pd.concat([df, new_row])`를 비교하시오. (인덱스와 열 구조 관점)"
+    answer: |
+      `df.loc[len(df)] = [값, ...]`는 원본 df에 바로 행을 추가한다. 인덱스가 0부터 연속일 때 len(df)가 다음 번호가 되고, 값의 개수가 열 개수와 같아야 한다.
+      `pd.concat([df, new_row])`는 새 데이터프레임을 돌려주므로 다시 할당해야 한다. new_row도 데이터프레임이어야 하며 `columns=df.columns`처럼 열 이름을 맞춰야 같은 열로 합쳐진다.
+      인덱스는 각자의 것이 유지되어 겹칠 수 있으므로 `ignore_index=True`로 새로 매긴다.
+    points:
+      - "loc: 원본 수정, 인덱스 len(df), 값 개수 = 열 개수"
+      - "concat: 새 객체 반환(재할당), 열 이름 일치 필요"
+      - "concat 인덱스 겹침 → ignore_index=True"
+    difficulty: 2

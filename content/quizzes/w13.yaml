@@ -259,3 +259,236 @@ items:
     points:
       - 비율의 단순 평균은 가중치를 무시한다
       - 합계끼리 나눈다 (sum 후 나누기)
+
+  # ── 중간고사 유형(객관식·단답형·O/X·서술형·코드 빈칸) 보강 ──
+  - id: w13-31
+    type: ox
+    prompt: "`groupby` 집계 결과의 인덱스(그룹 이름)는 기본적으로 가나다·알파벳 순으로 정렬되어 있다."
+    answer: O
+    explanation: "기본값 `sort=True` — 데이터에 나온 순서가 아니라 그룹 이름 순입니다."
+    verify: |
+      import pandas as pd
+      df = pd.DataFrame({'반': ['C', 'A', 'B', 'A'], '점수': [1, 2, 3, 4]})
+      assert df.groupby('반')['점수'].sum().index.tolist() == ['A', 'B', 'C']
+
+  - id: w13-32
+    type: ox
+    prompt: "`s.unique()`는 결측치를 빼고 고유값을 돌려주고, `s.nunique()`는 결측치까지 하나의 값으로 센다."
+    answer: X
+    difficulty: 2
+    explanation: "반대입니다. `unique()`는 NaN도 고유값으로 **포함**하고, `nunique()`는 기본적으로 NaN을 **세지 않습니다**."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      s = pd.Series(['A', 'B', np.nan, 'A'])
+      assert len(s.unique()) == 3 and s.nunique() == 2
+
+  - id: w13-33
+    type: ox
+    prompt: "`sort_values(ascending=False)`로 정렬하면 결측치(NaN)가 맨 앞에 온다."
+    answer: X
+    explanation: "오름차순이든 내림차순이든 NaN은 기본적으로 **맨 뒤**에 놓입니다(`na_position='last'`)."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      s = pd.Series([3, np.nan, 5, 1])
+      r = s.sort_values(ascending=False)
+      assert r.isna().tolist() == [False, False, False, True]
+
+  - id: w13-34
+    type: ox
+    prompt: "`pd.merge(a, b)`처럼 `on`을 생략하면 두 표에 **같은 이름으로 있는 열**을 키로 쓴다."
+    answer: O
+    explanation: "공통 열이 여러 개면 그 열 전부를 키로 씁니다. 의도를 분명히 하려면 `on='학번'`처럼 적습니다."
+    verify: |
+      import pandas as pd
+      a = pd.DataFrame({'학번': [1, 2], '이름': ['홍', '김']})
+      b = pd.DataFrame({'학번': [2, 1], '점수': [80, 90]})
+      assert pd.merge(a, b).equals(pd.merge(a, b, on='학번'))
+
+  - id: w13-35
+    type: ox
+    prompt: "`how='inner'`로 병합한 결과의 행 수는 항상 왼쪽 표의 행 수와 같다."
+    answer: X
+    explanation: "inner는 **양쪽에 모두 있는 키**의 행만 남기므로 줄어들 수 있습니다. 왼쪽 표의 행을 모두 남기는 것은 `how='left'`."
+    verify: |
+      import pandas as pd
+      a = pd.DataFrame({'id': [1, 2, 3]})
+      b = pd.DataFrame({'id': [1, 3, 4], 'v': [10, 30, 40]})
+      assert len(pd.merge(a, b, on='id')) == 2
+
+  - id: w13-36
+    type: short
+    prompt: "그룹별로 여러 집계를 한 번에 적용하는 메서드 이름은? 예: `df.groupby('반')['점수'].___(['mean', 'max'])`"
+    answer: ["agg", "aggregate"]
+    explanation: "`agg(['mean', 'max'])` → 집계 이름이 열이 되는 데이터프레임."
+
+  - id: w13-37
+    type: short
+    prompt: "`df.groupby('부서')['급여'].mean()`의 결과를 **큰 값부터** 보려면 이어서 어떤 메서드를 호출하는가? (`메서드(인자)` 형태로)"
+    answer: ["sort_values(ascending=False)"]
+    difficulty: 2
+    explanation: "그룹 결과도 시리즈이므로 `sort_values(ascending=False)`로 내림차순 정렬합니다."
+
+  - id: w13-38
+    type: short
+    prompt: "`groupby(['반', '성별']).size()`의 두 단계 인덱스 결과에서 안쪽 인덱스(성별)를 **열로 펼쳐** 표(교차표)로 만드는 메서드 이름은? (괄호 없이)"
+    answer: ["unstack", "unstack()"]
+    explanation: "`unstack(fill_value=0)` — 없는 조합은 0으로 채웁니다."
+
+  - id: w13-39
+    type: short
+    prompt: "`pd.merge`에서 **왼쪽 표의 모든 행**을 남기는 `how`의 값은?"
+    answer: ["left", "'left'", '"left"']
+    explanation: "짝이 없는 행의 오른쪽 열 값은 NaN이 됩니다."
+
+  - id: w13-40
+    type: blank
+    prompt: 반별 점수의 평균과 최댓값을 한 번에 구하시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'반': ['A', 'B', 'A', 'B'], '점수': [80, 90, 75, 60]})
+      print(df.groupby('반')['점수']._____(['mean', 'max']))
+    blanks:
+      - ["agg", "aggregate"]
+    explanation: "`agg`에 집계 이름 목록을 주면 집계마다 열이 하나씩 생깁니다."
+
+  - id: w13-41
+    type: blank
+    prompt: 부서를 인덱스가 아닌 **일반 열**로 남기면서 부서별 급여 합계를 구하시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'부서': ['HR', 'IT', 'HR'], '급여': [3000, 4000, 3500]})
+      print(df.groupby('부서', _____=False)['급여'].sum())
+    blanks:
+      - ["as_index"]
+    explanation: "`as_index=False`면 결과가 데이터프레임이고 기준 열 `부서`가 일반 열로 남습니다(인덱스는 0, 1, …)."
+
+  - id: w13-42
+    type: blank
+    prompt: 점수 상위 2명의 이름을 리스트로 출력하시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'이름': ['홍', '김', '이', '박'], '점수': [70, 95, 88, 60]})
+      print(df.sort_values('점수', ascending=_____).head(_____)['이름'].tolist())
+    blanks:
+      - ["False"]
+      - ["2"]
+    explanation: "내림차순 정렬 → 위에서 2개 → 이름 열."
+
+  - id: w13-43
+    type: blank
+    prompt: 가장 많이 나온 동아리와 그 개수를 출력하시오.
+    code: |
+      import pandas as pd
+      s = pd.Series(['축구', '독서', '축구', '음악', '축구'])
+      vc = s._____()
+      print(vc.index[0], vc.iloc[0])
+    blanks:
+      - ["value_counts"]
+    explanation: "`value_counts()`는 많은 순으로 정렬되므로 첫 번째 인덱스가 최빈값, 첫 번째 값이 그 개수입니다."
+
+  - id: w13-44
+    type: blank
+    prompt: 점수 기록이 없는 학생도 남도록 학생표와 점수표를 `학번`으로 병합하시오.
+    code: |
+      import pandas as pd
+      stu = pd.DataFrame({'학번': [1, 2, 3], '이름': ['홍', '김', '이']})
+      score = pd.DataFrame({'학번': [1, 3], '점수': [90, 80]})
+      m = pd.merge(stu, score, _____='학번', how=_____)
+      print(m)
+    blanks:
+      - ["on"]
+      - ["'left'", '"left"']
+    difficulty: 2
+    explanation: "학생표를 왼쪽에 두고 `how='left'` — 김(학번 2)은 점수가 NaN이 되고, NaN 때문에 점수 열은 실수(90.0)로 바뀝니다."
+
+  - id: w13-45
+    type: blank
+    prompt: "반 × 성별 인원 교차표를 만드시오. (없는 조합은 0)"
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'반': ['A', 'A', 'B'], '성별': ['M', 'F', 'M']})
+      print(df.groupby(['반', '성별']).size()._____(fill_value=0))
+    blanks:
+      - ["unstack"]
+    difficulty: 2
+    explanation: "두 단계 인덱스의 안쪽(성별)이 열 머리글로 올라갑니다. B반 F는 없으므로 0."
+
+  - id: w13-46
+    type: mc
+    prompt: "`df.nunique()`(데이터프레임 전체에 적용)의 결과로 옳은 것은?"
+    choices:
+      - "열마다 고유값 개수를 담은 시리즈"
+      - "표 전체에서 서로 다른 값의 개수 하나(정수)"
+      - "열마다 고유값 목록(넘파이 배열)"
+      - "행마다 고유값 개수를 담은 시리즈"
+    answer: 1
+    explanation: "데이터프레임에 쓰면 열 이름이 인덱스인 시리즈가 나옵니다. 고유값 목록은 시리즈의 `unique()`."
+
+  - id: w13-47
+    type: mc
+    prompt: "`전공` 열에 결측치가 없고 행이 10개, 서로 다른 전공이 4개일 때 결과가 **다른** 하나는?"
+    choices:
+      - "`df['전공'].nunique()`"
+      - "`len(df['전공'].unique())`"
+      - "`len(df['전공'].value_counts())`"
+      - "`df['전공'].count()`"
+    answer: 4
+    difficulty: 2
+    explanation: "①~③은 고유값 개수 4, `count()`는 결측이 아닌 값의 개수 10입니다."
+    verify: |
+      import pandas as pd
+      df = pd.DataFrame({'전공': ['컴', '경', '컴', '수', '물', '컴', '경', '수', '물', '컴']})
+      assert df['전공'].nunique() == len(df['전공'].unique()) == len(df['전공'].value_counts()) == 4
+      assert df['전공'].count() == 10
+
+  - id: w13-48
+    type: mc
+    prompt: "`how='outer'`로 병합할 때 **한쪽 표에만 있는 키**의 행은 어떻게 되는가?"
+    choices:
+      - "결과에서 빠진다"
+      - "결과에 남고, 다른 표에서 온 열의 값은 NaN이 된다"
+      - "결과에 남고, 다른 표에서 온 열의 값은 0이 된다"
+      - "오류가 난다"
+    answer: 2
+    explanation: "outer는 양쪽의 모든 키를 남깁니다. 0으로 바꾸려면 이어서 `fillna(0)`."
+
+  - id: w13-49
+    type: essay
+    prompt: "`df.groupby('반')['점수'].mean()`이 결과를 만드는 과정을 단계별로 설명하시오."
+    answer: |
+      1. 분할: `반` 값이 같은 행끼리 그룹으로 나눈다(A반 행들, B반 행들 …).
+      2. 선택·적용: 각 그룹에서 `점수` 열을 골라 평균을 계산한다.
+      3. 결합: 그룹 이름을 인덱스로, 평균을 값으로 하는 시리즈 하나로 합친다. 인덱스는 반 이름 순으로 정렬된다.
+
+      `groupby('반')`만 실행하면 아직 계산하지 않은 DataFrameGroupBy 객체만 생기고, `mean()` 같은 집계를 붙여야 결과가 나온다.
+    points:
+      - "분할(split) → 적용(apply) → 결합(combine)"
+      - "결과 인덱스 = 그룹 이름(정렬)"
+      - "groupby만으로는 GroupBy 객체 — 집계 필요"
+    difficulty: 2
+
+  - id: w13-50
+    type: essay
+    prompt: "`pd.concat`과 `pd.merge`의 차이를 설명하고, 각각 어떤 상황에서 쓰는지 예를 드시오."
+    answer: |
+      concat은 같은 구조의 표를 위아래로(또는 axis=1이면 옆으로) **그대로 이어 붙인다**.
+      예: 1월 판매표와 2월 판매표를 하나로 합치기, 정정된 행 추가.
+      merge는 **공통 키 열(또는 인덱스)의 값이 같은 행끼리 짝지어** 옆으로 붙인다.
+      예: 학생 정보표와 성적표를 학번으로 합치기, 판매표에 상품표를 상품코드로 붙이기. how로 inner/left/right/outer를 정한다.
+    points:
+      - "concat: 쌓기(같은 열 구조)"
+      - "merge: 키 값으로 짝짓기(on, how)"
+      - "각각 알맞은 예"
+
+  - id: w13-51
+    type: essay
+    prompt: "13주차 호그와트 실습에서 `House` 열의 결측치를 'Unknown'으로 **먼저 채운 뒤** `groupby('House')`를 한 이유를 설명하시오."
+    answer: |
+      `groupby`는 기준 열 값이 결측(NaN)인 행을 그룹에서 빼고 묶는다. 결측을 그대로 두면 House를 모르는 인물들이 집계에서 조용히 사라진다.
+      그러면 House별 인원 합계가 전체 인원보다 작아진다. 결측을 'Unknown'으로 채우면 이 인물들이 하나의 그룹으로 남아 전체가 집계된다.
+    points:
+      - "groupby는 기준 열이 NaN인 행을 제외"
+      - "Unknown으로 채우면 별도 그룹으로 집계됨"
+    difficulty: 2

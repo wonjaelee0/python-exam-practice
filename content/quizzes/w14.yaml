@@ -257,3 +257,244 @@ items:
       - 결측 표시 통일 → 삭제/대체 판단
       - 자료형 변환과 이상치 제거
       - 범주 표기 통일과 파생 변수
+
+  # ── 중간고사 유형(객관식·단답형·O/X·서술형·코드 빈칸) 보강 ──
+  - id: w14-27
+    type: ox
+    prompt: "`'1,779'`처럼 쉼표가 들어 있는 문자열 열도 `astype(int)`로 바로 정수로 바꿀 수 있다."
+    answer: X
+    explanation: "ValueError가 납니다. 먼저 `str.replace(',', '')`로 쉼표를 지운 뒤 `astype(int)`."
+    verify: |
+      import pandas as pd
+      s = pd.Series(['1,779', '26'])
+      try:
+          s.astype(int)
+          raise AssertionError('변환됨')
+      except ValueError:
+          pass
+      assert s.str.replace(',', '').astype(int).tolist() == [1779, 26]
+
+  - id: w14-28
+    type: ox
+    prompt: "`s.map(사전)`을 쓰면 사전에 없는 값은 원래 값이 그대로 남는다."
+    answer: X
+    difficulty: 2
+    explanation: "`map`은 사전에 없는 값을 **NaN**으로 만듭니다. 없는 값은 그대로 두고 일부만 바꾸려면 `replace(사전)`."
+    verify: |
+      import pandas as pd
+      s = pd.Series(['20-24세', '30-34세'])
+      assert s.map({'20-24세': 1}).isna().tolist() == [False, True]
+      assert s.replace({'20-24세': '청년'}).tolist() == ['청년', '30-34세']
+
+  - id: w14-29
+    type: ox
+    prompt: "`s.replace({'서울': '서울특별시'})`는 값 전체가 정확히 `'서울'`인 칸만 바꾼다."
+    answer: O
+    explanation: "`Series.replace(사전)`은 **값 전체 일치**만 바꿉니다. 부분 문자열을 바꾸는 것은 `str.replace`."
+    verify: |
+      import pandas as pd
+      s = pd.Series(['서울', '서울특별시', ' 서울'])
+      assert s.replace({'서울': '서울특별시'}).tolist() == ['서울특별시', '서울특별시', ' 서울']
+
+  - id: w14-30
+    type: ox
+    prompt: "`describe()` 결과의 `min`과 `max`를 보면 음수나 지나치게 큰 값 같은 이상치를 빠르게 확인할 수 있다."
+    answer: O
+    explanation: "예: 대상자수의 min이 음수면 잘못 입력된 행이 있다는 뜻입니다. `df[df['대상자수'] <= 0]`으로 찾아 확인합니다."
+
+  - id: w14-31
+    type: ox
+    prompt: "상관계수는 -1과 1 사이의 값이고, 0에 가까울수록 두 변수의 직선 관계가 약하다."
+    answer: O
+    explanation: "1에 가까우면 같이 증가, -1에 가까우면 하나가 늘 때 다른 하나가 줄어드는 경향입니다. 상관은 인과가 아닙니다."
+
+  - id: w14-32
+    type: short
+    prompt: "문자열 앞뒤의 공백을 지우는 메서드 `df['시도'].str.____()`의 빈칸은?"
+    answer: ["strip"]
+    explanation: "앞만은 `lstrip`, 뒤만은 `rstrip`."
+
+  - id: w14-33
+    type: short
+    prompt: "시리즈 값마다 **함수**를 적용해 새 시리즈를 만드는 메서드 이름은? (`map` 말고, 괄호 없이)"
+    answer: ["apply"]
+    explanation: "`df['연령대_num'].apply(life_stage)` — 함수 이름만 넘기고 괄호는 붙이지 않습니다."
+
+  - id: w14-34
+    type: short
+    prompt: "데이터프레임의 숫자 열끼리 상관계수 표를 구하는 메서드 이름은? (괄호 없이)"
+    answer: ["corr", "corr()"]
+    explanation: "`df[['노년층비율', '수검률']].corr()` — 대각선은 항상 1."
+
+  - id: w14-35
+    type: short
+    prompt: "두 시리즈를 나누거나 더하면 값들이 위치가 아니라 무엇이 같은 것끼리 짝지어 계산되는가? (한 단어)"
+    answer: ["인덱스", "index", "레이블", "인덱스레이블"]
+    difficulty: 2
+    explanation: "판다스 연산은 **인덱스(레이블)를 맞춰** 계산합니다. 한쪽에만 있는 인덱스는 NaN."
+
+  - id: w14-36
+    type: blank
+    prompt: 쉼표가 들어 있는 인원 수를 정수로 바꿔 합계를 구하시오.
+    code: |
+      import pandas as pd
+      s = pd.Series(['1,200', '35', '2,000'])
+      n = s.str._____(',', '')._____(int)
+      print(n.sum())
+    blanks:
+      - ["replace"]
+      - ["astype"]
+    explanation: "`str.replace(',', '')`로 쉼표를 지우고 `astype(int)`."
+
+  - id: w14-37
+    type: blank
+    prompt: "앞뒤 공백을 지우고 `'서울'`을 `'서울특별시'`로 통일한 뒤 서로 다른 시도 개수를 구하시오."
+    code: |
+      import pandas as pd
+      s = pd.Series([' 서울특별시', '서울', '부산광역시 ', ' 서울 '])
+      t = s.str._____().replace({'서울': '서울특별시'})
+      print(t.nunique())
+    blanks:
+      - ["strip"]
+    difficulty: 2
+    explanation: "strip을 먼저 해야 `' 서울 '`도 `'서울'`이 되어 replace(값 전체 일치)에 걸립니다."
+
+  - id: w14-38
+    type: blank
+    prompt: "학점을 사전으로 평점(숫자)으로 바꿔 `평점` 열을 만드시오."
+    code: |
+      import pandas as pd
+      grade = {'A': 4.0, 'B': 3.0, 'C': 2.0}
+      df = pd.DataFrame({'학점': ['B', 'A', 'C']})
+      df['평점'] = df['학점']._____(grade)
+      print(df['평점'].tolist())
+    blanks:
+      - ["map"]
+    explanation: "`map(사전)` — 사전의 키에 해당하는 값으로 바꿉니다(없는 키는 NaN)."
+
+  - id: w14-39
+    type: blank
+    prompt: "시군구 이름이 `군`으로 끝나는 행의 `유형`을 `'군'`으로 바꾸시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'시군구': ['기장군', '종로구', '수원시']})
+      df['유형'] = '시'
+      df.loc[df['시군구'].str._____('군'), '유형'] = '군'
+      print(df['유형'].tolist())
+    blanks:
+      - ["endswith", "contains"]
+    explanation: "`df.loc[조건, '열'] = 값` — 조건에 맞는 행의 그 열만 바꿉니다."
+
+  - id: w14-40
+    type: blank
+    prompt: 연령대별 인원을 **합친 뒤** 수검률을 구하시오.
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'연령대': ['20대', '20대', '30대'], '대상자수': [100, 300, 200], '수검자수': [50, 150, 160]})
+      g = df.groupby('연령대')[['대상자수', '수검자수']]._____()
+      g['수검률'] = g['수검자수'] / g['대상자수'] * 100
+      print(g['수검률'])
+    blanks:
+      - ["sum"]
+    difficulty: 2
+    explanation: "비율은 행별 비율의 평균이 아니라 **합계끼리 나눠** 구합니다: 20대 200/400 = 50%."
+
+  - id: w14-41
+    type: blank
+    prompt: "분석에 쓰지 않는 `비고`, `자료출처` 열을 삭제하시오."
+    code: |
+      import pandas as pd
+      df = pd.DataFrame({'시도': ['서울특별시'], '비고': ['없음'], '자료출처': ['건강보험공단']})
+      df = df.drop(_____=['비고', '자료출처'])
+      print(df.columns.tolist())
+    blanks:
+      - ["columns"]
+    explanation: "`drop(columns=[...])` — 행은 `index=`. 결과를 다시 할당합니다."
+
+  - id: w14-42
+    type: mc
+    prompt: "`df['수검률'].fillna(df['수검자수'] / df['대상자수'] * 100)`처럼 **시리즈로** 결측치를 채우면 어떻게 동작하는가?"
+    choices:
+      - "각 결측 칸을 같은 인덱스(행)의 계산값으로 채운다"
+      - "계산값들의 평균 하나로 모든 결측 칸을 채운다"
+      - "결측이 아닌 칸도 계산값으로 덮어쓴다"
+      - "fillna에는 숫자 하나만 줄 수 있어 오류가 난다"
+    answer: 1
+    difficulty: 2
+    explanation: "fillna에 시리즈를 주면 인덱스를 맞춰 결측 칸만 그 행의 값으로 채웁니다."
+    verify: |
+      import numpy as np
+      import pandas as pd
+      df = pd.DataFrame({'대상자수': [200, 400], '수검자수': [150, 100], '수검률': [80.0, np.nan]})
+      r = df['수검률'].fillna(df['수검자수'] / df['대상자수'] * 100)
+      assert r.tolist() == [80.0, 25.0]
+
+  - id: w14-43
+    type: mc
+    prompt: "`s`에 `'서울'`, `' 서울 '`, `'서울특별시'`가 섞여 있다. 모두 `'서울특별시'`로 통일하는 코드로 옳은 것은?"
+    choices:
+      - "`s.str.strip().replace({'서울': '서울특별시'})`"
+      - "`s.replace({'서울': '서울특별시'}).str.strip()`"
+      - "`s.str.replace('서울', '서울특별시')`"
+      - "`s.str.strip().str.replace('서울', '서울특별시')`"
+    answer: 1
+    difficulty: 3
+    explanation: "②는 replace 때 `' 서울 '`이 값 전체 일치가 아니라 남은 뒤 `'서울'`이 됩니다. ③·④는 `'서울특별시'`가 `'서울특별시특별시'`가 됩니다."
+    verify: |
+      import pandas as pd
+      s = pd.Series(['서울', ' 서울 ', '서울특별시'])
+      assert s.str.strip().replace({'서울': '서울특별시'}).tolist() == ['서울특별시'] * 3
+      assert s.replace({'서울': '서울특별시'}).str.strip().tolist() != ['서울특별시'] * 3
+      assert s.str.strip().str.replace('서울', '서울특별시').tolist() != ['서울특별시'] * 3
+
+  - id: w14-44
+    type: mc
+    prompt: "`s.apply(f)`에 대한 설명으로 옳은 것은?"
+    choices:
+      - "s의 값 하나하나를 f에 넣은 결과로 새 시리즈를 만든다"
+      - "f를 한 번만 호출해 s 전체를 인자로 넘긴다"
+      - "원본 s의 값을 바로 바꾼다"
+      - "f 자리에는 사전도 넣을 수 있고 결과는 map과 같다"
+    answer: 1
+    explanation: "원본은 그대로이고 새 시리즈를 돌려주므로 열에 다시 할당합니다. 사전으로 바꾸기는 `map`."
+
+  - id: w14-45
+    type: essay
+    prompt: "14주차 실습에서 `-`로 가려진 인원 칸을 0이나 평균으로 채우지 않고 **행을 삭제**한 이유를 설명하시오."
+    answer: |
+      `-`는 개인정보 보호로 실제 인원을 가린 칸이라 진짜 값을 알 수 없다.
+      0으로 채우면 실제로는 대상자가 있는데 0명인 것처럼 되어 합계와 수검률이 왜곡된다.
+      평균으로 채우면 지역마다 규모가 크게 달라 엉뚱한 인원이 들어간다.
+      그래서 알 수 없는 행은 `replace('-', np.nan)` 후 `dropna(subset=['대상자수', '수검자수'])`로 삭제했다.
+    points:
+      - "값을 알 수 없음(가려진 값)"
+      - "0·평균으로 채우면 합계·비율 왜곡"
+      - "replace → dropna(subset) 순서"
+    difficulty: 2
+
+  - id: w14-46
+    type: essay
+    prompt: "`Series.replace(사전)`과 `Series.str.replace(a, b)`의 차이를 `'서울'` → `'서울특별시'` 예로 설명하시오."
+    answer: |
+      `s.replace({'서울': '서울특별시'})`는 칸의 값 **전체**가 '서울'일 때만 바꾼다. 이미 '서울특별시'인 칸은 그대로 둔다.
+      `s.str.replace('서울', '서울특별시')`는 문자열 **안의 '서울' 부분**을 모두 바꾼다. 그래서 '서울특별시'가 '서울특별시특별시'가 되는 문제가 생긴다.
+      표기 통일처럼 값 전체를 바꿀 때는 `replace(사전)`, 쉼표 제거처럼 글자 일부를 바꿀 때는 `str.replace`를 쓴다.
+    points:
+      - "replace: 값 전체 일치"
+      - "str.replace: 부분 문자열"
+      - "'서울특별시특별시' 사고"
+
+  - id: w14-47
+    type: essay
+    prompt: "서울에도 부산에도 `중구`가 있다. 시군구별 수검률을 구하는 방법을 코드와 함께 설명하시오."
+    answer: |
+      `groupby('시군구')`로만 묶으면 서울 중구와 부산 중구가 한 그룹으로 합쳐져 결과가 틀린다. 그래서 시도와 함께 묶는다.
+      비율은 합계를 먼저 구한 뒤 나눈다.
+      ```python
+      sgg = df.groupby(['시도', '시군구'])[['대상자수', '수검자수']].sum()
+      sgg['수검률'] = sgg['수검자수'] / sgg['대상자수'] * 100
+      ```
+    points:
+      - "같은 이름의 시군구 → groupby(['시도', '시군구'])"
+      - "인원 합계 후 나누기(행별 비율 평균 X)"
+    difficulty: 3

@@ -5,9 +5,11 @@ import { courseInfo, inCourse } from '../lib/course.js';
 import { md } from '../lib/markdown.js';
 
 const QUIZ_TYPES = 'mc,ox,short,predict,blank,essay';
+// 중간고사 공지의 유형(객관식·단답형·O/X·서술형·코드 빈칸) — 출력 예측은 빼고
+const MIDTERM_TYPES = 'mc,ox,short,blank,essay';
 
-function quizLink(setIds) {
-  const q = new URLSearchParams({ sets: setIds.join(','), types: QUIZ_TYPES, n: '20', scope: 'all', mode: 'instant', shuffle: '1', t: String(Date.now() % 100000) });
+function quizLink(setIds, types = QUIZ_TYPES) {
+  const q = new URLSearchParams({ sets: setIds.join(','), types, n: '20', scope: 'all', mode: 'instant', shuffle: '1', t: String(Date.now() % 100000) });
   return '#/quiz/play?' + q.toString();
 }
 
@@ -36,6 +38,7 @@ export function Home({ manifest, route }) {
   const pastUnits = units.filter((u) => u.exam !== 'final');
   const examQuizzes = (manifest.quizzes || []).filter((q) => inCourse(q) && q.exam === 'final');
   const examQuizCount = examQuizzes.reduce((n, q) => n + q.count, 0);
+  const examMidtermTypeCount = examQuizzes.reduce((n, q) => n + MIDTERM_TYPES.split(',').reduce((m, t) => m + ((q.types || {})[t] || 0), 0), 0);
   const examProbs = manifest.problems.filter((p) => examUnits.some((u) => u.id === p.unit));
   const examSolved = examProbs.filter((p) => statusOf(prog[p.id]) === 'solved').length;
   const examNotes = (manifest.notes || []).filter((n) => inCourse(n) && n.exam === 'final');
@@ -73,6 +76,7 @@ export function Home({ manifest, route }) {
           <div class="cta">
             ${examProbs.length ? html`<a class="btn primary" href="#/problems?unit=@exam">기말 범위 문제 ${examProbs.length}개</a>` : null}
             ${examQuizCount ? html`<a class="btn" href=${quizLink(examQuizzes.map((q) => q.id))}>기말 범위 퀴즈 ${examQuizCount}문항 (20문항씩)</a>` : null}
+            ${examMidtermTypeCount ? html`<a class="btn" href=${quizLink(examQuizzes.map((q) => q.id), MIDTERM_TYPES)} title="객관식·O/X·단답형·코드 빈칸·서술형 (출력 예측 제외)">중간고사 유형만 ${examMidtermTypeCount}문항</a>` : null}
             ${examNotes.map((n) => html`<a class="btn" href=${'#/notes/' + n.id}>${n.short} 노트</a>`)}
           </div>
         </section>`
